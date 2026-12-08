@@ -720,3 +720,215 @@
   background: #dbeafe;
   color: #1d4ed8;
 }
+/* My Listed Resources */
+
+.listed-resource-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.listed-resource-card {
+  background: linear-gradient(
+    135deg,
+    #e8f5e9 0%,
+    #f7fbf8 45%,
+    #ffffff 100%
+  );
+  border: 1px solid #dce7df;
+  border-radius: 16px;
+  padding: 24px;
+  transition: box-shadow 0.2s ease,
+              transform 0.2s ease;
+}
+
+.listed-resource-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(22, 101, 52, 0.08);
+}
+
+.listed-resource-card .booking-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+}
+
+.listed-resource-card .booking-header h3 {
+  font-size: 20px;
+  margin: 0 0 8px;
+  color: #173b2b;
+}
+
+.listed-resource-card .booking-header p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: #64756b;
+}
+
+.listed-resource-card .booking-icon {
+  background: #dceee2;
+  flex-shrink: 0;
+}
+
+.listed-resource-card .booking-status {
+  margin-left: auto;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+
+.listed-resource-card .booking-footer {
+  border-top: 1px solid #dce7df;
+  padding-top: 18px;
+  margin-top: 4px;
+}
+
+.listed-resource-card .booking-footer h3 {
+  color: #166534;
+  font-size: 24px;
+  margin: 6px 0 0;
+}
+
+@media (max-width: 900px) {
+  .listed-resource-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Listed resource action buttons */
+
+.listed-resource-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.listed-resource-actions button {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.edit-resource-btn {
+  background: #ffffff;
+  color: #166534;
+  border: 1px solid #166534;
+}
+
+.edit-resource-btn:hover {
+  background: #e8f5e9;
+}
+
+.availability-btn.unavailable {
+  background: #ffffff;
+  color: #dc2626;
+  border: 1px solid #dc2626;
+}
+
+.availability-btn.unavailable:hover {
+  background: #fef2f2;
+}
+
+.availability-btn.available {
+  background: #166534;
+  color: #ffffff;
+  border: 1px solid #166534;
+}
+
+.availability-btn.available:hover {
+  background: #14532d;
+}
+/* Edit Resource modal action buttons */
+.edit-resource-modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.edit-resource-modal-actions button {
+  flex: 1;
+  min-height: 44px;
+}
+
+/* Cancel button styling */
+.edit-resource-cancel-btn {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.edit-resource-cancel-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* Disabled state during resource updates */
+.edit-resource-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* Edit Resource form layout */
+.edit-resource-form {
+  gap: 18px;
+}
+
+/* Highlight field labels for better readability */
+.edit-resource-form label {
+  color: #166534;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Distinguish input values from field labels */
+.edit-resource-form input,
+.edit-resource-form select {
+  background: #f5f8f6;
+  border: 1px solid #c5d5cb;
+  border-radius: 8px;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  min-height: 46px;
+  padding: 12px 14px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+/* Highlight the currently selected input */
+.edit-resource-form input:focus,
+.edit-resource-form select:focus {
+  background: #ffffff;
+  border-color: #16a34a;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+/* Rental rate and unit layout */
+.edit-resource-rate-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Responsive layout for mobile devices */
+@media (max-width: 480px) {
+  .edit-resource-rate-row {
+    grid-template-columns: 1fr;
+  }
+}

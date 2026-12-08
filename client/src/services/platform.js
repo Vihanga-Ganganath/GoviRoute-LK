@@ -308,6 +308,37 @@ export const platform = {
       "Booking cancelled successfully.",
     );
   },
+  updateResourceAvailability(id, isAvailable) {
+  return mutate(
+    "/resources/availability",
+    {
+      resource_id: id,
+      owner_id: state.actor.user_id,
+      is_available: isAvailable,
+    },
+    isAvailable
+      ? "Resource marked as available."
+      : "Resource marked as unavailable.",
+  );
+},
+// Send updated resource details to the backend
+updateResource(id, details) {
+  return mutate(
+    "/resources/edit",
+    {
+      resource_id: id,
+      owner_id: state.actor.user_id,
+      title: details.name,
+      resource_type:
+        details.type === "Equipment" ? "EQUIPMENT" : "LABOUR",
+      district: details.district,
+      rate_lkr: Number(details.rate),
+      rate_unit:
+        details.unit === "day" ? "PER_DAY" : "PER_HOUR",
+    },
+    "Resource updated successfully.",
+  );
+},
   acquire(id, buyer, sale, fee) {
     return mutate(
       "/exports/lots/" + id + "/acquire",

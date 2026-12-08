@@ -209,13 +209,26 @@ function Listings({ harvests, lots, actor }) {
 function Resources({ state, run }) {
   const [activeTab, setActiveTab] = useState("marketplace");
   const [cancelBookingModal, setCancelBookingModal] = useState(null);
+  const [editResourceModal, setEditResourceModal] = useState(null);// Manage the edit resource modal and submission state
+  const [editResourceError, setEditResourceError] = useState("");
+  const [isUpdatingResource, setIsUpdatingResource] = useState(false);
   const [cancelError, setCancelError] = useState("");
   const [isCancelling, setIsCancelling] = useState(false);
   const [bookingSearch, setBookingSearch] = useState("");
   const [bookingFilter, setBookingFilter] = useState("all");
   const myBookings = state.bookings.filter(
-  (b) => state.actor && b.farmer_id === state.actor.user_id
-);
+  (b) => state.actor && b.farmer_id === state.actor.user_id);
+  const myResources = state.resources.filter(
+  (r) => state.actor && r.owner_id === state.actor.user_id);
+  const totalResources = myResources.length;
+
+const availableResources = myResources.filter(
+  (r) => r.is_available
+).length;
+
+const unavailableResources = myResources.filter(
+  (r) => !r.is_available
+).length;
 
 const bookingToday = new Date().toLocaleDateString("en-CA", {
   timeZone: "Asia/Colombo",
@@ -301,7 +314,62 @@ const filteredBookings = myBookings.filter((b) => {
       setError(err.message);
     }
   }
-    async function handleCancelBooking() {
+  // Open the edit modal with the selected resource details
+function openEditResource(resource) {
+  setEditResourceError("");
+  setEditResourceModal(resource);
+}
+
+// Submit updated resource details to the backend
+async function handleEditResource(e) {
+  e.preventDefault();
+
+  if (!editResourceModal || isUpdatingResource) return;
+
+  const details = Object.fromEntries(
+    new FormData(e.currentTarget)
+  );
+
+  setEditResourceError("");
+  setIsUpdatingResource(true);
+
+  try {
+    await platform.updateResource(editResourceModal.id, {
+      ...details,
+      name: details.name.trim(),
+      rate: Number(details.rate),
+    });
+
+    // Display a success message and close the modal
+    run(() => {}, "Resource updated successfully.");
+    setEditResourceModal(null);
+
+  } catch (err) {
+    // Display errors without closing the modal
+    setEditResourceError(err.message);
+
+  } finally {
+    setIsUpdatingResource(false);
+  }
+}
+   async function handleResourceAvailability(r) {
+  try {
+    await platform.updateResourceAvailability(
+      r.id,
+      !r.is_available
+    );
+
+    run(
+      () => {},
+      r.is_available
+        ? "Resource marked as unavailable."
+        : "Resource marked as available."
+    );
+  } catch (err) {
+    window.alert(err.message);
+  }
+} 
+  async function handleCancelBooking() {
   if (!cancelBookingModal || isCancelling) return;
 
   setCancelError("");
@@ -351,6 +419,13 @@ const filteredBookings = myBookings.filter((b) => {
   >
     My Bookings
   </button>
+
+  <button
+  className={activeTab === "myResources" ? "active" : ""}
+  onClick={() => setActiveTab("myResources")}
+>
+  My Listed Resources
+</button>
 </div>
      {activeTab === "marketplace" && (
   <>
@@ -580,6 +655,95 @@ const filteredBookings = myBookings.filter((b) => {
     </div>
   </div>
 )}
+{activeTab === "myResources" && (
+  <div className="my-listed-resources">
+    <h3>My Listed Resources</h3>
+    <p>View and manage your listed equipment and labour services.</p>
+
+    <div className="booking-summary">
+      <div className="booking-summary-card">
+        <Tractor size={24} />
+        <span>Total resources</span>
+        <strong>{totalResources}</strong>
+      </div>
+
+      <div className="booking-summary-card">
+        <CircleCheck size={24} />
+        <span>Available</span>
+        <strong>{availableResources}</strong>
+      </div>
+
+      <div className="booking-summary-card">
+        <Clock size={24} />
+        <span>Unavailable</span>
+        <strong>{unavailableResources}</strong>
+      </div>
+    </div>
+
+    {myResources.length === 0 && (
+      <p>You have not listed any resources yet.</p>
+    )}
+
+    <div className="listed-resource-grid">
+      {myResources.map((r) => (
+        <article className="listed-resource-card" key={r.id}>
+          <div className="booking-header">
+            <div className="booking-icon">
+              {r.type === "Equipment" ? (
+                <Tractor size={24} />
+              ) : (
+                <Users size={24} />
+              )}
+            </div>
+
+            <div>
+              <h3>{r.name}</h3>
+              <p>
+                <MapPin size={14} />
+                {r.district} · {r.type}
+              </p>
+            </div>
+
+            <span
+              className={`booking-status ${
+                r.is_available ? "confirmed" : "cancelled"
+              }`}
+            >
+              {r.is_available ? "Available" : "Unavailable"}
+            </span>
+          </div>
+
+          <div className="booking-footer">
+            <div>
+              <span>Rental rate</span>
+              <h3>{money(r.rate)} / {r.unit}</h3>
+            </div>
+          </div>
+          <div className="listed-resource-actions">
+  <button
+  type="button"
+  className="edit-resource-btn"
+  onClick={() => openEditResource(r)}
+>
+  Edit Resource
+</button>
+
+  <button
+    type="button"
+    className={`availability-btn ${
+      r.is_available ? "unavailable" : "available"
+    }`}
+  >
+    {r.is_available
+      ? "Mark Unavailable"
+      : "Mark Available"}
+  </button>
+</div>
+        </article>
+      ))}
+    </div>
+  </div>
+)}
 {cancelBookingModal && (
   <Modal
     title="Cancel Booking"
@@ -638,6 +802,101 @@ const filteredBookings = myBookings.filter((b) => {
         </button>
       </div>
     </div>
+  </Modal>
+)}
+{/* Edit Resource Modal */}
+{editResourceModal && (
+  <Modal
+    title="Edit Resource"
+    onClose={() => {
+      if (!isUpdatingResource) setEditResourceModal(null);
+    }}
+  >
+    <form
+  onSubmit={handleEditResource}
+  className="stack edit-resource-form"
+ >
+      <p className="muted">
+        Update your resource details and rental information.
+      </p>
+
+      {/* Pre-fill the existing resource details */}
+      <Field label="Resource name">
+        <input
+          name="name"
+          defaultValue={editResourceModal.name}
+          required
+          pattern=".*\S.*"
+        />
+      </Field>
+
+      <Field label="Resource type">
+        <select
+          name="type"
+          defaultValue={editResourceModal.type}
+        >
+          {options(["Equipment", "Labour"])}
+        </select>
+      </Field>
+
+      <Field label="District">
+        <select
+          name="district"
+          defaultValue={editResourceModal.district}
+        >
+          {options(Object.keys(positions))}
+        </select>
+      </Field>
+
+      {/* Display rental rate and rate unit side by side */}
+<div className="edit-resource-rate-row">
+  <Field label="Rate (LKR)">
+    <input
+      type="number"
+      name="rate"
+      defaultValue={editResourceModal.rate}
+      min="1"
+      max="99999999"
+      step="0.01"
+      required
+    />
+  </Field>
+
+  <Field label="Rate unit">
+    <select
+      name="unit"
+      defaultValue={editResourceModal.unit}
+    >
+      {options(["day", "hour"])}
+    </select>
+  </Field>
+</div>
+
+      {/* Display validation or server errors */}
+      <Notice>{editResourceError}</Notice>
+
+      {/* Edit resource action buttons */}
+      <div className="edit-resource-modal-actions">
+        <button
+          type="button"
+          className="edit-resource-cancel-btn"
+          disabled={isUpdatingResource}
+          onClick={() => setEditResourceModal(null)}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          className="btn"
+          disabled={isUpdatingResource}
+        >
+          {isUpdatingResource
+            ? "Saving Changes..."
+            : "Save Changes"}
+        </button>
+      </div>
+    </form>
   </Modal>
 )}
       {modal && (

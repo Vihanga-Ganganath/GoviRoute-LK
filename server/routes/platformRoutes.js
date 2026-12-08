@@ -313,6 +313,77 @@ post("/resources", async (db, b) => {
     )
   ).rows[0];
 });
+post("/resources/availability", async (db, b) => {
+  await actor(db, b.owner_id, ["FARMER"]);
+
+  if (!b.resource_id)
+    fail(400, "Resource ID is required.");
+
+  if (typeof b.is_available !== "boolean")
+    fail(400, "Invalid availability status.");
+
+  const result = await db.query(
+    `UPDATE agri_resources
+     SET is_available = $1
+     WHERE resource_id = $2
+       AND owner_id = $3
+     RETURNING resource_id, is_available`,
+    [b.is_available, b.resource_id, b.owner_id]
+  );
+
+  if (!result.rowCount)
+    fail(403, "You can only manage your own resources.");
+
+  return result.rows[0];
+});
+// Update an existing resource owned by the farmer
+post("/resources/edit", async (db, b) => {
+  await actor(db, b.owner_id, ["FARMER"]);
+
+  // Validate the resource ID
+  if (!b.resource_id)
+    fail(400, "Resource ID is required.");
+
+  // Validate resource type and rental rate unit
+  if (
+    !["EQUIPMENT", "LABOUR"].includes(b.resource_type) ||
+    !["PER_HOUR", "PER_DAY"].includes(b.rate_unit)
+  )
+    fail(400, "Invalid resource type or rate unit.");
+
+  // Validate resource details using existing validation rules
+const title = required(b.title, "resource name");
+const district = required(b.district, "district", 80);
+const rate = number(b.rate_lkr, "rate", 0, 99999999);
+  
+  // Update only the resource belonging to this farmer
+  const result = await db.query(
+    `UPDATE agri_resources
+     SET title = $1,
+         resource_type = $2,
+         district = $3,
+         rate_lkr = $4,
+         rate_unit = $5
+     WHERE resource_id = $6
+       AND owner_id = $7
+     RETURNING *`,
+    [
+      title,
+      b.resource_type,
+      district,
+      rate,
+      b.rate_unit,
+      b.resource_id,
+      b.owner_id
+    ]
+  );
+
+  // Prevent farmers from editing other farmers' resources
+  if (!result.rowCount)
+    fail(403, "You can only edit your own resources.");
+
+  return result.rows[0];
+});
 post("/resources/book", async (db, b) => {
   await actor(db, b.farmer_id, ["FARMER"]);
   const {
