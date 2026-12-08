@@ -298,6 +298,16 @@ export const platform = {
       (r) => "Resource booked · " + money(r.total_cost_lkr),
     );
   },
+    cancelBooking(id) {
+    return mutate(
+      "/resources/cancel",
+      {
+        booking_id: id,
+        farmer_id: state.actor.user_id,
+      },
+      "Booking cancelled successfully.",
+    );
+  },
   acquire(id, buyer, sale, fee) {
     return mutate(
       "/exports/lots/" + id + "/acquire",

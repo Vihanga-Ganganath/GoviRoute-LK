@@ -268,12 +268,27 @@ post("/exports/lots/:id/acquire", async (db, b, { id }) => {
     )
   ).rows[0];
 });
-get(
+
+  get(
   "/resources",
   async () =>
     (
       await pool.query(
-        `SELECT r.*,COALESCE((SELECT jsonb_agg(jsonb_build_object('booking_id', b.booking_id,'start',b.start_date,'end',b.end_date,'farmer_id',b.farmer_id,'cost',b.total_cost_lkr,'status', b.booking_status)) FROM resource_bookings b WHERE b.resource_id=r.resource_id AND b.booking_status!='CANCELLED'),'[]') bookings FROM agri_resources r ORDER BY r.created_at DESC`,
+        `SELECT r.*, COALESCE(
+          (SELECT jsonb_agg(jsonb_build_object(
+            'booking_id', b.booking_id,
+            'start', b.start_date,
+            'end', b.end_date,
+            'farmer_id', b.farmer_id,
+            'cost', b.total_cost_lkr,
+            'status', b.booking_status
+          ))
+          FROM resource_bookings b
+          WHERE b.resource_id = r.resource_id),
+          '[]'
+        ) bookings
+        FROM agri_resources r
+        ORDER BY r.created_at DESC`,
       )
     ).rows,
 );
@@ -343,6 +358,28 @@ post("/resources/book", async (db, b) => {
       ],
     )
   ).rows[0];
+});
+post("/resources/cancel", async (db, b) => {
+  await actor(db, b.farmer_id, ["FARMER"]);
+
+  if (!b.booking_id)
+    fail(400, "Booking ID is required.");
+
+  const result = await db.query(
+    `UPDATE resource_bookings
+     SET booking_status = 'CANCELLED'
+     WHERE booking_id = $1
+       AND farmer_id = $2
+       AND booking_status IN ('PENDING', 'CONFIRMED')
+       AND start_date > (now() AT TIME ZONE 'Asia/Colombo')::date
+     RETURNING booking_id, booking_status`,
+    [b.booking_id, b.farmer_id]
+  );
+
+  if (!result.rowCount)
+    fail(409, "This booking cannot be cancelled.");
+
+  return result.rows[0];
 });
 post("/ratings", async (db, b) => {
   await actor(db, b.reviewer_id, ["AGENT"]);

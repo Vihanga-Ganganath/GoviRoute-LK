@@ -208,6 +208,9 @@ function Listings({ harvests, lots, actor }) {
 }
 function Resources({ state, run }) {
   const [activeTab, setActiveTab] = useState("marketplace");
+  const [cancelBookingModal, setCancelBookingModal] = useState(null);
+  const [cancelError, setCancelError] = useState("");
+  const [isCancelling, setIsCancelling] = useState(false);
   const [bookingSearch, setBookingSearch] = useState("");
   const [bookingFilter, setBookingFilter] = useState("all");
   const myBookings = state.bookings.filter(
@@ -254,7 +257,8 @@ const filteredBookings = myBookings.filter((b) => {
       b.status === "CONFIRMED") ||
     (bookingFilter === "completed" &&
       b.end < bookingToday &&
-      b.status === "CONFIRMED");
+      b.status === "CONFIRMED")||
+    (bookingFilter === "cancelled" && b.status === "CANCELLED")
 
   return matchesSearch && matchesFilter;
 });
@@ -296,6 +300,25 @@ const filteredBookings = myBookings.filter((b) => {
     } catch (err) {
       setError(err.message);
     }
+  }
+    async function handleCancelBooking() {
+  if (!cancelBookingModal || isCancelling) return;
+
+  setCancelError("");
+  setIsCancelling(true);
+
+  try {
+    await platform.cancelBooking(cancelBookingModal.booking_id);
+
+    run(() => {}, "Booking cancelled successfully.");
+
+    setCancelBookingModal(null);
+  } catch (err) {
+    setCancelError(err.message);
+  } finally {
+    setIsCancelling(false);
+  
+}
   }
   function open(value) {
     setStart("");
@@ -384,7 +407,9 @@ const filteredBookings = myBookings.filter((b) => {
               Book resource
             </button>
             {state.bookings
-              .filter((b) => b.resourceId === r.id)
+              .filter(
+            (b) => b.resourceId === r.id && b.status !== "CANCELLED"
+            )
               .map((b) => (
                 <small key={b.start}>
                   Booked {b.start} to {b.end}
@@ -451,6 +476,7 @@ const filteredBookings = myBookings.filter((b) => {
       <option value="upcoming">Upcoming</option>
       <option value="ongoing">Ongoing</option>
       <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
     </select>
   </div>
 </div>
@@ -487,7 +513,9 @@ const filteredBookings = myBookings.filter((b) => {
       </p>
     </div>
 
-    <Badge>{b.status || "Unknown"}</Badge>
+    <span className={`booking-status ${(b.status || "unknown").toLowerCase()}`}>
+  {b.status || "Unknown"}
+</span>
   </div>
 
   <div className="booking-details">
@@ -525,12 +553,26 @@ const filteredBookings = myBookings.filter((b) => {
     </div>
   </div>
 
-  <div className="booking-footer">
-    <div>
-      <span>Total booking cost</span>
-      <h3>{money(Number(b.cost))}</h3>
-    </div>
+ <div className="booking-footer">
+  <div>
+    <span>Total booking cost</span>
+    <h3>{money(Number(b.cost))}</h3>
   </div>
+
+  {b.start > bookingToday &&
+    ["PENDING", "CONFIRMED"].includes(b.status) && (
+      <button
+        type="button"
+        className="cancel-booking-btn"
+        onClick={() => {
+  setCancelError("");
+  setCancelBookingModal(b);
+}}
+      >
+        Cancel Booking
+      </button>
+    )}
+</div>
 </article>
 
         );
@@ -538,7 +580,66 @@ const filteredBookings = myBookings.filter((b) => {
     </div>
   </div>
 )}
+{cancelBookingModal && (
+  <Modal
+    title="Cancel Booking"
+    onClose={() => {
+      if (!isCancelling) setCancelBookingModal(null);
+    }}
+  >
+    <div className="cancel-confirmation">
+      <div className="cancel-warning-icon">
+        <CalendarDays size={32} />
+      </div>
 
+      <h3>Are you sure?</h3>
+
+      <p>
+        Are you sure you want to cancel this booking?
+        Your reserved dates will become available
+        to other farmers.
+      </p>
+
+      <div className="cancel-booking-summary">
+        <strong>
+          {state.resources.find(
+            (r) => r.id === cancelBookingModal.resourceId
+          )?.name || "Resource booking"}
+        </strong>
+
+        <span>
+          {cancelBookingModal.start} – {cancelBookingModal.end}
+        </span>
+
+        <h3>{money(Number(cancelBookingModal.cost))}</h3>
+      </div>
+
+      {cancelError && (
+        <p className="cancel-error">{cancelError}</p>
+      )}
+
+      <div className="cancel-modal-actions">
+        <button
+          type="button"
+          className="keep-booking-btn"
+          disabled={isCancelling}
+          onClick={() => setCancelBookingModal(null)}
+        >
+          Keep Booking
+        </button>
+
+        <button
+          type="button"
+          className="confirm-cancel-btn"
+          disabled={isCancelling}
+          onClick={handleCancelBooking}
+        >
+          {isCancelling ? "Cancelling..." : "Yes, Cancel"}
+        </button>
+      </div>
+    </div>
+  </Modal>
+)}
       {modal && (
         <Modal
           title={modal === "new" ? "List a new resource" : "Book " + modal.name}
