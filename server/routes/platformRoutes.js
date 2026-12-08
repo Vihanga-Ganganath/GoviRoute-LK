@@ -301,13 +301,49 @@ post(
     ).rows[0];
   },
 );
+// Retrieve resources and booking details based on user permissions
 get(
   "/resources",
   ["FARMER"],
-  async () =>
+  async (req) =>
     (
       await pool.query(
-        `SELECT r.*,COALESCE((SELECT jsonb_agg(jsonb_build_object('start',b.start_date,'end',b.end_date,'farmer_id',b.farmer_id,'cost',b.total_cost_lkr)) FROM resource_bookings b WHERE b.resource_id=r.resource_id AND b.booking_status!='CANCELLED'),'[]') bookings FROM agri_resources r ORDER BY r.created_at DESC`,
+        `SELECT r.*, COALESCE(
+          (
+            SELECT jsonb_agg(
+              CASE
+                WHEN r.owner_id = $1 OR b.farmer_id = $1
+                THEN jsonb_build_object(
+                  'booking_id', b.booking_id,
+                  'start', b.start_date,
+                  'end', b.end_date,
+                  'farmer_id', b.farmer_id,
+                  'farmer_name', u.full_name,
+                  'cost', b.total_cost_lkr,
+                  'status', b.booking_status
+                )
+                ELSE jsonb_build_object(
+                  'start', b.start_date,
+                  'end', b.end_date,
+                  'status', b.booking_status
+                )
+              END
+              ORDER BY b.start_date DESC
+            )
+            FROM resource_bookings b
+            JOIN users u ON u.user_id = b.farmer_id
+            WHERE b.resource_id = r.resource_id
+              AND (
+                r.owner_id = $1
+                OR b.farmer_id = $1
+                OR b.booking_status != 'CANCELLED'
+              )
+          ),
+          '[]'::jsonb
+        ) bookings
+        FROM agri_resources r
+        ORDER BY r.created_at DESC`,
+        [req.user.id]
       )
     ).rows,
 );
@@ -331,6 +367,122 @@ post("/resources", ["FARMER"], async (db, b, params, user) => {
     )
   ).rows[0];
 });
+// Update the availability of a resource owned by the authenticated farmer
+post("/resources/availability", ["FARMER"], async (db, b, params, user) => {
+  if (!b.resource_id)
+    fail(400, "Resource ID is required.");
+
+  if (typeof b.is_available !== "boolean")
+    fail(400, "Invalid availability status.");
+
+  // Restrict availability updates to the resource owner
+  const result = await db.query(
+    `UPDATE agri_resources
+     SET is_available = $1
+     WHERE resource_id = $2
+       AND owner_id = $3
+     RETURNING resource_id, is_available`,
+    [b.is_available, b.resource_id, user.id]
+  );
+
+  if (!result.rowCount)
+    fail(403, "You can only manage your own resources.");
+
+  return result.rows[0];
+});
+
+// Update an existing resource owned by the authenticated farmer
+post("/resources/edit", ["FARMER"], async (db, b, params, user) => {
+  // Validate the resource ID
+  if (!b.resource_id)
+    fail(400, "Resource ID is required.");
+
+  // Validate resource type and rental rate unit
+  if (
+    !["EQUIPMENT", "LABOUR"].includes(b.resource_type) ||
+    !["PER_HOUR", "PER_DAY"].includes(b.rate_unit)
+  )
+    fail(400, "Invalid resource type or rate unit.");
+
+  // Validate resource details
+  const title = required(b.title, "resource name");
+  const district = required(b.district, "district", 80);
+  const rate = number(b.rate_lkr, "rate", 0, 99999999);
+
+  // Update only the resource belonging to the authenticated farmer
+  const result = await db.query(
+    `UPDATE agri_resources
+     SET title = $1,
+         resource_type = $2,
+         district = $3,
+         rate_lkr = $4,
+         rate_unit = $5
+     WHERE resource_id = $6
+       AND owner_id = $7
+     RETURNING *`,
+    [
+      title,
+      b.resource_type,
+      district,
+      rate,
+      b.rate_unit,
+      b.resource_id,
+      user.id
+    ]
+  );
+
+  // Prevent farmers from editing resources owned by other users
+  if (!result.rowCount)
+    fail(403, "You can only edit your own resources.");
+
+  return result.rows[0];
+});
+// Delete a resource owned by the authenticated farmer
+post("/resources/delete", ["FARMER"], async (db, b, params, user) => {
+  // Validate the resource ID
+  if (!b.resource_id)
+    fail(400, "Resource ID is required.");
+
+  // Verify ownership and lock the resource during deletion
+  const resource = await db.query(
+    `SELECT resource_id
+     FROM agri_resources
+     WHERE resource_id = $1
+       AND owner_id = $2
+     FOR UPDATE`,
+    [b.resource_id, user.id]
+  );
+
+  if (!resource.rowCount)
+    fail(404, "Resource not found or access denied.");
+
+  // Protect existing booking history from cascade deletion
+  const bookings = await db.query(
+    `SELECT 1
+     FROM resource_bookings
+     WHERE resource_id = $1
+     LIMIT 1`,
+    [b.resource_id]
+  );
+
+  if (bookings.rowCount)
+    fail(
+      409,
+      "This resource has booking history and cannot be deleted. Mark it as unavailable instead."
+    );
+
+  // Delete the resource only when no booking records exist
+  const result = await db.query(
+    `DELETE FROM agri_resources
+     WHERE resource_id = $1
+       AND owner_id = $2
+     RETURNING resource_id`,
+    [b.resource_id, user.id]
+  );
+
+  return result.rows[0];
+});
+// Create a booking for an authenticated farmer
 post("/resources/book", ["FARMER"], async (db, b, params, user) => {
   const {
     rows: [r],
@@ -376,6 +528,31 @@ post("/resources/book", ["FARMER"], async (db, b, params, user) => {
     )
   ).rows[0];
 });
+// Cancel an upcoming booking owned by the authenticated farmer
+post("/resources/cancel", ["FARMER"], async (db, b, params, user) => {
+  // Validate the booking ID
+  if (!b.booking_id)
+    fail(400, "Booking ID is required.");
+
+  // Cancel only eligible bookings belonging to the authenticated farmer
+  const result = await db.query(
+    `UPDATE resource_bookings
+     SET booking_status = 'CANCELLED'
+     WHERE booking_id = $1
+       AND farmer_id = $2
+       AND booking_status IN ('PENDING', 'CONFIRMED')
+       AND start_date > (now() AT TIME ZONE 'Asia/Colombo')::date
+     RETURNING booking_id, booking_status`,
+    [b.booking_id, user.id]
+  );
+
+  // Prevent cancellation of ineligible bookings
+  if (!result.rowCount)
+    fail(409, "This booking cannot be cancelled.");
+
+  return result.rows[0];
+});
+
 post("/ratings", ["AGENT"], async (db, b, params, user) => {
   const stars = number(b.stars, "rating", 1, 5, 0);
   const {

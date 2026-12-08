@@ -1,6 +1,6 @@
 import { useAction } from "../services/useAction";
 import { useState } from "react";
-import { Tractor, Users, Plus, MapPin } from "lucide-react";
+import { Tractor, Users, Plus,Search, MapPin,CalendarDays,Clock,CircleCheck, } from "lucide-react";
 import {
   Heading,
   Tabs,
@@ -207,9 +207,148 @@ function Listings({ harvests, lots, actor }) {
   );
 }
 function Resources({ state, run }) {
+  const [activeTab, setActiveTab] = useState("marketplace");
+  const [cancelBookingModal, setCancelBookingModal] = useState(null);
+  const [editResourceModal, setEditResourceModal] = useState(null);// Manage the edit resource modal and submission state
+  const [editResourceError, setEditResourceError] = useState("");
+  const [isUpdatingResource, setIsUpdatingResource] = useState(false);
+  // Manage the delete resource modal and submission state
+  const [deleteResourceModal, setDeleteResourceModal] = useState(null);
+  const [deleteResourceError, setDeleteResourceError] = useState("");
+  const [isDeletingResource, setIsDeletingResource] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [bookingSearch, setBookingSearch] = useState("");
+  const [bookingFilter, setBookingFilter] = useState("all");
+  // Manage search and status filters for incoming bookings
+  const [incomingSearch, setIncomingSearch] = useState("");
+  const [incomingFilter, setIncomingFilter] = useState("all");
+  const myBookings = state.bookings.filter(
+  (b) => state.actor && b.farmer_id === state.actor.user_id);
+  const myResources = state.resources.filter(
+  (r) => state.actor && r.owner_id === state.actor.user_id);
+  
+// Retrieve bookings made by other farmers for owned resources
+const incomingBookings = state.bookings.filter(
+  (b) =>
+    state.actor &&
+    b.booking_id &&
+    b.farmer_id !== state.actor.user_id &&
+    myResources.some((r) => r.id === b.resourceId)
+);
+  const totalResources = myResources.length;
+
+const availableResources = myResources.filter(
+  (r) => r.is_available
+).length;
+
+const unavailableResources = myResources.filter(
+  (r) => !r.is_available
+).length;
+
+const bookingToday = new Date().toLocaleDateString("en-CA", {
+  timeZone: "Asia/Colombo",
+});
+// Calculate incoming booking summary counts
+const totalIncomingBookings = incomingBookings.length;
+
+const upcomingIncomingBookings = incomingBookings.filter(
+  (b) => b.start > bookingToday && b.status === "CONFIRMED"
+).length;
+
+const completedIncomingBookings = incomingBookings.filter(
+  (b) =>
+    b.status === "COMPLETED" ||
+    (b.end < bookingToday && b.status === "CONFIRMED")
+).length;
+// Filter incoming bookings by search text and booking status
+const filteredIncomingBookings = incomingBookings.filter((b) => {
+  const resource = myResources.find(
+    (r) => r.id === b.resourceId
+  );
+
+  const farmer = state.users.find(
+    (u) => u.user_id === b.farmer_id
+  );
+
+  const searchText = incomingSearch.toLowerCase().trim();
+
+  // Match resource details and farmer name
+  const matchesSearch = [
+    resource?.name,
+    resource?.district,
+    resource?.type,
+    farmer?.full_name,
+  ].some((value) =>
+    (value || "").toLowerCase().includes(searchText)
+  );
+
+  // Match the selected booking status
+  const matchesFilter =
+    incomingFilter === "all" ||
+    (incomingFilter === "upcoming" &&
+      b.start > bookingToday &&
+      b.status === "CONFIRMED") ||
+    (incomingFilter === "ongoing" &&
+      b.start <= bookingToday &&
+      b.end >= bookingToday &&
+      b.status === "CONFIRMED") ||
+    (incomingFilter === "completed" &&
+      (b.status === "COMPLETED" ||
+        (b.end < bookingToday &&
+          b.status === "CONFIRMED"))) ||
+    (incomingFilter === "cancelled" &&
+      b.status === "CANCELLED");
+
+  return matchesSearch && matchesFilter;
+});
+const totalBookings = myBookings.length;
+
+const upcomingBookings = myBookings.filter(
+  (b) => b.start > bookingToday && b.status === "CONFIRMED"
+).length;
+
+const completedBookings = myBookings.filter(
+  (b) => b.end < bookingToday && b.status === "CONFIRMED"
+).length;
+
+const filteredBookings = myBookings.filter((b) => {
+  const resource = state.resources.find(
+    (r) => r.id === b.resourceId
+  );
+
+  const searchText = bookingSearch.toLowerCase().trim();
+
+  const matchesSearch = [
+    resource?.name,
+    resource?.district,
+    resource?.type,
+  ].some((value) =>
+    (value || "").toLowerCase().includes(searchText)
+  );
+
+  const matchesFilter =
+    bookingFilter === "all" ||
+    (bookingFilter === "upcoming" &&
+      b.start > bookingToday &&
+      b.status === "CONFIRMED") ||
+    (bookingFilter === "ongoing" &&
+      b.start <= bookingToday &&
+      b.end >= bookingToday &&
+      b.status === "CONFIRMED") ||
+    (bookingFilter === "completed" &&
+      b.end < bookingToday &&
+      b.status === "CONFIRMED")||
+    (bookingFilter === "cancelled" && b.status === "CANCELLED")
+
+  return matchesSearch && matchesFilter;
+});
+
+
   const [modal, setModal] = useState(null),
     [district, setDistrict] = useState("All districts"),
     [type, setType] = useState("All types"),
+    [search, setSearch] = useState(""),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
     [hours, setHours] = useState(1),
@@ -220,7 +359,8 @@ function Resources({ state, run }) {
   const resources = state.resources.filter(
     (r) =>
       (district === "All districts" || r.district === district) &&
-      (type === "All types" || r.type === type),
+      (type === "All types" || r.type === type)&&
+      r.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
   async function submit(e) {
     e.preventDefault();
@@ -242,6 +382,106 @@ function Resources({ state, run }) {
       setError(err.message);
     }
   }
+  // Open the edit modal with the selected resource details
+function openEditResource(resource) {
+  setEditResourceError("");
+  setEditResourceModal(resource);
+}
+
+// Submit updated resource details to the backend
+async function handleEditResource(e) {
+  e.preventDefault();
+
+  if (!editResourceModal || isUpdatingResource) return;
+
+  const details = Object.fromEntries(
+    new FormData(e.currentTarget)
+  );
+
+  setEditResourceError("");
+  setIsUpdatingResource(true);
+
+  try {
+    await platform.updateResource(editResourceModal.id, {
+      ...details,
+      name: details.name.trim(),
+      rate: Number(details.rate),
+    });
+
+    // Display a success message and close the modal
+    run(() => {}, "Resource updated successfully.");
+    setEditResourceModal(null);
+
+  } catch (err) {
+    // Display errors without closing the modal
+    setEditResourceError(err.message);
+
+  } finally {
+    setIsUpdatingResource(false);
+  }
+}
+
+// Open the delete confirmation modal
+function openDeleteResource(resource) {
+  setDeleteResourceError("");
+  setDeleteResourceModal(resource);
+}
+
+// Delete the selected resource and refresh the resource list
+async function handleDeleteResource() {
+  if (!deleteResourceModal || isDeletingResource) return;
+
+  setIsDeletingResource(true);
+  setDeleteResourceError("");
+
+  try {
+    await platform.deleteResource(deleteResourceModal.id);
+
+    run(() => {}, "Resource deleted successfully.");
+
+    setDeleteResourceModal(null);
+  } catch (err) {
+    setDeleteResourceError(err.message);
+  } finally {
+    setIsDeletingResource(false);
+  }
+}
+   async function handleResourceAvailability(r) {
+  try {
+    await platform.updateResourceAvailability(
+      r.id,
+      !r.is_available
+    );
+
+    run(
+      () => {},
+      r.is_available
+        ? "Resource marked as unavailable."
+        : "Resource marked as available."
+    );
+  } catch (err) {
+    window.alert(err.message);
+  }
+} 
+  async function handleCancelBooking() {
+  if (!cancelBookingModal || isCancelling) return;
+
+  setCancelError("");
+  setIsCancelling(true);
+
+  try {
+    await platform.cancelBooking(cancelBookingModal.booking_id);
+
+    run(() => {}, "Booking cancelled successfully.");
+
+    setCancelBookingModal(null);
+  } catch (err) {
+    setCancelError(err.message);
+  } finally {
+    setIsCancelling(false);
+  
+}
+  }
   function open(value) {
     setStart("");
     setEnd("");
@@ -258,7 +498,51 @@ function Resources({ state, run }) {
           List resource
         </button>
       </div>
+      
+<div className="resource-tabs">
+  <button
+    className={activeTab === "marketplace" ? "active" : ""}
+    onClick={() => setActiveTab("marketplace")}
+  >
+    Marketplace
+  </button>
+
+  <button
+    className={activeTab === "bookings" ? "active" : ""}
+    onClick={() => setActiveTab("bookings")}
+  >
+    My Bookings
+  </button>
+
+  <button
+  className={activeTab === "myResources" ? "active" : ""}
+  onClick={() => setActiveTab("myResources")}
+>
+  My Listed Resources
+</button>
+
+{/* Display bookings received for owned resources */}
+<button
+  type="button"
+  className={activeTab === "incoming" ? "active" : ""}
+  onClick={() => setActiveTab("incoming")}
+>
+  Incoming Bookings
+</button>
+</div>
+     {activeTab === "marketplace" && (
+  <>
       <div className="filters">
+  <div className="resource-search">
+    <Search size={20} className="resource-search-icon" />
+    <input
+      type="search"
+      placeholder="Search resources..."
+      aria-label="Search resources"
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+    />
+  </div>
         <select
           aria-label="Resource district"
           value={district}
@@ -274,6 +558,8 @@ function Resources({ state, run }) {
           {options(["All types", "Equipment", "Labour"])}
         </select>
       </div>
+
+
       <div className="card-grid">
         {resources.map((r) => (
           <article className="item" key={r.id}>
@@ -299,7 +585,9 @@ function Resources({ state, run }) {
               Book resource
             </button>
             {state.bookings
-              .filter((b) => b.resourceId === r.id)
+              .filter(
+            (b) => b.resourceId === r.id && b.status !== "CANCELLED"
+            )
               .map((b) => (
                 <small key={b.start}>
                   Booked {b.start} to {b.end}
@@ -309,6 +597,632 @@ function Resources({ state, run }) {
         ))}
       </div>
       {!resources.length && <p>No resources match these filters.</p>}
+        </>
+)}
+
+{activeTab === "bookings" && (
+  <div className="my-bookings">
+    <h3>My Resource Bookings</h3>
+    <p>View and manage your resource bookings.</p>
+
+<div className="booking-summary">
+  <div className="booking-summary-card">
+    <CalendarDays size={24} />
+    <span>Total bookings</span>
+    <strong>{totalBookings}</strong>
+  </div>
+
+  <div className="booking-summary-card">
+    <Clock size={24} />
+    <span>Upcoming</span>
+    <strong>{upcomingBookings}</strong>
+  </div>
+
+  <div className="booking-summary-card">
+    <CircleCheck size={24} />
+    <span>Completed</span>
+    <strong>{completedBookings}</strong>
+  </div>
+</div>
+
+
+    {myBookings.length === 0 && (
+      <p>You have no resource bookings yet.</p>
+    )}
+    <div className="booking-toolbar">
+  <h3>Booking history</h3>
+
+  <div className="booking-filters">
+    <div className="resource-search">
+      <Search size={20} className="resource-search-icon" />
+
+      <input
+        type="search"
+        placeholder="Search bookings..."
+        aria-label="Search bookings"
+        value={bookingSearch}
+        onChange={(e) => setBookingSearch(e.target.value)}
+      />
+    </div>
+
+    <select
+      aria-label="Filter bookings"
+      value={bookingFilter}
+      onChange={(e) => setBookingFilter(e.target.value)}
+    >
+      <option value="all">All bookings</option>
+      <option value="upcoming">Upcoming</option>
+      <option value="ongoing">Ongoing</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+</div>
+
+{myBookings.length > 0 && filteredBookings.length === 0 && (
+  <p className="booking-no-results">
+    No matching bookings found.
+  </p>
+)}
+
+    <div className="card-grid">
+      {filteredBookings.map((b) => {
+        const resource = state.resources.find(
+          (r) => r.id === b.resourceId
+        );
+
+        return (
+          
+<article className="booking-card" key={b.booking_id}>
+  <div className="booking-header">
+    <div className="booking-icon">
+      {resource?.type === "Equipment" ? (
+        <Tractor size={26} />
+      ) : (
+        <Users size={26} />
+      )}
+    </div>
+
+    <div className="booking-info">
+      <h3>{resource?.name || "Resource"}</h3>
+      <p>
+        <MapPin size={14} />
+        {resource?.district} · {resource?.type}
+      </p>
+    </div>
+
+    <span className={`booking-status ${(b.status || "unknown").toLowerCase()}`}>
+  {b.status || "Unknown"}
+</span>
+  </div>
+
+  <div className="booking-details">
+    <div className="booking-dates">
+      <div>
+        <span>Start date</span>
+        <strong>
+          {new Date(b.start).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          })}
+        </strong>
+      </div>
+
+      <div>
+        <span>End date</span>
+        <strong>
+          {new Date(b.end).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          })}
+        </strong>
+      </div>
+    </div>
+
+    <div className="booking-duration">
+      <span>Rental duration</span>
+      <strong>
+        {1 + (Date.parse(b.end) - Date.parse(b.start)) / 86400000} days
+      </strong>
+    </div>
+  </div>
+
+ <div className="booking-footer">
+  <div>
+    <span>Total booking cost</span>
+    <h3>{money(Number(b.cost))}</h3>
+  </div>
+
+  {b.start > bookingToday &&
+    ["PENDING", "CONFIRMED"].includes(b.status) && (
+      <button
+        type="button"
+        className="cancel-booking-btn"
+        onClick={() => {
+  setCancelError("");
+  setCancelBookingModal(b);
+}}
+      >
+        Cancel Booking
+      </button>
+    )}
+</div>
+</article>
+
+        );
+      })}
+    </div>
+  </div>
+)}
+{/* Incoming bookings section */}
+{activeTab === "incoming" && (
+  <div className="incoming-bookings">
+    <h3>Incoming Bookings</h3>
+    <p>View bookings received for your listed resources.</p>
+
+    {/* Incoming booking summary cards */}
+<div className="booking-summary">
+  <div className="booking-summary-card">
+    <CalendarDays size={24} />
+    <span>Total bookings</span>
+    <strong>{totalIncomingBookings}</strong>
+  </div>
+
+  <div className="booking-summary-card">
+    <Clock size={24} />
+    <span>Upcoming</span>
+    <strong>{upcomingIncomingBookings}</strong>
+  </div>
+
+  <div className="booking-summary-card">
+    <CircleCheck size={24} />
+    <span>Completed</span>
+    <strong>{completedIncomingBookings}</strong>
+  </div>
+</div>
+{/* Search and filter incoming bookings */}
+<div className="booking-toolbar">
+  <h3>Received bookings</h3>
+
+  <div className="booking-filters">
+    <div className="resource-search">
+      <Search size={20} className="resource-search-icon" />
+
+      <input
+        type="search"
+        placeholder="Search incoming bookings..."
+        aria-label="Search incoming bookings"
+        value={incomingSearch}
+        onChange={(e) => setIncomingSearch(e.target.value)}
+      />
+    </div>
+
+    <select
+      aria-label="Filter incoming bookings"
+      value={incomingFilter}
+      onChange={(e) => setIncomingFilter(e.target.value)}
+    >
+      <option value="all">All bookings</option>
+      <option value="upcoming">Upcoming</option>
+      <option value="ongoing">Ongoing</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+</div>
+
+{/* Display bookings received for owned resources */}
+<div className="incoming-booking-grid">
+ {filteredIncomingBookings.map((b) => {
+    const resource = myResources.find(
+      (r) => r.id === b.resourceId
+    );
+
+    if (!resource) return null;
+
+    return (
+      <article className="booking-card" key={b.booking_id}>
+        <div className="booking-header">
+          <div className="booking-icon">
+            {resource.type === "Equipment" ? (
+              <Tractor size={24} />
+            ) : (
+              <Users size={24} />
+            )}
+          </div>
+
+          <div className="booking-title">
+            <h4>{resource.name}</h4>
+            <p>
+              <MapPin size={14} />
+              {resource.district} · {resource.type}
+            </p>
+          </div>
+
+          <Badge>{b.status}</Badge>
+        </div>
+
+        {/* Display the farmer who made the booking */}
+        <div className="incoming-farmer">
+          <Users size={20} />
+          <div>
+            <span>Booked by</span>
+            <strong>{b.farmer_name || "Unknown farmer"}</strong>
+          </div>
+        </div>
+
+        {/* Display booking dates and duration */}
+        <div className="booking-details">
+          <div className="booking-dates">
+            <span>Booking period</span>
+            <strong>
+              {new Date(b.start).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+              {" – "}
+              {new Date(b.end).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+            </strong>
+          </div>
+
+          <div className="booking-duration">
+            <span>Duration</span>
+            <strong>
+              {1 + (Date.parse(b.end) - Date.parse(b.start)) / 86400000}
+              {" day(s)"}
+            </strong>
+          </div>
+        </div>
+
+        {/* Display the total rental amount */}
+        <div className="booking-footer">
+          <div>
+            <span>Total booking amount</span>
+            <h3>{money(Number(b.cost))}</h3>
+          </div>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+{/* Display an empty state when no bookings have been received */}
+{incomingBookings.length === 0 && (
+  <div className="incoming-empty-state">
+    <CalendarDays size={42} />
+    <h3>No incoming bookings yet</h3>
+    <p>
+      Bookings for your listed resources will appear here.
+    </p>
+  </div>
+)}
+  </div>
+)}
+{activeTab === "myResources" && (
+  <div className="my-listed-resources">
+    <h3>My Listed Resources</h3>
+    <p>View and manage your listed equipment and labour services.</p>
+
+    <div className="booking-summary">
+      <div className="booking-summary-card">
+        <Tractor size={24} />
+        <span>Total resources</span>
+        <strong>{totalResources}</strong>
+      </div>
+
+
+      <div className="booking-summary-card">
+        <CircleCheck size={24} />
+        <span>Available</span>
+        <strong>{availableResources}</strong>
+      </div>
+
+      <div className="booking-summary-card">
+        <Clock size={24} />
+        <span>Unavailable</span>
+        <strong>{unavailableResources}</strong>
+      </div>
+    </div>
+
+    {myResources.length === 0 && (
+      <p>You have not listed any resources yet.</p>
+    )}
+
+    <div className="listed-resource-grid">
+      {myResources.map((r) => (
+        <article className="listed-resource-card" key={r.id}>
+          <div className="booking-header">
+            <div className="booking-icon">
+              {r.type === "Equipment" ? (
+                <Tractor size={24} />
+              ) : (
+                <Users size={24} />
+              )}
+            </div>
+
+            <div>
+              <h3>{r.name}</h3>
+              <p>
+                <MapPin size={14} />
+                {r.district} · {r.type}
+              </p>
+            </div>
+
+            <span
+              className={`booking-status ${
+                r.is_available ? "confirmed" : "cancelled"
+              }`}
+            >
+              {r.is_available ? "Available" : "Unavailable"}
+            </span>
+          </div>
+
+          <div className="booking-footer">
+            <div>
+              <span>Rental rate</span>
+              <h3>{money(r.rate)} / {r.unit}</h3>
+            </div>
+          </div>
+          <div className="listed-resource-actions">
+  <button
+  type="button"
+  className="edit-resource-btn"
+  onClick={() => openEditResource(r)}
+>
+  Edit Resource
+</button>
+
+  <button
+  type="button"
+  onClick={() => handleResourceAvailability(r)}
+  className={`availability-btn ${
+    r.is_available ? "unavailable" : "available"
+  }`}
+>
+  {r.is_available
+    ? "Mark Unavailable"
+    : "Mark Available"}
+</button>
+
+{/* Open the resource deletion confirmation modal */}
+<button
+  type="button"
+  className="delete-resource-btn"
+  onClick={() => openDeleteResource(r)}
+>
+  Delete Resource
+</button>
+</div>
+        </article>
+      ))}
+    </div>
+  </div>
+)}
+{/* Delete resource confirmation modal */}
+{deleteResourceModal && (
+  <Modal
+    title="Delete Resource"
+    onClose={() => {
+      if (!isDeletingResource) {
+        setDeleteResourceModal(null);
+      }
+    }}
+  >
+    <div className="stack">
+      <p>
+        Are you sure you want to permanently delete this resource?
+      </p>
+
+      <div className="delete-resource-info">
+        <strong>{deleteResourceModal.name}</strong>
+
+        <p>
+          {deleteResourceModal.district} · {deleteResourceModal.type}
+        </p>
+
+        <strong>
+          {money(deleteResourceModal.rate)} / {deleteResourceModal.unit}
+        </strong>
+      </div>
+
+      <p style={{ color: "#b91c1c" }}>
+        This action cannot be undone.
+      </p>
+
+      {deleteResourceError && (
+        <p role="alert" style={{ color: "#b91c1c" }}>
+          {deleteResourceError}
+        </p>
+      )}
+
+      <div className="listed-resource-actions">
+        <button
+          type="button"
+          className="edit-resource-btn"
+          disabled={isDeletingResource}
+          onClick={() => setDeleteResourceModal(null)}
+        >
+          Keep Resource
+        </button>
+
+        <button
+          type="button"
+          className="delete-resource-btn"
+          disabled={isDeletingResource}
+          onClick={handleDeleteResource}
+        >
+          {isDeletingResource ? "Deleting..." : "Confirm Delete"}
+        </button>
+      </div>
+    </div>
+  </Modal>
+)}
+{cancelBookingModal && (
+  <Modal
+    title="Cancel Booking"
+    onClose={() => {
+      if (!isCancelling) setCancelBookingModal(null);
+    }}
+  >
+    <div className="cancel-confirmation">
+      <div className="cancel-warning-icon">
+        <CalendarDays size={32} />
+      </div>
+
+      <h3>Are you sure?</h3>
+
+      <p>
+        Are you sure you want to cancel this booking?
+        Your reserved dates will become available
+        to other farmers.
+      </p>
+
+      <div className="cancel-booking-summary">
+        <strong>
+          {state.resources.find(
+            (r) => r.id === cancelBookingModal.resourceId
+          )?.name || "Resource booking"}
+        </strong>
+
+        <span>
+          {cancelBookingModal.start} – {cancelBookingModal.end}
+        </span>
+
+        <h3>{money(Number(cancelBookingModal.cost))}</h3>
+      </div>
+
+      {cancelError && (
+        <p className="cancel-error">{cancelError}</p>
+      )}
+
+      <div className="cancel-modal-actions">
+        <button
+          type="button"
+          className="keep-booking-btn"
+          disabled={isCancelling}
+          onClick={() => setCancelBookingModal(null)}
+        >
+          Keep Booking
+        </button>
+
+        <button
+          type="button"
+          className="confirm-cancel-btn"
+          disabled={isCancelling}
+          onClick={handleCancelBooking}
+        >
+          {isCancelling ? "Cancelling..." : "Yes, Cancel"}
+        </button>
+      </div>
+    </div>
+  </Modal>
+)}
+{/* Edit Resource Modal */}
+{editResourceModal && (
+  <Modal
+    title="Edit Resource"
+    onClose={() => {
+      if (!isUpdatingResource) setEditResourceModal(null);
+    }}
+  >
+    <form
+  onSubmit={handleEditResource}
+  className="stack edit-resource-form"
+ >
+      <p className="muted">
+        Update your resource details and rental information.
+      </p>
+
+      {/* Pre-fill the existing resource details */}
+      <Field label="Resource name">
+        <input
+          name="name"
+          defaultValue={editResourceModal.name}
+          required
+          pattern=".*\S.*"
+        />
+      </Field>
+
+      <Field label="Resource type">
+        <select
+          name="type"
+          defaultValue={editResourceModal.type}
+        >
+          {options(["Equipment", "Labour"])}
+        </select>
+      </Field>
+
+      <Field label="District">
+        <select
+          name="district"
+          defaultValue={editResourceModal.district}
+        >
+          {options(Object.keys(positions))}
+        </select>
+      </Field>
+
+      {/* Display rental rate and rate unit side by side */}
+<div className="edit-resource-rate-row">
+  <Field label="Rate (LKR)">
+    <input
+      type="number"
+      name="rate"
+      defaultValue={editResourceModal.rate}
+      min="1"
+      max="99999999"
+      step="0.01"
+      required
+    />
+  </Field>
+
+  <Field label="Rate unit">
+    <select
+      name="unit"
+      defaultValue={editResourceModal.unit}
+    >
+      {options(["day", "hour"])}
+    </select>
+  </Field>
+</div>
+
+      {/* Display validation or server errors */}
+      <Notice>{editResourceError}</Notice>
+
+      {/* Edit resource action buttons */}
+      <div className="edit-resource-modal-actions">
+        <button
+          type="button"
+          className="edit-resource-cancel-btn"
+          disabled={isUpdatingResource}
+          onClick={() => setEditResourceModal(null)}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          className="btn"
+          disabled={isUpdatingResource}
+        >
+          {isUpdatingResource
+            ? "Saving Changes..."
+            : "Save Changes"}
+        </button>
+      </div>
+    </form>
+  </Modal>
+)}
       {modal && (
         <Modal
           title={modal === "new" ? "List a new resource" : "Book " + modal.name}

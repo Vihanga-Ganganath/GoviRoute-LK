@@ -320,6 +320,59 @@ export const platform = {
       (r) => "Resource booked · " + money(r.total_cost_lkr),
     );
   },
+      // Cancel a booking for the authenticated farmer
+  cancelBooking(id) {
+    return mutate(
+      "/resources/cancel",
+      {
+        booking_id: id,
+      },
+      "Booking cancelled successfully.",
+    );
+  },
+
+  // Update the availability of an owned resource
+  updateResourceAvailability(id, isAvailable) {
+    return mutate(
+      "/resources/availability",
+      {
+        resource_id: id,
+        is_available: isAvailable,
+      },
+      isAvailable
+        ? "Resource marked as available."
+        : "Resource marked as unavailable.",
+    );
+  },
+
+  // Delete a resource owned by the authenticated farmer
+deleteResource(id) {
+  return mutate(
+    "/resources/delete",
+    {
+      resource_id: id,
+    },
+    "Resource deleted successfully."
+  );
+},
+
+  // Send updated resource details to the backend
+  updateResource(id, details) {
+    return mutate(
+      "/resources/edit",
+      {
+        resource_id: id,
+        title: details.name,
+        resource_type:
+          details.type === "Equipment" ? "EQUIPMENT" : "LABOUR",
+        district: details.district,
+        rate_lkr: Number(details.rate),
+        rate_unit:
+          details.unit === "day" ? "PER_DAY" : "PER_HOUR",
+      },
+      "Resource updated successfully.",
+    );
+  },
   acquire(id, buyer, sale, fee) {
     return mutate(
       "/exports/lots/" + id + "/acquire",
