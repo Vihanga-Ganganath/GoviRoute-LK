@@ -208,6 +208,8 @@ function Listings({ harvests, lots, actor }) {
 }
 function Resources({ state, run }) {
   const [activeTab, setActiveTab] = useState("marketplace");
+  const [bookingSearch, setBookingSearch] = useState("");
+  const [bookingFilter, setBookingFilter] = useState("all");
   const myBookings = state.bookings.filter(
   (b) => state.actor && b.farmer_id === state.actor.user_id
 );
@@ -225,6 +227,37 @@ const upcomingBookings = myBookings.filter(
 const completedBookings = myBookings.filter(
   (b) => b.end < bookingToday && b.status === "CONFIRMED"
 ).length;
+
+const filteredBookings = myBookings.filter((b) => {
+  const resource = state.resources.find(
+    (r) => r.id === b.resourceId
+  );
+
+  const searchText = bookingSearch.toLowerCase().trim();
+
+  const matchesSearch = [
+    resource?.name,
+    resource?.district,
+    resource?.type,
+  ].some((value) =>
+    (value || "").toLowerCase().includes(searchText)
+  );
+
+  const matchesFilter =
+    bookingFilter === "all" ||
+    (bookingFilter === "upcoming" &&
+      b.start > bookingToday &&
+      b.status === "CONFIRMED") ||
+    (bookingFilter === "ongoing" &&
+      b.start <= bookingToday &&
+      b.end >= bookingToday &&
+      b.status === "CONFIRMED") ||
+    (bookingFilter === "completed" &&
+      b.end < bookingToday &&
+      b.status === "CONFIRMED");
+
+  return matchesSearch && matchesFilter;
+});
 
 
   const [modal, setModal] = useState(null),
@@ -324,6 +357,8 @@ const completedBookings = myBookings.filter(
           {options(["All types", "Equipment", "Labour"])}
         </select>
       </div>
+
+
       <div className="card-grid">
         {resources.map((r) => (
           <article className="item" key={r.id}>
@@ -391,9 +426,43 @@ const completedBookings = myBookings.filter(
     {myBookings.length === 0 && (
       <p>You have no resource bookings yet.</p>
     )}
+    <div className="booking-toolbar">
+  <h3>Booking history</h3>
+
+  <div className="booking-filters">
+    <div className="resource-search">
+      <Search size={20} className="resource-search-icon" />
+
+      <input
+        type="search"
+        placeholder="Search bookings..."
+        aria-label="Search bookings"
+        value={bookingSearch}
+        onChange={(e) => setBookingSearch(e.target.value)}
+      />
+    </div>
+
+    <select
+      aria-label="Filter bookings"
+      value={bookingFilter}
+      onChange={(e) => setBookingFilter(e.target.value)}
+    >
+      <option value="all">All bookings</option>
+      <option value="upcoming">Upcoming</option>
+      <option value="ongoing">Ongoing</option>
+      <option value="completed">Completed</option>
+    </select>
+  </div>
+</div>
+
+{myBookings.length > 0 && filteredBookings.length === 0 && (
+  <p className="booking-no-results">
+    No matching bookings found.
+  </p>
+)}
 
     <div className="card-grid">
-      {myBookings.map((b) => {
+      {filteredBookings.map((b) => {
         const resource = state.resources.find(
           (r) => r.id === b.resourceId
         );

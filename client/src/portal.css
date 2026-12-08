@@ -487,3 +487,91 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* My Bookings Search and Filters */
+
+.booking-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.booking-toolbar h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.booking-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.booking-filters .resource-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  max-width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  background: #ffffff;
+  border: 1px solid #d9dfda;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.booking-filters .resource-search input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  font: inherit;
+}
+
+.booking-filters .resource-search:focus-within {
+  outline: 2px solid #159447;
+  outline-offset: 2px;
+}
+
+.booking-filters select {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #d9dfda;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #173d2b;
+  font: inherit;
+  cursor: pointer;
+}
+
+.booking-filters select:focus {
+  outline: 2px solid #159447;
+  outline-offset: 2px;
+}
+
+.booking-no-results {
+  text-align: center;
+  color: #64756b;
+  padding: 32px 16px;
+}
+
+@media (max-width: 600px) {
+  .booking-filters {
+    width: 100%;
+  }
+
+  .booking-filters .resource-search,
+  .booking-filters select {
+    width: 100%;
+  }
+}
