@@ -437,7 +437,51 @@ post("/resources/edit", ["FARMER"], async (db, b, params, user) => {
 
   return result.rows[0];
 });
+// Delete a resource owned by the authenticated farmer
+post("/resources/delete", ["FARMER"], async (db, b, params, user) => {
+  // Validate the resource ID
+  if (!b.resource_id)
+    fail(400, "Resource ID is required.");
 
+  // Verify ownership and lock the resource during deletion
+  const resource = await db.query(
+    `SELECT resource_id
+     FROM agri_resources
+     WHERE resource_id = $1
+       AND owner_id = $2
+     FOR UPDATE`,
+    [b.resource_id, user.id]
+  );
+
+  if (!resource.rowCount)
+    fail(404, "Resource not found or access denied.");
+
+  // Protect existing booking history from cascade deletion
+  const bookings = await db.query(
+    `SELECT 1
+     FROM resource_bookings
+     WHERE resource_id = $1
+     LIMIT 1`,
+    [b.resource_id]
+  );
+
+  if (bookings.rowCount)
+    fail(
+      409,
+      "This resource has booking history and cannot be deleted. Mark it as unavailable instead."
+    );
+
+  // Delete the resource only when no booking records exist
+  const result = await db.query(
+    `DELETE FROM agri_resources
+     WHERE resource_id = $1
+       AND owner_id = $2
+     RETURNING resource_id`,
+    [b.resource_id, user.id]
+  );
+
+  return result.rows[0];
+});
 // Create a booking for an authenticated farmer
 post("/resources/book", ["FARMER"], async (db, b, params, user) => {
   const {

@@ -212,6 +212,10 @@ function Resources({ state, run }) {
   const [editResourceModal, setEditResourceModal] = useState(null);// Manage the edit resource modal and submission state
   const [editResourceError, setEditResourceError] = useState("");
   const [isUpdatingResource, setIsUpdatingResource] = useState(false);
+  // Manage the delete resource modal and submission state
+  const [deleteResourceModal, setDeleteResourceModal] = useState(null);
+  const [deleteResourceError, setDeleteResourceError] = useState("");
+  const [isDeletingResource, setIsDeletingResource] = useState(false);
   const [cancelError, setCancelError] = useState("");
   const [isCancelling, setIsCancelling] = useState(false);
   const [bookingSearch, setBookingSearch] = useState("");
@@ -414,6 +418,32 @@ async function handleEditResource(e) {
 
   } finally {
     setIsUpdatingResource(false);
+  }
+}
+
+// Open the delete confirmation modal
+function openDeleteResource(resource) {
+  setDeleteResourceError("");
+  setDeleteResourceModal(resource);
+}
+
+// Delete the selected resource and refresh the resource list
+async function handleDeleteResource() {
+  if (!deleteResourceModal || isDeletingResource) return;
+
+  setIsDeletingResource(true);
+  setDeleteResourceError("");
+
+  try {
+    await platform.deleteResource(deleteResourceModal.id);
+
+    run(() => {}, "Resource deleted successfully.");
+
+    setDeleteResourceModal(null);
+  } catch (err) {
+    setDeleteResourceError(err.message);
+  } finally {
+    setIsDeletingResource(false);
   }
 }
    async function handleResourceAvailability(r) {
@@ -964,11 +994,79 @@ async function handleEditResource(e) {
     ? "Mark Unavailable"
     : "Mark Available"}
 </button>
+
+{/* Open the resource deletion confirmation modal */}
+<button
+  type="button"
+  className="delete-resource-btn"
+  onClick={() => openDeleteResource(r)}
+>
+  Delete Resource
+</button>
 </div>
         </article>
       ))}
     </div>
   </div>
+)}
+{/* Delete resource confirmation modal */}
+{deleteResourceModal && (
+  <Modal
+    title="Delete Resource"
+    onClose={() => {
+      if (!isDeletingResource) {
+        setDeleteResourceModal(null);
+      }
+    }}
+  >
+    <div className="stack">
+      <p>
+        Are you sure you want to permanently delete this resource?
+      </p>
+
+      <div className="delete-resource-info">
+        <strong>{deleteResourceModal.name}</strong>
+
+        <p>
+          {deleteResourceModal.district} · {deleteResourceModal.type}
+        </p>
+
+        <strong>
+          {money(deleteResourceModal.rate)} / {deleteResourceModal.unit}
+        </strong>
+      </div>
+
+      <p style={{ color: "#b91c1c" }}>
+        This action cannot be undone.
+      </p>
+
+      {deleteResourceError && (
+        <p role="alert" style={{ color: "#b91c1c" }}>
+          {deleteResourceError}
+        </p>
+      )}
+
+      <div className="listed-resource-actions">
+        <button
+          type="button"
+          className="edit-resource-btn"
+          disabled={isDeletingResource}
+          onClick={() => setDeleteResourceModal(null)}
+        >
+          Keep Resource
+        </button>
+
+        <button
+          type="button"
+          className="delete-resource-btn"
+          disabled={isDeletingResource}
+          onClick={handleDeleteResource}
+        >
+          {isDeletingResource ? "Deleting..." : "Confirm Delete"}
+        </button>
+      </div>
+    </div>
+  </Modal>
 )}
 {cancelBookingModal && (
   <Modal

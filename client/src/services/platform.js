@@ -345,6 +345,17 @@ export const platform = {
     );
   },
 
+  // Delete a resource owned by the authenticated farmer
+deleteResource(id) {
+  return mutate(
+    "/resources/delete",
+    {
+      resource_id: id,
+    },
+    "Resource deleted successfully."
+  );
+},
+
   // Send updated resource details to the backend
   updateResource(id, details) {
     return mutate(
