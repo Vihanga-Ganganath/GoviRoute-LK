@@ -1,6 +1,6 @@
 import { useAction } from "../services/useAction";
 import { useState } from "react";
-import { Tractor, Users, Plus, MapPin } from "lucide-react";
+import { Tractor, Users, Plus,Search, MapPin } from "lucide-react";
 import {
   Heading,
   Tabs,
@@ -261,13 +261,16 @@ function Resources({ state, run }) {
         </button>
       </div>
       <div className="filters">
-        <input
-         type="search"
-         placeholder="Search resources..."
-         aria-label="Search resources"
-         value={search}
-        onChange={(e) => setSearch(e.target.value)}
-         />
+  <div className="resource-search">
+    <Search size={20} className="resource-search-icon" />
+    <input
+      type="search"
+      placeholder="Search resources..."
+      aria-label="Search resources"
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+    />
+  </div>
         <select
           aria-label="Resource district"
           value={district}

@@ -256,3 +256,41 @@
     grid-template-columns: 1fr;
   }
 }
+.filters .resource-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  max-width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #d9dfda;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.resource-search-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: #64756b;
+}
+
+.filters .resource-search input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  font: inherit;
+}
+
+.filters .resource-search:focus-within {
+  outline: 2px solid #159447;
+  outline-offset: 2px;
+}
