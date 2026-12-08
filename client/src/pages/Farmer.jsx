@@ -1,6 +1,6 @@
 import { useAction } from "../services/useAction";
 import { useState } from "react";
-import { Tractor, Users, Plus,Search, MapPin } from "lucide-react";
+import { Tractor, Users, Plus,Search, MapPin,CalendarDays,Clock,CircleCheck, } from "lucide-react";
 import {
   Heading,
   Tabs,
@@ -207,6 +207,26 @@ function Listings({ harvests, lots, actor }) {
   );
 }
 function Resources({ state, run }) {
+  const [activeTab, setActiveTab] = useState("marketplace");
+  const myBookings = state.bookings.filter(
+  (b) => state.actor && b.farmer_id === state.actor.user_id
+);
+
+const bookingToday = new Date().toLocaleDateString("en-CA", {
+  timeZone: "Asia/Colombo",
+});
+
+const totalBookings = myBookings.length;
+
+const upcomingBookings = myBookings.filter(
+  (b) => b.start > bookingToday && b.status === "CONFIRMED"
+).length;
+
+const completedBookings = myBookings.filter(
+  (b) => b.end < bookingToday && b.status === "CONFIRMED"
+).length;
+
+
   const [modal, setModal] = useState(null),
     [district, setDistrict] = useState("All districts"),
     [type, setType] = useState("All types"),
@@ -260,6 +280,24 @@ function Resources({ state, run }) {
           List resource
         </button>
       </div>
+      
+<div className="resource-tabs">
+  <button
+    className={activeTab === "marketplace" ? "active" : ""}
+    onClick={() => setActiveTab("marketplace")}
+  >
+    Marketplace
+  </button>
+
+  <button
+    className={activeTab === "bookings" ? "active" : ""}
+    onClick={() => setActiveTab("bookings")}
+  >
+    My Bookings
+  </button>
+</div>
+     {activeTab === "marketplace" && (
+  <>
       <div className="filters">
   <div className="resource-search">
     <Search size={20} className="resource-search-icon" />
@@ -321,6 +359,117 @@ function Resources({ state, run }) {
         ))}
       </div>
       {!resources.length && <p>No resources match these filters.</p>}
+        </>
+)}
+
+{activeTab === "bookings" && (
+  <div className="my-bookings">
+    <h3>My Resource Bookings</h3>
+    <p>View and manage your resource bookings.</p>
+
+<div className="booking-summary">
+  <div className="booking-summary-card">
+    <CalendarDays size={24} />
+    <span>Total bookings</span>
+    <strong>{totalBookings}</strong>
+  </div>
+
+  <div className="booking-summary-card">
+    <Clock size={24} />
+    <span>Upcoming</span>
+    <strong>{upcomingBookings}</strong>
+  </div>
+
+  <div className="booking-summary-card">
+    <CircleCheck size={24} />
+    <span>Completed</span>
+    <strong>{completedBookings}</strong>
+  </div>
+</div>
+
+
+    {myBookings.length === 0 && (
+      <p>You have no resource bookings yet.</p>
+    )}
+
+    <div className="card-grid">
+      {myBookings.map((b) => {
+        const resource = state.resources.find(
+          (r) => r.id === b.resourceId
+        );
+
+        return (
+          
+<article className="booking-card" key={b.booking_id}>
+  <div className="booking-header">
+    <div className="booking-icon">
+      {resource?.type === "Equipment" ? (
+        <Tractor size={26} />
+      ) : (
+        <Users size={26} />
+      )}
+    </div>
+
+    <div className="booking-info">
+      <h3>{resource?.name || "Resource"}</h3>
+      <p>
+        <MapPin size={14} />
+        {resource?.district} · {resource?.type}
+      </p>
+    </div>
+
+    <Badge>{b.status || "Unknown"}</Badge>
+  </div>
+
+  <div className="booking-details">
+    <div className="booking-dates">
+      <div>
+        <span>Start date</span>
+        <strong>
+          {new Date(b.start).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          })}
+        </strong>
+      </div>
+
+      <div>
+        <span>End date</span>
+        <strong>
+          {new Date(b.end).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          })}
+        </strong>
+      </div>
+    </div>
+
+    <div className="booking-duration">
+      <span>Rental duration</span>
+      <strong>
+        {1 + (Date.parse(b.end) - Date.parse(b.start)) / 86400000} days
+      </strong>
+    </div>
+  </div>
+
+  <div className="booking-footer">
+    <div>
+      <span>Total booking cost</span>
+      <h3>{money(Number(b.cost))}</h3>
+    </div>
+  </div>
+</article>
+
+        );
+      })}
+    </div>
+  </div>
+)}
+
       {modal && (
         <Modal
           title={modal === "new" ? "List a new resource" : "Book " + modal.name}

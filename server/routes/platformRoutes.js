@@ -273,7 +273,7 @@ get(
   async () =>
     (
       await pool.query(
-        `SELECT r.*,COALESCE((SELECT jsonb_agg(jsonb_build_object('start',b.start_date,'end',b.end_date,'farmer_id',b.farmer_id,'cost',b.total_cost_lkr)) FROM resource_bookings b WHERE b.resource_id=r.resource_id AND b.booking_status!='CANCELLED'),'[]') bookings FROM agri_resources r ORDER BY r.created_at DESC`,
+        `SELECT r.*,COALESCE((SELECT jsonb_agg(jsonb_build_object('booking_id', b.booking_id,'start',b.start_date,'end',b.end_date,'farmer_id',b.farmer_id,'cost',b.total_cost_lkr,'status', b.booking_status)) FROM resource_bookings b WHERE b.resource_id=r.resource_id AND b.booking_status!='CANCELLED'),'[]') bookings FROM agri_resources r ORDER BY r.created_at DESC`,
       )
     ).rows,
 );
