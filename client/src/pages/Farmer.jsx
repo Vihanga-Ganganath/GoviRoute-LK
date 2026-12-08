@@ -1322,9 +1322,10 @@ export default function Farmer() {
   return (
     <>
       <Heading
-        title="Farmer Portal"
-        subtitle="Manage your harvests, export contributions, and farm resources."
-      />
+  title="Farmer Portal"
+  subtitle="Manage your harvests, export contributions, and farm resources."
+  className="farmer-hero"
+/>
       <Tabs items={tabs} value={tab} onChange={setTab} />
       <Notice>{msg}</Notice>
       {tab === tabs[0] ? (

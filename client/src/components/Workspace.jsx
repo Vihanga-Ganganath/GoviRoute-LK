@@ -10,10 +10,11 @@ export function Badge({ children }) {
     </span>
   );
 }
-export function Heading({ title, subtitle }) {
+// Support custom banner styling for individual portals
+export function Heading({ title, subtitle, className = "" }) {
   return (
     <>
-      <div className="page-head">
+     <div className={`page-head ${className}`}>
         <div className="crumb">
           <Link to="/">Public Home</Link>
           <ChevronRight size={13} />

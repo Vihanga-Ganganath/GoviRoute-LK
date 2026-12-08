@@ -1070,3 +1070,27 @@
 .listed-resource-actions {
   flex-wrap: wrap;
 }
+/* Farmer portal panoramic hero banner */
+.page-head.farmer-hero {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.65) 0%,
+      rgba(0, 0, 0, 0.25) 45%,
+      transparent 75%
+    ),
+    url("/images/farmer.png");
+
+  background-size: cover;
+  background-position: center 65%;
+  background-repeat: no-repeat;
+  min-height: 280px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Remove the original decorative banner pattern */
+.page-head.farmer-hero::before,
+.page-head.farmer-hero::after {
+  display: none;
+}
