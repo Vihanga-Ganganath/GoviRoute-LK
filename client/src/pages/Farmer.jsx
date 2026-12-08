@@ -216,14 +216,14 @@ function Resources({ state, run }) {
   const [isCancelling, setIsCancelling] = useState(false);
   const [bookingSearch, setBookingSearch] = useState("");
   const [bookingFilter, setBookingFilter] = useState("all");
+  // Manage search and status filters for incoming bookings
+  const [incomingSearch, setIncomingSearch] = useState("");
+  const [incomingFilter, setIncomingFilter] = useState("all");
   const myBookings = state.bookings.filter(
   (b) => state.actor && b.farmer_id === state.actor.user_id);
   const myResources = state.resources.filter(
   (r) => state.actor && r.owner_id === state.actor.user_id);
-  // Manage incoming booking search and status filters
-  const [incomingSearch, setIncomingSearch] = useState("");
-  const [incomingFilter, setIncomingFilter] = useState("all");
-
+  
 // Retrieve bookings made by other farmers for owned resources
 const incomingBookings = state.bookings.filter(
   (b) =>
@@ -257,7 +257,47 @@ const completedIncomingBookings = incomingBookings.filter(
     b.status === "COMPLETED" ||
     (b.end < bookingToday && b.status === "CONFIRMED")
 ).length;
+// Filter incoming bookings by search text and booking status
+const filteredIncomingBookings = incomingBookings.filter((b) => {
+  const resource = myResources.find(
+    (r) => r.id === b.resourceId
+  );
 
+  const farmer = state.users.find(
+    (u) => u.user_id === b.farmer_id
+  );
+
+  const searchText = incomingSearch.toLowerCase().trim();
+
+  // Match resource details and farmer name
+  const matchesSearch = [
+    resource?.name,
+    resource?.district,
+    resource?.type,
+    farmer?.full_name,
+  ].some((value) =>
+    (value || "").toLowerCase().includes(searchText)
+  );
+
+  // Match the selected booking status
+  const matchesFilter =
+    incomingFilter === "all" ||
+    (incomingFilter === "upcoming" &&
+      b.start > bookingToday &&
+      b.status === "CONFIRMED") ||
+    (incomingFilter === "ongoing" &&
+      b.start <= bookingToday &&
+      b.end >= bookingToday &&
+      b.status === "CONFIRMED") ||
+    (incomingFilter === "completed" &&
+      (b.status === "COMPLETED" ||
+        (b.end < bookingToday &&
+          b.status === "CONFIRMED"))) ||
+    (incomingFilter === "cancelled" &&
+      b.status === "CANCELLED");
+
+  return matchesSearch && matchesFilter;
+});
 const totalBookings = myBookings.length;
 
 const upcomingBookings = myBookings.filter(
@@ -714,10 +754,40 @@ async function handleEditResource(e) {
     <strong>{completedIncomingBookings}</strong>
   </div>
 </div>
+{/* Search and filter incoming bookings */}
+<div className="booking-toolbar">
+  <h3>Received bookings</h3>
+
+  <div className="booking-filters">
+    <div className="resource-search">
+      <Search size={20} className="resource-search-icon" />
+
+      <input
+        type="search"
+        placeholder="Search incoming bookings..."
+        aria-label="Search incoming bookings"
+        value={incomingSearch}
+        onChange={(e) => setIncomingSearch(e.target.value)}
+      />
+    </div>
+
+    <select
+      aria-label="Filter incoming bookings"
+      value={incomingFilter}
+      onChange={(e) => setIncomingFilter(e.target.value)}
+    >
+      <option value="all">All bookings</option>
+      <option value="upcoming">Upcoming</option>
+      <option value="ongoing">Ongoing</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+</div>
 
 {/* Display bookings received for owned resources */}
 <div className="incoming-booking-grid">
-  {incomingBookings.map((b) => {
+ {filteredIncomingBookings.map((b) => {
     const resource = myResources.find(
       (r) => r.id === b.resourceId
     );
