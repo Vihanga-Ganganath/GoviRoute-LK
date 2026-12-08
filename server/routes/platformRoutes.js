@@ -301,27 +301,49 @@ post(
     ).rows[0];
   },
 );
+// Retrieve resources and booking details based on user permissions
 get(
   "/resources",
   ["FARMER"],
-  async () =>
+  async (req) =>
     (
       await pool.query(
         `SELECT r.*, COALESCE(
-          (SELECT jsonb_agg(jsonb_build_object(
-            'booking_id', b.booking_id,
-            'start', b.start_date,
-            'end', b.end_date,
-            'farmer_id', b.farmer_id,
-            'cost', b.total_cost_lkr,
-            'status', b.booking_status
-          ))
-          FROM resource_bookings b
-          WHERE b.resource_id = r.resource_id),
-          '[]'
+          (
+            SELECT jsonb_agg(
+              CASE
+                WHEN r.owner_id = $1 OR b.farmer_id = $1
+                THEN jsonb_build_object(
+                  'booking_id', b.booking_id,
+                  'start', b.start_date,
+                  'end', b.end_date,
+                  'farmer_id', b.farmer_id,
+                  'farmer_name', u.full_name,
+                  'cost', b.total_cost_lkr,
+                  'status', b.booking_status
+                )
+                ELSE jsonb_build_object(
+                  'start', b.start_date,
+                  'end', b.end_date,
+                  'status', b.booking_status
+                )
+              END
+              ORDER BY b.start_date DESC
+            )
+            FROM resource_bookings b
+            JOIN users u ON u.user_id = b.farmer_id
+            WHERE b.resource_id = r.resource_id
+              AND (
+                r.owner_id = $1
+                OR b.farmer_id = $1
+                OR b.booking_status != 'CANCELLED'
+              )
+          ),
+          '[]'::jsonb
         ) bookings
         FROM agri_resources r
         ORDER BY r.created_at DESC`,
+        [req.user.id]
       )
     ).rows,
 );

@@ -220,6 +220,18 @@ function Resources({ state, run }) {
   (b) => state.actor && b.farmer_id === state.actor.user_id);
   const myResources = state.resources.filter(
   (r) => state.actor && r.owner_id === state.actor.user_id);
+  // Manage incoming booking search and status filters
+  const [incomingSearch, setIncomingSearch] = useState("");
+  const [incomingFilter, setIncomingFilter] = useState("all");
+
+// Retrieve bookings made by other farmers for owned resources
+const incomingBookings = state.bookings.filter(
+  (b) =>
+    state.actor &&
+    b.booking_id &&
+    b.farmer_id !== state.actor.user_id &&
+    myResources.some((r) => r.id === b.resourceId)
+);
   const totalResources = myResources.length;
 
 const availableResources = myResources.filter(
@@ -233,6 +245,18 @@ const unavailableResources = myResources.filter(
 const bookingToday = new Date().toLocaleDateString("en-CA", {
   timeZone: "Asia/Colombo",
 });
+// Calculate incoming booking summary counts
+const totalIncomingBookings = incomingBookings.length;
+
+const upcomingIncomingBookings = incomingBookings.filter(
+  (b) => b.start > bookingToday && b.status === "CONFIRMED"
+).length;
+
+const completedIncomingBookings = incomingBookings.filter(
+  (b) =>
+    b.status === "COMPLETED" ||
+    (b.end < bookingToday && b.status === "CONFIRMED")
+).length;
 
 const totalBookings = myBookings.length;
 
@@ -425,6 +449,15 @@ async function handleEditResource(e) {
   onClick={() => setActiveTab("myResources")}
 >
   My Listed Resources
+</button>
+
+{/* Display bookings received for owned resources */}
+<button
+  type="button"
+  className={activeTab === "incoming" ? "active" : ""}
+  onClick={() => setActiveTab("incoming")}
+>
+  Incoming Bookings
 </button>
 </div>
      {activeTab === "marketplace" && (
@@ -655,6 +688,127 @@ async function handleEditResource(e) {
     </div>
   </div>
 )}
+{/* Incoming bookings section */}
+{activeTab === "incoming" && (
+  <div className="incoming-bookings">
+    <h3>Incoming Bookings</h3>
+    <p>View bookings received for your listed resources.</p>
+
+    {/* Incoming booking summary cards */}
+<div className="booking-summary">
+  <div className="booking-summary-card">
+    <CalendarDays size={24} />
+    <span>Total bookings</span>
+    <strong>{totalIncomingBookings}</strong>
+  </div>
+
+  <div className="booking-summary-card">
+    <Clock size={24} />
+    <span>Upcoming</span>
+    <strong>{upcomingIncomingBookings}</strong>
+  </div>
+
+  <div className="booking-summary-card">
+    <CircleCheck size={24} />
+    <span>Completed</span>
+    <strong>{completedIncomingBookings}</strong>
+  </div>
+</div>
+
+{/* Display bookings received for owned resources */}
+<div className="incoming-booking-grid">
+  {incomingBookings.map((b) => {
+    const resource = myResources.find(
+      (r) => r.id === b.resourceId
+    );
+
+    if (!resource) return null;
+
+    return (
+      <article className="booking-card" key={b.booking_id}>
+        <div className="booking-header">
+          <div className="booking-icon">
+            {resource.type === "Equipment" ? (
+              <Tractor size={24} />
+            ) : (
+              <Users size={24} />
+            )}
+          </div>
+
+          <div className="booking-title">
+            <h4>{resource.name}</h4>
+            <p>
+              <MapPin size={14} />
+              {resource.district} · {resource.type}
+            </p>
+          </div>
+
+          <Badge>{b.status}</Badge>
+        </div>
+
+        {/* Display the farmer who made the booking */}
+        <div className="incoming-farmer">
+          <Users size={20} />
+          <div>
+            <span>Booked by</span>
+            <strong>{b.farmer_name || "Unknown farmer"}</strong>
+          </div>
+        </div>
+
+        {/* Display booking dates and duration */}
+        <div className="booking-details">
+          <div className="booking-dates">
+            <span>Booking period</span>
+            <strong>
+              {new Date(b.start).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+              {" – "}
+              {new Date(b.end).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+            </strong>
+          </div>
+
+          <div className="booking-duration">
+            <span>Duration</span>
+            <strong>
+              {1 + (Date.parse(b.end) - Date.parse(b.start)) / 86400000}
+              {" day(s)"}
+            </strong>
+          </div>
+        </div>
+
+        {/* Display the total rental amount */}
+        <div className="booking-footer">
+          <div>
+            <span>Total booking amount</span>
+            <h3>{money(Number(b.cost))}</h3>
+          </div>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+{/* Display an empty state when no bookings have been received */}
+{incomingBookings.length === 0 && (
+  <div className="incoming-empty-state">
+    <CalendarDays size={42} />
+    <h3>No incoming bookings yet</h3>
+    <p>
+      Bookings for your listed resources will appear here.
+    </p>
+  </div>
+)}
+  </div>
+)}
 {activeTab === "myResources" && (
   <div className="my-listed-resources">
     <h3>My Listed Resources</h3>
@@ -666,6 +820,7 @@ async function handleEditResource(e) {
         <span>Total resources</span>
         <strong>{totalResources}</strong>
       </div>
+
 
       <div className="booking-summary-card">
         <CircleCheck size={24} />
