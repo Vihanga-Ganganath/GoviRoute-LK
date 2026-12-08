@@ -1,0 +1,196 @@
+.pool-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.pool-board .item {
+  border-top: 3px solid var(--forest);
+  background: linear-gradient(160deg, var(--mint), var(--white) 35%);
+}
+.pool-board progress {
+  height: 12px;
+}
+.pool-board h3 {
+  font-size: 22px;
+}
+.pool-board .contributor-list:empty {
+  display: none;
+}
+.pool-board .lot-remainder {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--forest);
+}
+.buyer-guide {
+  border-left: 3px solid var(--forest);
+  padding: 10px 14px;
+  background: var(--mint);
+  border-radius: 4px;
+}
+.buyer-guide p,
+.settlement-note {
+  font-size: 13px;
+}
+.settlement {
+  margin: 16px 0;
+  min-width: 0;
+}
+.settlement-summary,
+.custody-data {
+  display: grid;
+  gap: 12px;
+  margin: 15px 0;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+}
+.settlement-summary div {
+  background: var(--paper);
+  border-radius: 8px;
+  padding: 12px;
+}
+.settlement-summary div:last-child {
+  background: var(--mint);
+}
+.settlement dt,
+.custody-data dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.settlement dd,
+.custody-data dd {
+  margin: 4px 0;
+  font-weight: 650;
+}
+.settlement table {
+  font-variant-numeric: tabular-nums;
+}
+.settlement td:not(:first-child),
+.settlement th:not(:first-child) {
+  text-align: right;
+}
+.reconciliation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--forest);
+}
+.reconciliation.mismatch {
+  color: #9c361b;
+}
+dialog:has(.settlement) {
+  width: min(720px, 94%);
+}
+.passport-sheet {
+  padding: clamp(16px, 3vw, 34px);
+  max-width: 960px;
+}
+.passport-head,
+.passport-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.passport-head code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+.passport-qr {
+  background: white;
+  flex: none;
+}
+.passport-sheet section {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.passport-sheet td small {
+  display: block;
+}
+.passport-actions {
+  justify-content: flex-end;
+}
+.passport-sheet .badge {
+  margin-top: 8px;
+}
+.lot-outcome {
+  font-size: 12px;
+  color: var(--forest);
+}
+@media (max-width: 580px) {
+  .passport-head {
+    flex-wrap: wrap;
+  }
+  .passport-actions {
+    justify-content: flex-start;
+  }
+  .custody-data {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media print {
+  body:has(.passport-sheet) {
+    background: white;
+    color: black;
+  }
+  body:has(.passport-sheet)
+    :is(
+      .mast,
+      footer,
+      .page-head,
+      .trace-search,
+      .passport-actions,
+      .api-state,
+      .action-toast
+    ) {
+    display: none !important;
+  }
+  body:has(.passport-sheet) .container {
+    width: 100%;
+    max-width: none;
+  }
+  body:has(.passport-sheet) .route-shell {
+    min-width: 0;
+  }
+  .passport-sheet {
+    border: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .passport-sheet .table-wrap {
+    overflow: visible;
+  }
+  .passport-sheet .passport-head {
+    flex-wrap: nowrap;
+  }
+  .passport-sheet tbody tr,
+  .passport-sheet header,
+  .passport-sheet .custody-data,
+  .passport-sheet .settlement-summary {
+    break-inside: avoid;
+  }
+  .passport-sheet h3 {
+    break-after: avoid;
+  }
+  .passport-sheet thead {
+    display: table-header-group;
+  }
+  .passport-sheet .passport-qr svg {
+    width: 36mm;
+    height: 36mm;
+  }
+  .passport-sheet td,
+  .passport-sheet th {
+    padding: 6px;
+  }
+  .passport-sheet table {
+    font-size: 10pt;
+  }
+  .passport-sheet * {
+    print-color-adjust: exact;
+  }
+}

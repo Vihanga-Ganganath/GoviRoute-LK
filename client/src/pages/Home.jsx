@@ -1,3 +1,5 @@
+import { useAuth } from "../auth/useAuth";
+import { portalFor } from "../services/session";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -71,6 +73,7 @@ function NewsItem({ article, language }) {
   );
 }
 export default function Home({ lang, roleLabels }) {
+  const { user } = useAuth();
   const { prices, news, loading, error } = usePlatform();
   const centers = [...new Set(prices.map((r) => r.economic_center))];
   const [chosen, setCenter] = useState("Dambulla");
@@ -112,7 +115,11 @@ export default function Home({ lang, roleLabels }) {
         </div>
         <div className="portal-grid">
           {portals.map(({ icon: Icon, ...p }, i) => (
-            <Link key={p.path} to={p.path} className={"portal " + p.color}>
+            <Link
+              key={p.path}
+              to={portalFor[user?.role] === p.path ? p.path : "/login"}
+              className={"portal " + p.color}
+            >
               <div className="row">
                 <span className="tile-icon">
                   <Icon size={23} />

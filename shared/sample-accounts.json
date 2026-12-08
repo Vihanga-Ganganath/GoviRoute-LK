@@ -1,0 +1,27 @@
+[
+  {
+    "role": "FARMER",
+    "email": "farmer@demo.goviroute.example",
+    "password": "Harvest2026!"
+  },
+  {
+    "role": "QA_OFFICER",
+    "email": "qa@demo.goviroute.example",
+    "password": "Inspect2026!"
+  },
+  {
+    "role": "AGENT",
+    "email": "agent@demo.goviroute.example",
+    "password": "Market2026!"
+  },
+  {
+    "role": "EXPORTER",
+    "email": "exporter@demo.goviroute.example",
+    "password": "Export2026!"
+  },
+  {
+    "role": "FOREIGN_BUYER",
+    "email": "buyer@demo.goviroute.example",
+    "password": "Freight2026!"
+  }
+]

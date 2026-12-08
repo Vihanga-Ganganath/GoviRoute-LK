@@ -932,3 +932,53 @@
     grid-template-columns: 1fr;
   }
 }
+
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: start;
+  padding: 32px 0;
+}
+.login-panel h1 {
+  font-size: 34px;
+  margin: 14px 0 6px;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  width: 100%;
+  padding-right: 44px;
+}
+.password-field button {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  padding: 6px;
+  color: var(--forest);
+}
+.login-error {
+  color: #952c23;
+}
+.account-name {
+  color: var(--ink);
+  font-weight: 650;
+}
+.login-layout code {
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .login-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mast-inner,
+  .nav-tools {
+    flex-wrap: wrap;
+  }
+  .mast-inner {
+    height: auto;
+    min-height: 72px;
+    padding-block: 10px;
+  }
+}

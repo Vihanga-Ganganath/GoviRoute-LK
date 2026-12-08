@@ -729,15 +729,16 @@ async function handleEditResource(e) {
 </button>
 
   <button
-    type="button"
-    className={`availability-btn ${
-      r.is_available ? "unavailable" : "available"
-    }`}
-  >
-    {r.is_available
-      ? "Mark Unavailable"
-      : "Mark Available"}
-  </button>
+  type="button"
+  onClick={() => handleResourceAvailability(r)}
+  className={`availability-btn ${
+    r.is_available ? "unavailable" : "available"
+  }`}
+>
+  {r.is_available
+    ? "Mark Unavailable"
+    : "Mark Available"}
+</button>
 </div>
         </article>
       ))}
