@@ -1,0 +1,425 @@
+import { useAction } from "../services/useAction";
+import { useState } from "react";
+import { Tractor, Users, Plus, MapPin } from "lucide-react";
+import {
+  Heading,
+  Tabs,
+  Field,
+  Modal,
+  Badge,
+  Notice,
+} from "../components/Workspace";
+import {
+  usePlatform,
+  platform,
+  money,
+  contributionPayouts,
+} from "../services/platform";
+import { crops, positions, hubs, nearestHub } from "../services/geography";
+const tabs = [
+  "Register Harvest",
+  "My Listings & Export Contributions",
+  "Agri-Resource Sharing Hub",
+];
+const options = (list) => list.map((x) => <option key={x}>{x}</option>);
+function Register({ run, onSaved }) {
+  const { actor } = usePlatform();
+  const homeDistrict = positions[actor?.district] ? actor.district : "Matale";
+  const [channel, setChannel] = useState("Local Marketplace"),
+    [district, setDistrict] = useState(homeDistrict);
+  const local = channel === "Local Marketplace";
+  function submit(e) {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget));
+    run(
+      () =>
+        platform.register({
+          crop: d.crop,
+          kg: Number(d.kg),
+          price: Number(d.price || 0),
+          district: d.district,
+          coordinates: local
+            ? [Number(d.latitude), Number(d.longitude)]
+            : positions[d.district],
+          channel,
+        }),
+      "Harvest submitted for QA verification.",
+      onSaved,
+    );
+  }
+  return (
+    <section className="panel form-panel">
+      <h2>Register Harvest</h2>
+      <p>Choose where to send your harvest for verification.</p>
+      <Tabs
+        items={["Local Marketplace", "Export Hub"]}
+        value={channel}
+        onChange={(v) => {
+          setChannel(v);
+          setDistrict(v === "Export Hub" ? nearestHub(district) : homeDistrict);
+        }}
+      />
+      <form onSubmit={submit} className="form-grid" key={channel}>
+        <Field label="Crop">
+          <select name="crop">{options(local ? crops : crops.slice(4))}</select>
+        </Field>
+        <Field label="Harvest weight (kg)">
+          <input
+            required
+            type="number"
+            min=".01"
+            max="100000"
+            step=".01"
+            name="kg"
+          />
+        </Field>
+        <Field label={local ? "District" : "Export hub"}>
+          <select
+            name="district"
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+          >
+            {Object.keys(local ? positions : hubs).map((d) => (
+              <option key={d} value={d}>
+                {local ? d : hubs[d]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {local && (
+          <>
+            <Field label="Price (LKR/kg)">
+              <input name="price" required type="number" min=".01" step=".01" />
+            </Field>
+            {["Latitude", "Longitude"].map((label, i) => (
+              <Field label={label} key={label + district}>
+                <input
+                  name={label.toLowerCase()}
+                  required
+                  type="number"
+                  step="any"
+                  min={i ? -180 : -90}
+                  max={i ? 180 : 90}
+                  defaultValue={positions[district][i]}
+                />
+              </Field>
+            ))}
+          </>
+        )}
+        <div className="full form-hint">
+          <MapPin size={16} />
+          Nearest consolidation hub · {hubs[nearestHub(district)]}
+        </div>
+        <div className="full">
+          <button className="btn" disabled={!actor}>
+            Submit for QA
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+function Listings({ harvests, lots, actor }) {
+  return (
+    <section className="panel">
+      <h2>My Listings & Export Contributions</h2>
+      <p>{actor?.full_name}</p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {[
+                "Harvest",
+                "Destination",
+                "Weight",
+                "Status",
+                "Pool share / payout",
+              ].map((v) => (
+                <th key={v}>{v}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {harvests
+              .filter((h) => h.farmer_id === actor?.user_id)
+              .map((h) => (
+                <tr key={h.id}>
+                  <td>{h.crop}</td>
+                  <td>
+                    {h.channel === "Export Hub" && h.grade === "B"
+                      ? "Local Distribution"
+                      : h.channel}
+                  </td>
+                  <td>{h.kg} kg</td>
+                  <td>
+                    <div
+                      className="harvest-steps"
+                      aria-label={"Stage: " + h.status}
+                    >
+                      {[0, 1, 2].map((i) => (
+                        <i
+                          key={i}
+                          className={
+                            i <=
+                            (h.status === "PENDING_QA"
+                              ? 0
+                              : h.status === "AVAILABLE" ||
+                                  (h.status === "POOLED" &&
+                                    h.payout_status === "PENDING_SALE")
+                                ? 1
+                                : 2)
+                              ? "complete"
+                              : ""
+                          }
+                        />
+                      ))}
+                    </div>
+                    <Badge>{h.status}</Badge>
+                  </td>
+                  <td>
+                    {h.status === "POOLED"
+                      ? lots
+                          .filter((l) =>
+                            l.contributions.some((c) => c.harvestId === h.id),
+                          )
+                          .map((l) => {
+                            const part = contributionPayouts(
+                              l,
+                              l.sale || 0,
+                              l.fee || 0,
+                            ).find((r) => r.harvestId === h.id);
+                            return (
+                              <div key={l.id}>
+                                {(part.share * 100).toFixed(1)}% of {l.crop} lot
+                                ·{" "}
+                                {l.sale ? money(part.amount) : "Awaiting sale"}
+                              </div>
+                            );
+                          })
+                      : "—"}
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+function Resources({ state, run }) {
+  const [modal, setModal] = useState(null),
+    [district, setDistrict] = useState("All districts"),
+    [type, setType] = useState("All types"),
+    [start, setStart] = useState(""),
+    [end, setEnd] = useState(""),
+    [hours, setHours] = useState(1),
+    [error, setError] = useState("");
+  const [today] = useState(() =>
+    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }),
+  );
+  const resources = state.resources.filter(
+    (r) =>
+      (district === "All districts" || r.district === district) &&
+      (type === "All types" || r.type === type),
+  );
+  async function submit(e) {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget));
+    try {
+      if (modal === "new")
+        await platform.addResource({
+          ...d,
+          name: d.name.trim(),
+          rate: Number(d.rate),
+        });
+      else await platform.reserve(modal.id, d.start, d.end, hours);
+      run(
+        () => {},
+        modal === "new" ? "Resource listed." : "Resource booking confirmed.",
+      );
+      setModal(null);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  function open(value) {
+    setStart("");
+    setEnd("");
+    setHours(1);
+    setError("");
+    setModal(value);
+  }
+  return (
+    <section className="panel">
+      <div className="row">
+        <h2>Agri-Resource Sharing Hub</h2>
+        <button className="btn" onClick={() => open("new")}>
+          <Plus size={16} />
+          List resource
+        </button>
+      </div>
+      <div className="filters">
+        <select
+          aria-label="Resource district"
+          value={district}
+          onChange={(e) => setDistrict(e.target.value)}
+        >
+          {options(["All districts", ...Object.keys(positions)])}
+        </select>
+        <select
+          aria-label="Resource type"
+          value={type}
+          onChange={(e) => setType(e.target.value)}
+        >
+          {options(["All types", "Equipment", "Labour"])}
+        </select>
+      </div>
+      <div className="card-grid">
+        {resources.map((r) => (
+          <article className="item" key={r.id}>
+            {r.type === "Equipment" ? <Tractor /> : <Users />}
+            <h3>{r.name}</h3>
+            <p>
+              <MapPin size={14} />
+              {r.district} · {r.type}
+            </p>
+            <p>
+              Listed by{" "}
+              {state.users.find((u) => u.user_id === r.owner_id)?.full_name ||
+                "Resource owner"}
+            </p>
+            <strong>
+              {money(r.rate)} / {r.unit}
+            </strong>
+            <button
+              onClick={() => open(r)}
+              disabled={!r.is_available}
+              className="btn secondary"
+            >
+              Book resource
+            </button>
+            {state.bookings
+              .filter((b) => b.resourceId === r.id)
+              .map((b) => (
+                <small key={b.start}>
+                  Booked {b.start} to {b.end}
+                </small>
+              ))}
+          </article>
+        ))}
+      </div>
+      {!resources.length && <p>No resources match these filters.</p>}
+      {modal && (
+        <Modal
+          title={modal === "new" ? "List a new resource" : "Book " + modal.name}
+          onClose={() => setModal(null)}
+        >
+          <form onSubmit={submit} className="stack">
+            {modal === "new" ? (
+              <>
+                <Field label="Resource name">
+                  <input name="name" required pattern=".*\S.*" />
+                </Field>
+                <Field label="Resource type">
+                  <select name="type">
+                    {options(["Equipment", "Labour"])}
+                  </select>
+                </Field>
+                <Field label="District">
+                  <select name="district" defaultValue={state.actor?.district}>
+                    {options(Object.keys(positions))}
+                  </select>
+                </Field>
+                <Field label="Rate (LKR)">
+                  <input type="number" name="rate" min="1" required />
+                </Field>
+                <Field label="Rate unit">
+                  <select name="unit">{options(["day", "hour"])}</select>
+                </Field>
+              </>
+            ) : (
+              <>
+                <p>
+                  {money(modal.rate)} / {modal.unit}
+                </p>
+                <Field label="Start date">
+                  <input
+                    type="date"
+                    name="start"
+                    min={today}
+                    required
+                    value={start}
+                    onChange={(e) => setStart(e.target.value)}
+                  />
+                </Field>
+                <Field label="End date">
+                  <input
+                    type="date"
+                    name="end"
+                    min={start || today}
+                    required
+                    value={end}
+                    onChange={(e) => setEnd(e.target.value)}
+                  />
+                </Field>
+              </>
+            )}
+            {modal !== "new" && modal.unit === "hour" && (
+              <Field label="Hours per day">
+                <input
+                  type="number"
+                  min="1"
+                  max="24"
+                  required
+                  value={hours}
+                  onChange={(e) => setHours(e.target.value)}
+                />
+              </Field>
+            )}
+            {modal !== "new" && start && end >= start && (
+              <div className="calculator">
+                <small>
+                  Booking total ·{" "}
+                  {1 + (Date.parse(end) - Date.parse(start)) / 86400000} days
+                </small>
+                <strong>
+                  {money(
+                    (1 + (Date.parse(end) - Date.parse(start)) / 86400000) *
+                      modal.rate *
+                      (modal.unit === "hour" ? hours : 1),
+                  )}
+                </strong>
+              </div>
+            )}
+            <Notice>{error}</Notice>
+            <button className="btn">
+              {modal === "new" ? "Publish resource" : "Confirm booking"}
+            </button>
+          </form>
+        </Modal>
+      )}
+    </section>
+  );
+}
+export default function Farmer() {
+  const [tab, setTab] = useState(tabs[0]),
+    state = usePlatform(),
+    [msg, run] = useAction();
+  return (
+    <>
+      <Heading
+        title="Farmer Portal"
+        subtitle="Manage your harvests, export contributions, and farm resources."
+      />
+      <Tabs items={tabs} value={tab} onChange={setTab} />
+      <Notice>{msg}</Notice>
+      {tab === tabs[0] ? (
+        <Register run={run} onSaved={() => setTab(tabs[1])} />
+      ) : tab === tabs[1] ? (
+        <Listings {...state} />
+      ) : (
+        <Resources state={state} run={run} />
+      )}
+    </>
+  );
+}

@@ -1,0 +1,221 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ScanLine,
+  MapPin,
+  BarChart3,
+  Newspaper,
+  Globe2,
+  CalendarDays,
+  ChevronDown,
+  Leaf,
+  Carrot,
+  Cherry,
+  Bean,
+  Layers,
+} from "lucide-react";
+import { portals } from "../services/portals";
+import { usePlatform } from "../services/platform";
+const copy = {
+  EN: [
+    "From farm to market.",
+    "Connected.",
+    "Sri Lanka’s public-private platform for harvests, quality assurance, and agricultural exports.",
+    "Explore portals",
+    "Verify QR code",
+    "Actor portals",
+  ],
+  SI: [
+    "ගොවිපළේ සිට වෙළඳපොළට.",
+    "එකට සම්බන්ධයි.",
+    "අස්වනු, තත්ත්ව සහතික සහ කෘෂි අපනයන සඳහා ශ්‍රී ලංකාවේ රාජ්‍ය හා පෞද්ගලික වේදිකාව.",
+    "ද්වාර බලන්න",
+    "QR කේතය පරීක්ෂා කරන්න",
+    "සේවා ද්වාර",
+  ],
+  TA: [
+    "பண்ணையிலிருந்து சந்தைக்கு.",
+    "ஒன்றிணைவோம்.",
+    "அறுவடை, தர உறுதி மற்றும் விவசாய ஏற்றுமதிக்கான இலங்கையின் பொது மற்றும் தனியார் தளம்.",
+    "தளங்களைப் பார்க்க",
+    "QR குறியீட்டை சரிபார்",
+    "பயனர் தளங்கள்",
+  ],
+};
+const icons = [Cherry, Carrot, Bean, Leaf];
+function NewsItem({ article, language }) {
+  const [lang, setLang] = useState(language);
+  return (
+    <article className="story">
+      <small>
+        <CalendarDays size={13} />
+        {article.date}
+      </small>
+      <h3>{article.title}</h3>
+      <div className="news-langs">
+        {["EN", "SI", "TA"].map((l) => (
+          <button
+            key={l}
+            aria-label={article.title + " summary in " + l}
+            aria-pressed={lang === l}
+            onClick={() => setLang(l)}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+      <p lang={lang.toLowerCase()}>{article[lang]}</p>
+    </article>
+  );
+}
+export default function Home({ lang, roleLabels }) {
+  const { prices, news, loading, error } = usePlatform();
+  const centers = [...new Set(prices.map((r) => r.economic_center))];
+  const [chosen, setCenter] = useState("Dambulla");
+  const center = centers.includes(chosen) ? chosen : centers[0] || "";
+  const rows = prices.filter((r) => r.economic_center === center);
+  const t = copy[lang];
+  return (
+    <div className="home">
+      <section className="hero">
+        <div className="hero-copy" lang={lang.toLowerCase()}>
+          <h1>
+            {t[0]}
+            <br />
+            <em>{t[1]}</em>
+          </h1>
+          <p>{t[2]}</p>
+          <div className="actions">
+            <a href="#portals" className="btn light">
+              {t[3]}
+              <ArrowRight size={16} />
+            </a>
+            <Link to="/trace" className="btn glass">
+              <ScanLine size={17} />
+              {t[4]}
+            </Link>
+          </div>
+        </div>
+        <span className="hero-location">
+          <MapPin size={14} />
+          Sri Lanka
+        </span>
+      </section>
+      <section id="portals">
+        <div className="section-title">
+          <h2>{t[5]}</h2>
+          <span>
+            <Layers size={14} />4 workspaces
+          </span>
+        </div>
+        <div className="portal-grid">
+          {portals.map(({ icon: Icon, ...p }, i) => (
+            <Link key={p.path} to={p.path} className={"portal " + p.color}>
+              <div className="row">
+                <span className="tile-icon">
+                  <Icon size={23} />
+                </span>
+                <ArrowUpRight size={17} />
+              </div>
+              <h3>{roleLabels[i + 1]}</h3>
+              <p>{p.description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <div className="intel">
+        <section className="panel intel-card">
+          <div className="panel-head">
+            <div className="section-icon">
+              <BarChart3 size={21} />
+            </div>
+            <div>
+              <h2>Daily Economic Center Market Prices</h2>
+              <p>Wholesale price range in LKR per kilogram</p>
+            </div>
+          </div>
+          <div className="market-controls">
+            <label className="center-select">
+              <MapPin size={15} />
+              <select
+                aria-label="Economic center"
+                value={center}
+                onChange={(e) => setCenter(e.target.value)}
+              >
+                {centers.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <ChevronDown size={13} />
+            </label>
+            <small>{rows[0]?.price_date?.slice(0, 10)}</small>
+          </div>
+          <table className="prices">
+            <thead>
+              <tr>
+                <th>Commodity</th>
+                <th>Min LKR/kg</th>
+                <th>Max LKR/kg</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => {
+                const min = +r.min_price_lkr,
+                  max = +r.max_price_lkr;
+                const Icon = icons[i % icons.length];
+                return (
+                  <tr key={i}>
+                    <td>
+                      <span className={"produce produce" + i}>
+                        <Icon size={16} />
+                      </span>
+                      {r.crop_type}
+                    </td>
+                    <td>{min.toFixed(2)}</td>
+                    <td>{max.toFixed(2)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!rows.length && (
+            <p>
+              {loading
+                ? "Loading prices…"
+                : error
+                  ? "Prices unavailable"
+                  : "No published prices yet."}
+            </p>
+          )}
+        </section>
+        <section className="panel intel-card">
+          <div className="panel-head">
+            <div className="section-icon">
+              <Newspaper size={20} />
+            </div>
+            <div>
+              <h2>Gov Agri News</h2>
+              <p>
+                AI summarized <Globe2 size={12} /> Government bulletins
+              </p>
+            </div>
+          </div>
+          {!news.length && (
+            <p>
+              {loading
+                ? "Loading bulletins…"
+                : error
+                  ? "Bulletins unavailable"
+                  : "No published bulletins yet."}
+            </p>
+          )}
+          {news.map((n) => (
+            <NewsItem key={n.news_id + lang} article={n} language={lang} />
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+}
