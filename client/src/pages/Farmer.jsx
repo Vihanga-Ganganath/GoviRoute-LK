@@ -210,6 +210,7 @@ function Resources({ state, run }) {
   const [modal, setModal] = useState(null),
     [district, setDistrict] = useState("All districts"),
     [type, setType] = useState("All types"),
+    [search, setSearch] = useState(""),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
     [hours, setHours] = useState(1),
@@ -220,7 +221,8 @@ function Resources({ state, run }) {
   const resources = state.resources.filter(
     (r) =>
       (district === "All districts" || r.district === district) &&
-      (type === "All types" || r.type === type),
+      (type === "All types" || r.type === type)&&
+      r.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
   async function submit(e) {
     e.preventDefault();
@@ -259,6 +261,13 @@ function Resources({ state, run }) {
         </button>
       </div>
       <div className="filters">
+        <input
+         type="search"
+         placeholder="Search resources..."
+         aria-label="Search resources"
+         value={search}
+        onChange={(e) => setSearch(e.target.value)}
+         />
         <select
           aria-label="Resource district"
           value={district}
