@@ -1,3 +1,8 @@
+import Login from "./pages/Login";
+import ProtectedRoute from "./auth/ProtectedRoute";
+import { AuthProvider } from "./auth/AuthContext";
+import { useAuth } from "./auth/useAuth";
+import { portalFor } from "./services/session";
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -7,8 +12,8 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { Sprout, Globe2, ChevronDown, Layers, ScanLine } from "lucide-react";
-import { portals } from "./services/portals";
+import { Sprout, Globe2, ScanLine } from "lucide-react";
+
 import Home from "./pages/Home";
 import Farmer from "./pages/Farmer";
 import Quality from "./pages/Quality";
@@ -56,16 +61,17 @@ function Layout() {
     window.scrollTo(0, 0);
   }, [pathname]);
   const data = usePlatform();
+  const { user, logout, checking } = useAuth();
   useEffect(() => {
-    load(pathname);
-  }, [pathname]);
+    load(pathname, false, user);
+  }, [pathname, user]);
   useEffect(() => {
     if (data.toast) {
       const timer = setTimeout(dismiss, 6500);
       return () => clearTimeout(timer);
     }
   }, [data.toast]);
-  const paths = ["/", ...portals.map((p) => p.path)];
+
   return (
     <>
       <header className="mast">
@@ -77,26 +83,29 @@ function Layout() {
             GoviRoute <b>LK</b>
           </Link>
           <div className="nav-tools">
-            <label className="role">
-              <Layers size={16} />
-              <select
-                aria-label="Switch role"
-                value={paths.includes(pathname) ? pathname : ""}
-                onChange={(e) => navigate(e.target.value)}
-              >
-                {!paths.includes(pathname) && (
-                  <option value="" disabled>
-                    Switch role
-                  </option>
-                )}
-                {paths.map((path, i) => (
-                  <option key={path} value={path}>
-                    {labels[lang][i]}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={14} />
-            </label>
+            {user ? (
+              <>
+                <Link to={portalFor[user.role] || "/"} className="account-name">
+                  {user.full_name}
+                </Link>
+                <span className="badge">{user.role}</span>
+                <button
+                  className="btn secondary"
+                  onClick={() => {
+                    logout();
+                    navigate("/", { replace: true });
+                  }}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              !checking && (
+                <Link to="/login" className="btn secondary">
+                  Sign in
+                </Link>
+              )
+            )}
             <span className="nav-rule" />
             <Globe2 size={16} />
             <div className="language">
@@ -128,7 +137,10 @@ function Layout() {
         {data.error && (
           <div role="alert" className="api-state">
             {data.error}
-            <button className="btn secondary" onClick={() => load(pathname)}>
+            <button
+              className="btn secondary"
+              onClick={() => load(pathname, false, user)}
+            >
               Retry connection
             </button>
           </div>
@@ -138,15 +150,9 @@ function Layout() {
             Loading workspace…
           </p>
         )}
-        {(pathname === "/" ||
-          pathname.startsWith("/trace") ||
-          data.path === pathname) && (
+        {
           <fieldset
-            disabled={
-              data.busy ||
-              (portals.some((p) => p.path === pathname) &&
-                (!data.actor || data.loading || Boolean(data.error)))
-            }
+            disabled={data.busy}
             className="route-shell"
             key={
               pathname === "/exporter"
@@ -159,11 +165,40 @@ function Layout() {
                 path="/"
                 element={<Home lang={lang} roleLabels={labels[lang]} />}
               />
-              <Route path="/farmer" element={<Farmer />} />
-              <Route path="/qa" element={<Quality />} />
-              <Route path="/agent" element={<Agent />} />
-              <Route path="/exporter" element={<Exporter />} />
-              <Route path="/trace/:qrCode?" element={<Trace />} />
+              <Route path="/login" element={<Login />} />
+              <Route
+                path="/farmer"
+                element={
+                  <ProtectedRoute allowedRole="FARMER">
+                    <Farmer />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/qa"
+                element={
+                  <ProtectedRoute allowedRole="QA_OFFICER">
+                    <Quality />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/agent"
+                element={
+                  <ProtectedRoute allowedRole="AGENT">
+                    <Agent />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/exporter"
+                element={
+                  <ProtectedRoute allowedRole={["EXPORTER", "FOREIGN_BUYER"]}>
+                    <Exporter />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/trace/:qrToken?" element={<Trace />} />
               <Route
                 path="*"
                 element={
@@ -175,7 +210,7 @@ function Layout() {
               />
             </Routes>
           </fieldset>
-        )}
+        }
       </main>
       <footer className="container">
         <span>
@@ -192,7 +227,9 @@ function Layout() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Layout />
+      <AuthProvider>
+        <Layout />
+      </AuthProvider>
     </BrowserRouter>
   );
 }

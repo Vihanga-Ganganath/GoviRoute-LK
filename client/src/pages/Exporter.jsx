@@ -1,40 +1,25 @@
+import "../exportHub.css";
+import { ExportSettlement } from "../components/ExportSettlement";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Ship, MapPin, ScanLine } from "lucide-react";
-import {
-  Heading,
-  Badge,
-  Modal,
-  Field,
-  Notice,
-  SplitTable,
-} from "../components/Workspace";
-import {
-  selectActor,
-  usePlatform,
-  platform,
-  weight,
-  payout,
-  money,
-} from "../services/platform";
+import { Heading, Badge, Modal, Field, Notice } from "../components/Workspace";
+import { usePlatform, platform, weight, payout } from "../services/platform";
 
 function Acquire({ lot, close, onSuccess }) {
-  const { actor, actors, busy } = usePlatform();
+  const { actor, busy } = usePlatform();
   const buyer =
     actor?.role === "FOREIGN_BUYER" ? "FOREIGN_BUYER" : "LICENSED_EXPORTER";
   const [sale, setSale] = useState(""),
     [fee, setFee] = useState("0"),
     [error, setError] = useState("");
   const valid =
+    Number.isFinite(Number(sale)) &&
+    Number(sale) <= 999999999999 &&
     Number(sale) > 0 &&
     fee !== "" &&
     Number(fee) >= 0 &&
     Number(fee) <= Number(sale);
-  const rows = payout(
-    lot,
-    valid ? Number(sale) : 0,
-    valid ? Number(fee) : 0,
-  ).map((r) => ({ ...r, display: valid ? money(r.amount) : "—" }));
   async function submit(e) {
     e.preventDefault();
     try {
@@ -50,34 +35,26 @@ function Acquire({ lot, close, onSuccess }) {
         {lot.crop} · {weight(lot).toLocaleString()} kg · {lot.district}
       </p>
       <form onSubmit={submit} className="stack">
-        <Field label="Buyer pathway">
-          <select
-            value={buyer}
-            onChange={(e) => {
-              const target = actors.find(
-                (a) =>
-                  a.role ===
-                  (e.target.value === "FOREIGN_BUYER"
-                    ? "FOREIGN_BUYER"
-                    : "EXPORTER"),
-              );
-              if (target) selectActor(target.user_id);
-            }}
-          >
-            <option
-              value="LICENSED_EXPORTER"
-              disabled={!actors.some((a) => a.role === "EXPORTER")}
-            >
-              Licensed Exporter
-            </option>
-            <option
-              value="FOREIGN_BUYER"
-              disabled={!actors.some((a) => a.role === "FOREIGN_BUYER")}
-            >
-              Direct Foreign Buyer (Buyer Covers Freight)
-            </option>
-          </select>
-        </Field>
+        <p>
+          <strong>Buyer pathway</strong> ·{" "}
+          {buyer === "FOREIGN_BUYER"
+            ? "Path B · Direct Foreign Buyer"
+            : "Path A · Licensed Exporter"}
+        </p>
+        <div className="buyer-guide">
+          <strong>{actor?.full_name}</strong>
+          <p>
+            {buyer === "FOREIGN_BUYER"
+              ? "The foreign buyer acquires the lot directly and pays international freight separately. Enter only the farmer pool’s hub and logistics deduction below."
+              : "The licensed local exporter collects the verified lot from one hub, avoiding farm-to-farm collection."}
+          </p>
+          <small>
+            Sale outcome ·{" "}
+            {buyer === "FOREIGN_BUYER"
+              ? "DIRECT_FOREIGN_EXPORT"
+              : "SOLD_TO_EXPORTER"}
+          </small>
+        </div>
         <div className="form-grid">
           <Field label="Sale amount (LKR)">
             <input
@@ -101,14 +78,12 @@ function Acquire({ lot, close, onSuccess }) {
             />
           </Field>
         </div>
-        <div className="calculator">
-          <small>{actor?.full_name} · Gross sale less logistics</small>
-          <strong>{valid ? money(sale - fee) : "—"}</strong>
-          <span>Net farmer pool</span>
-        </div>
-        <h3>Farmer payout split</h3>
-        <SplitTable rows={rows} />
-        <strong>Net farmer payout · {valid ? money(sale - fee) : "—"}</strong>
+        <ExportSettlement
+          lot={lot}
+          sale={valid ? Number(sale) : 0}
+          fee={valid ? Number(fee) : 0}
+          priced={valid}
+        />
         <Notice>{error}</Notice>
         <button className="btn" disabled={!valid || busy || !actor}>
           Confirm acquisition
@@ -121,6 +96,12 @@ export default function Exporter() {
   const { lots } = usePlatform(),
     [lot, setLot] = useState(null),
     [msg, setMsg] = useState("");
+  const priority = ["black pepper", "cinnamon", "cloves", "nutmeg"];
+  const rank = (l) => {
+    const i = priority.indexOf(l.crop.toLowerCase());
+    return i < 0 ? priority.length : i;
+  };
+  const orderedLots = [...lots].sort((a, b) => rank(a) - rank(b));
   return (
     <>
       <Heading
@@ -130,13 +111,19 @@ export default function Exporter() {
       <Notice>{msg}</Notice>
       <section className="panel">
         <h2>Export Hub Lots</h2>
-        <div className="card-grid">
+        <div className="pool-board">
           {!lots.length && <p>No export lots have been registered yet.</p>}
-          {lots.map((l) => (
+          {orderedLots.map((l) => (
             <article className="item" key={l.id}>
               <div className="row">
                 <Ship />
-                <Badge>{l.status}</Badge>
+                <Badge>
+                  {["SOLD_TO_EXPORTER", "DIRECT_FOREIGN_EXPORT"].includes(
+                    l.status,
+                  )
+                    ? "SOLD"
+                    : l.status}
+                </Badge>
               </div>
               <h3>{l.crop}</h3>
               <p>
@@ -153,6 +140,13 @@ export default function Exporter() {
                 </span>
               </div>
               <progress value={weight(l)} max={+l.target_weight_kg} />
+              <span className="lot-remainder">
+                {Math.max(
+                  0,
+                  Number((l.target_weight_kg - weight(l)).toFixed(2)),
+                ).toLocaleString()}{" "}
+                kg remaining to target
+              </span>
               <div className="contributor-list">
                 {payout(l, l.sale, l.fee).map((r) => (
                   <div key={r.farmer_id}>
@@ -164,7 +158,7 @@ export default function Exporter() {
                 ))}
               </div>
               <p>
-                {new Set(l.contributions.map((c) => c.farmer)).size}{" "}
+                {new Set(l.contributions.map((c) => c.farmer_id)).size}{" "}
                 contributing farmers
               </p>
               {l.status === "READY_FOR_SALE" && (
@@ -172,8 +166,24 @@ export default function Exporter() {
                   Acquire Export Lot
                 </button>
               )}
+              {["SOLD_TO_EXPORTER", "DIRECT_FOREIGN_EXPORT"].includes(
+                l.status,
+              ) && (
+                <>
+                  <small className="lot-outcome">
+                    {l.status} · {l.buyer}
+                  </small>
+                  <details>
+                    <summary>View sale and payout breakdown</summary>
+                    <ExportSettlement lot={l} />
+                  </details>
+                </>
+              )}
               {l.code && (
-                <Link className="text-link" to={"/trace/" + l.code}>
+                <Link
+                  className="text-link"
+                  to={"/trace/" + encodeURIComponent(l.code)}
+                >
                   <ScanLine size={15} /> View passport
                 </Link>
               )}

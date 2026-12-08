@@ -5,7 +5,6 @@ const {
   fail,
   number,
   required,
-  actor,
   listingsSql,
   contributionsSql,
   lots,
@@ -13,20 +12,28 @@ const {
   collecting,
 } = require("../services/portalDb");
 const router = express.Router();
-const get = (path, handler) =>
+const { requireAuth, requireRole } = require("../auth");
+const publicGet = (path, handler) =>
   router.get(path, async (req, res) => res.json(await handler(req)));
-const post = (path, handler) =>
-  router.post(path, async (req, res) =>
+const get = (path, roles, handler) =>
+  router.get(path, requireAuth, requireRole(...roles), async (req, res) =>
+    res.json(await handler(req)),
+  );
+const post = (path, roles, handler) =>
+  router.post(path, requireAuth, requireRole(...roles), async (req, res) =>
     res.json(
-      await transaction((db) => handler(db, req.body || {}, req.params)),
+      await transaction((db) =>
+        handler(db, req.body || {}, req.params, req.user),
+      ),
     ),
   );
-get("/health", async () => {
+publicGet("/health", async () => {
   await pool.query("SELECT 1");
   return { status: "UP", database: "PostgreSQL" };
 });
 get(
   "/users",
+  ["FARMER", "QA_OFFICER", "AGENT", "EXPORTER", "FOREIGN_BUYER"],
   async (req) =>
     (
       await pool.query(
@@ -35,7 +42,7 @@ get(
       )
     ).rows,
 );
-get(
+publicGet(
   "/market-prices",
   async () =>
     (
@@ -44,7 +51,7 @@ get(
       )
     ).rows,
 );
-get(
+publicGet(
   "/news",
   async () =>
     (
@@ -55,10 +62,17 @@ get(
 );
 get(
   "/listings",
-  async () =>
-    (await pool.query(listingsSql + " ORDER BY l.created_at DESC")).rows,
+  ["FARMER", "AGENT", "QA_OFFICER"],
+  async (req) =>
+    (
+      await pool.query(
+        listingsSql +
+          " WHERE ($1::text='QA_OFFICER' OR ($1='FARMER' AND l.farmer_id=$2) OR ($1='AGENT' AND (l.status='AVAILABLE' OR l.booked_by_agent_id=$2))) ORDER BY l.created_at DESC",
+        [req.user.role, req.user.id],
+      )
+    ).rows,
 );
-get("/qa/pending", async () => ({
+get("/qa/pending", ["QA_OFFICER"], async () => ({
   listings: (
     await pool.query(
       listingsSql + " WHERE l.status='PENDING_QA' ORDER BY l.created_at",
@@ -73,19 +87,25 @@ get("/qa/pending", async () => ({
 }));
 get(
   "/exports/contributions",
-  async () =>
-    (await pool.query(contributionsSql + " ORDER BY c.submitted_at DESC")).rows,
+  ["FARMER", "QA_OFFICER"],
+  async (req) =>
+    (
+      await pool.query(
+        contributionsSql +
+          " WHERE ($1::text='QA_OFFICER' OR c.farmer_id=$2) ORDER BY c.submitted_at DESC",
+        [req.user.role, req.user.id],
+      )
+    ).rows,
 );
-get("/exports/lots", () => lots());
-get("/exports/trace/:qrCode", async (req) => {
+get("/exports/lots", ["FARMER", "EXPORTER", "FOREIGN_BUYER"], () => lots());
+publicGet("/exports/trace/:qrCode", async (req) => {
   const [lot] = await lots(req.params.qrCode);
   if (!lot) fail(404, "No certificate found for this code.");
   return lot;
 });
-post("/listings", async (db, b) => {
-  await actor(db, b.farmer_id, ["FARMER"]);
+post("/listings", ["FARMER"], async (db, b, params, user) => {
   const values = [
-    b.farmer_id,
+    user.id,
     required(b.crop_type, "crop", 80),
     number(b.quantity_kg, "weight", 0.01, 99999999),
     number(b.unit_price_lkr, "price", 0, 99999999),
@@ -100,8 +120,7 @@ post("/listings", async (db, b) => {
     )
   ).rows[0];
 });
-post("/listings/:id/book", async (db, b, { id }) => {
-  await actor(db, b.agent_id, ["AGENT"]);
+post("/listings/:id/book", ["AGENT"], async (db, b, { id }, user) => {
   const { rowCount } = await db.query(
     "SELECT listing_id FROM crop_listings WHERE listing_id=$1 AND status='AVAILABLE' FOR UPDATE SKIP LOCKED",
     [id],
@@ -110,22 +129,21 @@ post("/listings/:id/book", async (db, b, { id }) => {
   return (
     await db.query(
       "UPDATE crop_listings SET status='BOOKED',booked_by_agent_id=$2,locked_at=NOW() WHERE listing_id=$1 RETURNING listing_id,status,locked_at",
-      [id, b.agent_id],
+      [id, user.id],
     )
   ).rows[0];
 });
-async function inspection(db, b) {
-  await actor(db, b.qa_officer_id, ["QA_OFFICER"]);
+function inspection(b, user) {
   if (!["A", "B"].includes(b.grade)) fail(400, "Choose Grade A or B.");
   return [
-    b.qa_officer_id,
+    user.id,
     b.grade,
     number(b.verified_weight_kg, "verified weight", 0.01, 100000),
     number(b.moisture_pct, "moisture", 0, 100),
   ];
 }
-post("/qa/verify-listing/:id", async (db, b, { id }) => {
-  const fields = await inspection(db, b);
+post("/qa/verify-listing/:id", ["QA_OFFICER"], async (db, b, { id }, user) => {
+  const fields = inspection(b, user);
   const {
     rows: [row],
   } = await db.query(
@@ -135,8 +153,7 @@ post("/qa/verify-listing/:id", async (db, b, { id }) => {
   if (!row) fail(409, "This harvest is no longer pending.");
   return row;
 });
-post("/exports/contributions", async (db, b) => {
-  await actor(db, b.farmer_id, ["FARMER"]);
+post("/exports/contributions", ["FARMER"], async (db, b, params, user) => {
   const crop = required(b.crop_type, "crop", 80),
     hub = required(b.hub_name, "hub"),
     district = required(b.district, "district", 80),
@@ -146,12 +163,12 @@ post("/exports/contributions", async (db, b) => {
   return (
     await db.query(
       "INSERT INTO export_lot_contributions(lot_id,farmer_id,hub_name,crop_type,estimated_weight_kg) VALUES($1,$2,$3,$4,$5) RETURNING contribution_id,verification_status",
-      [lot.lot_id, b.farmer_id, hub, crop, kg],
+      [lot.lot_id, user.id, hub, crop, kg],
     )
   ).rows[0];
 });
-post("/qa/verify-export/:id", async (db, b, { id }) => {
-  const [qa, grade, kg, moisture] = await inspection(db, b);
+post("/qa/verify-export/:id", ["QA_OFFICER"], async (db, b, { id }, user) => {
+  const [qa, grade, kg, moisture] = inspection(b, user);
   const {
     rows: [c],
   } = await db.query(
@@ -216,60 +233,77 @@ post("/qa/verify-export/:id", async (db, b, { id }) => {
   }
   return { contribution_id: id, verification_status: "POOLED" };
 });
-post("/exports/lots/:id/acquire", async (db, b, { id }) => {
-  const foreign = b.buyer_type === "FOREIGN_BUYER";
-  if (!foreign && b.buyer_type !== "LICENSED_EXPORTER")
-    fail(400, "Choose a buyer pathway.");
-  const buyer = await actor(db, b.buyer_id, [
-    foreign ? "FOREIGN_BUYER" : "EXPORTER",
-  ]);
-  const sale = number(
-      b.total_sale_amount_lkr,
-      "sale amount",
-      0.01,
-      999999999999,
-    ),
-    fee = number(b.hub_and_logistics_fee_lkr, "fee", 0, sale);
-  const {
-    rows: [lot],
-  } = await db.query(
-    "SELECT * FROM export_hub_lots WHERE lot_id=$1 AND status='READY_FOR_SALE' FOR UPDATE",
-    [id],
-  );
-  if (!lot) fail(409, "This lot is no longer available for acquisition.");
-  const {
-    rows: [check],
-  } = await db.query(
-    "SELECT sum(verified_weight_kg) kg FROM export_lot_contributions WHERE lot_id=$1 AND verification_status='POOLED'",
-    [id],
-  );
-  if (+check.kg !== +lot.current_weight_kg || +check.kg < +lot.target_weight_kg)
-    fail(409, "Verified contributions do not match the ready lot weight.");
-  // Allocate net and fee in cents by cumulative weight; the last row receives the rounding balance.
-  await db.query(
-    `WITH weights AS (SELECT contribution_id,verified_weight_kg kg,sum(verified_weight_kg) OVER(ORDER BY contribution_id) running FROM export_lot_contributions WHERE lot_id=$1 AND verification_status='POOLED'),
+post(
+  "/exports/lots/:id/acquire",
+  ["EXPORTER", "FOREIGN_BUYER"],
+  async (db, b, { id }, user) => {
+    const foreign = b.buyer_type === "FOREIGN_BUYER";
+    if (!foreign && b.buyer_type !== "LICENSED_EXPORTER")
+      fail(400, "Choose a buyer pathway.");
+    if (foreign !== (user.role === "FOREIGN_BUYER"))
+      fail(403, "Buyer pathway must match the signed-in account.");
+    const buyer = { user_id: user.id, full_name: user.full_name };
+    const sale = number(
+        b.total_sale_amount_lkr,
+        "sale amount",
+        0.01,
+        999999999999,
+      ),
+      fee = number(b.hub_and_logistics_fee_lkr, "fee", 0, sale);
+    const {
+      rows: [lot],
+    } = await db.query(
+      "SELECT * FROM export_hub_lots WHERE lot_id=$1 AND status='READY_FOR_SALE' FOR UPDATE",
+      [id],
+    );
+    if (!lot) fail(409, "This lot is no longer available for acquisition.");
+    const {
+      rows: [check],
+    } = await db.query(
+      "SELECT sum(verified_weight_kg) kg FROM export_lot_contributions WHERE lot_id=$1 AND verification_status='POOLED'",
+      [id],
+    );
+    if (
+      +check.kg !== +lot.current_weight_kg ||
+      +check.kg < +lot.target_weight_kg
+    )
+      fail(409, "Verified contributions do not match the ready lot weight.");
+    // Allocate net and fee in cents by cumulative weight; the last row receives the rounding balance.
+    await db.query(
+      `WITH weights AS (SELECT contribution_id,verified_weight_kg kg,sum(verified_weight_kg) OVER(ORDER BY contribution_id) running FROM export_lot_contributions WHERE lot_id=$1 AND verification_status='POOLED'),
  shares AS (SELECT contribution_id,round(100*kg/$4,2) pct,round(($2::numeric-$3::numeric)*running/$4,2)-round(($2::numeric-$3::numeric)*(running-kg)/$4,2) net,round($3::numeric*running/$4,2)-round($3::numeric*(running-kg)/$4,2) fee FROM weights)
  UPDATE export_lot_contributions c SET weight_share_pct=s.pct,net_payout_lkr=s.net,fee_deduction_lkr=s.fee,gross_share_lkr=s.net+s.fee,payout_status='CALCULATED' FROM shares s WHERE s.contribution_id=c.contribution_id`,
-    [id, sale, fee, check.kg],
-  );
-  return (
-    await db.query(
-      "UPDATE export_hub_lots SET buyer_id=$2,buyer_name=$3,buyer_type=$4,total_sale_amount_lkr=$5,hub_and_logistics_fee_lkr=$6,status=$7,shipping_responsibility=$8,sold_at=NOW() WHERE lot_id=$1 RETURNING lot_id,status",
-      [
-        id,
-        buyer.user_id,
-        buyer.full_name,
-        b.buyer_type,
-        sale,
-        fee,
-        foreign ? "DIRECT_FOREIGN_EXPORT" : "SOLD_TO_EXPORTER",
-        foreign ? "Buyer covers freight" : "Licensed exporter",
-      ],
-    )
-  ).rows[0];
-});
+      [id, sale, fee, check.kg],
+    );
+    const reconciliation = await db.query(
+      "SELECT sum(net_payout_lkr) = $2::numeric - $3::numeric AND sum(fee_deduction_lkr) = $3::numeric AND sum(gross_share_lkr) = $2::numeric AS balanced FROM export_lot_contributions WHERE lot_id=$1 AND verification_status='POOLED'",
+      [id, sale, fee],
+    );
+    if (!reconciliation.rows[0].balanced)
+      fail(
+        409,
+        "Farmer allocations do not balance with the sale. Acquisition cancelled.",
+      );
+    return (
+      await db.query(
+        "UPDATE export_hub_lots SET buyer_id=$2,buyer_name=$3,buyer_type=$4,total_sale_amount_lkr=$5,hub_and_logistics_fee_lkr=$6,status=$7,shipping_responsibility=$8,sold_at=NOW() WHERE lot_id=$1 RETURNING lot_id,status",
+        [
+          id,
+          buyer.user_id,
+          buyer.full_name,
+          b.buyer_type,
+          sale,
+          fee,
+          foreign ? "DIRECT_FOREIGN_EXPORT" : "SOLD_TO_EXPORTER",
+          foreign ? "Buyer covers freight" : "Licensed exporter",
+        ],
+      )
+    ).rows[0];
+  },
+);
 get(
   "/resources",
+  ["FARMER"],
   async () =>
     (
       await pool.query(
@@ -277,8 +311,7 @@ get(
       )
     ).rows,
 );
-post("/resources", async (db, b) => {
-  await actor(db, b.owner_id, ["FARMER"]);
+post("/resources", ["FARMER"], async (db, b, params, user) => {
   if (
     !["EQUIPMENT", "LABOUR"].includes(b.resource_type) ||
     !["PER_HOUR", "PER_DAY"].includes(b.rate_unit)
@@ -288,7 +321,7 @@ post("/resources", async (db, b) => {
     await db.query(
       "INSERT INTO agri_resources(owner_id,title,district,resource_type,rate_lkr,rate_unit) VALUES($1,$2,$3,$4,$5,$6) RETURNING resource_id",
       [
-        b.owner_id,
+        user.id,
         required(b.title, "resource name"),
         required(b.district, "district", 80),
         b.resource_type,
@@ -298,8 +331,7 @@ post("/resources", async (db, b) => {
     )
   ).rows[0];
 });
-post("/resources/book", async (db, b) => {
-  await actor(db, b.farmer_id, ["FARMER"]);
+post("/resources/book", ["FARMER"], async (db, b, params, user) => {
   const {
     rows: [r],
   } = await db.query(
@@ -335,7 +367,7 @@ post("/resources/book", async (db, b) => {
       "INSERT INTO resource_bookings(resource_id,farmer_id,start_date,end_date,total_cost_lkr,booking_status) VALUES($1,$2,$3,$4,$5::numeric*$6,'CONFIRMED') RETURNING booking_id,total_cost_lkr",
       [
         b.resource_id,
-        b.farmer_id,
+        user.id,
         b.start_date,
         b.end_date,
         r.rate_lkr,
@@ -344,14 +376,13 @@ post("/resources/book", async (db, b) => {
     )
   ).rows[0];
 });
-post("/ratings", async (db, b) => {
-  await actor(db, b.reviewer_id, ["AGENT"]);
+post("/ratings", ["AGENT"], async (db, b, params, user) => {
   const stars = number(b.stars, "rating", 1, 5, 0);
   const {
     rows: [l],
   } = await db.query(
     "SELECT farmer_id FROM crop_listings WHERE listing_id=$1 AND booked_by_agent_id=$2 AND status IN ('BOOKED','SOLD') FOR UPDATE",
-    [b.reference_id, b.reviewer_id],
+    [b.reference_id, user.id],
   );
   if (!l) fail(403, "Select an order booked by this agent.");
   await db.query("SELECT user_id FROM users WHERE user_id=$1 FOR UPDATE", [
@@ -359,12 +390,12 @@ post("/ratings", async (db, b) => {
   ]);
   const edited = await db.query(
     "UPDATE user_ratings SET stars=$3 WHERE reference_id=$1 AND reviewer_id=$2",
-    [b.reference_id, b.reviewer_id, stars],
+    [b.reference_id, user.id, stars],
   );
   if (!edited.rowCount)
     await db.query(
       "INSERT INTO user_ratings(reference_id,reviewer_id,target_user_id,stars) VALUES($1,$2,$3,$4)",
-      [b.reference_id, b.reviewer_id, l.farmer_id, stars],
+      [b.reference_id, user.id, l.farmer_id, stars],
     );
   return (
     await db.query(

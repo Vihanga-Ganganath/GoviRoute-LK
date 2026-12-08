@@ -10,7 +10,7 @@ const empty = {
   prices: [],
   news: [],
   pending: [],
-  actors: [],
+
   actor: null,
 };
 let state = {
@@ -22,8 +22,7 @@ let state = {
   toast: null,
 };
 let revision = 0;
-const listeners = new Set(),
-  preferences = new Map();
+const listeners = new Set();
 function publish(patch) {
   state = { ...state, ...patch };
   listeners.forEach((f) => f());
@@ -37,14 +36,6 @@ export function usePlatform() {
 }
 export function dismiss() {
   publish({ toast: null });
-}
-export function selectActor(id) {
-  if (state.busy) return;
-  const actor = state.actors.find((a) => a.user_id === id);
-  if (actor) {
-    preferences.set(state.path, id);
-    publish({ actor });
-  }
 }
 const local = (r) => ({
   ...r,
@@ -67,7 +58,7 @@ const contribution = (r) => ({
 export const normalizeLot = (r) => ({
   ...r,
   id: r.lot_id,
-  code: r.qr_certificate_code,
+  code: r.qr_code_token ?? r.qr_certificate_code,
   crop: r.crop_type,
   buyer: r.buyer_name,
   sale: +r.total_sale_amount_lkr,
@@ -82,35 +73,43 @@ const roles = {
   "/agent": ["AGENT"],
   "/exporter": ["EXPORTER", "FOREIGN_BUYER"],
 };
-export async function load(path = state.path, refresh = false) {
+export async function load(
+  path = state.path,
+  refresh = false,
+  user = state.actor,
+) {
   const version = ++revision;
-  if (!refresh) publish({ ...empty, path, loading: true, error: "" });
+  if (!refresh)
+    publish({ ...empty, path, loading: true, error: "", toast: null });
   try {
     const requested = roles[path],
       farmer = path === "/farmer",
       qa = path === "/qa",
       agent = path === "/agent",
       exporter = path === "/exporter";
+    if (requested && !requested.includes(user?.role)) {
+      publish({ loading: false });
+      return;
+    }
     const [users, ls, cs, lsLots, rs, prices, news, queue] = await Promise.all([
-      requested ? api("/users") : [],
+      farmer ? api("/users?role=FARMER") : [],
       farmer || qa || agent ? api("/listings") : [],
       farmer || qa ? api("/exports/contributions") : [],
-      farmer || exporter || path === "/trace" ? api("/exports/lots") : [],
+      farmer || exporter ? api("/exports/lots") : [],
       farmer ? api("/resources") : [],
       path === "/" ? api("/market-prices") : [],
       path === "/" ? api("/news") : [],
       qa ? api("/qa/pending") : null,
     ]);
     if (version !== revision) return;
-    const actors = users.filter((u) => requested?.includes(u.role));
+
     publish({
       path,
       users,
-      actors,
       actor:
-        actors.find((a) => a.user_id === preferences.get(path)) ||
-        actors[0] ||
-        null,
+        requested && user
+          ? { ...user, user_id: user.id || user.user_id }
+          : null,
       harvests: [...ls.map(local), ...cs.map(contribution)],
       lots: lsLots.map(normalizeLot),
       pending: queue
@@ -152,10 +151,12 @@ export async function load(path = state.path, refresh = false) {
 }
 async function mutate(path, body, message) {
   if (state.busy) throw Error("Please wait for the current action.");
-  if (!state.actor) throw Error("Select an active actor first.");
+  if (!state.actor) throw Error("Sign in to continue.");
+  const owner = state.actor.user_id;
   publish({ busy: true });
   try {
     const result = await api(path, body);
+    if (state.actor?.user_id !== owner) return result;
     publish({
       toast: {
         id: Date.now(),
@@ -178,17 +179,39 @@ export const weight = (lot) => Number(lot.current_weight_kg);
 export function contributionPayouts(lot, sale = 0, fee = 0) {
   const total = BigInt(Math.round(weight(lot) * 100)),
     net = BigInt(Math.round(sale * 100) - Math.round(fee * 100));
-  let accum = 0n,
+  const feeCents = BigInt(Math.round(fee * 100));
+  const allocated = (cents, kg) =>
+    total ? (2n * cents * kg + total) / (2n * total) : 0n;
+  let feePaid = 0n,
+    accum = 0n,
     paid = 0n;
   return lot.contributions.map((row) => {
     accum += BigInt(Math.round(row.kg * 100));
-    const next = total ? (2n * net * accum + total) / (2n * total) : 0n;
-    const amount =
-      row.payout_status === "PENDING_SALE"
-        ? Number(next - paid) / 100
-        : Number(row.net_payout_lkr);
+    const next = allocated(net, accum),
+      nextFee = allocated(feeCents, accum);
+    const settled = [
+      "SOLD_TO_EXPORTER",
+      "DIRECT_FOREIGN_EXPORT",
+      "SOLD",
+    ].includes(lot.status);
+    const feeShare = settled
+      ? Number(row.fee_deduction_lkr)
+      : Number(nextFee - feePaid) / 100;
+    feePaid = nextFee;
+    const amount = !settled
+      ? Number(next - paid) / 100
+      : Number(row.net_payout_lkr);
     paid = next;
-    return { ...row, share: weight(lot) ? row.kg / weight(lot) : 0, amount };
+    return {
+      ...row,
+      share: settled
+        ? Number(row.weight_share_pct) / 100
+        : weight(lot)
+          ? row.kg / weight(lot)
+          : 0,
+      feeShare,
+      amount,
+    };
   });
 }
 export function payout(lot, sale, fee) {
@@ -200,22 +223,24 @@ export function payout(lot, sale, fee) {
       kg: 0,
       share: 0,
       amount: 0,
+      feeShare: 0,
     };
     entry.kg += row.kg;
     entry.share += row.share;
-    entry.amount += row.amount;
+    entry.amount =
+      (Math.round(entry.amount * 100) + Math.round(row.amount * 100)) / 100;
+    entry.feeShare =
+      (Math.round(entry.feeShare * 100) + Math.round(row.feeShare * 100)) / 100;
     farmers.set(row.farmer_id, entry);
   }
   return [...farmers.values()];
 }
 export const platform = {
   register(f) {
-    const farmer_id = state.actor.user_id;
     return f.channel === "Export Hub"
       ? mutate(
           "/exports/contributions",
           {
-            farmer_id,
             crop_type: f.crop,
             hub_name: hubs[f.district],
             district: f.district,
@@ -226,7 +251,6 @@ export const platform = {
       : mutate(
           "/listings",
           {
-            farmer_id,
             crop_type: f.crop,
             district: f.district,
             quantity_kg: f.kg,
@@ -244,7 +268,6 @@ export const platform = {
     return mutate(
       "/qa/verify-" + (exp ? "export" : "listing") + "/" + id,
       {
-        qa_officer_id: state.actor.user_id,
         grade: f.grade,
         verified_weight_kg: f.kg,
         moisture_pct: f.moisture,
@@ -260,14 +283,14 @@ export const platform = {
   book(id) {
     return mutate(
       "/listings/" + id + "/book",
-      { agent_id: state.actor.user_id },
+      {},
       (r) => "LOCKED · " + new Date(r.locked_at).toLocaleString(),
     );
   },
   rate(id, stars) {
     return mutate(
       "/ratings",
-      { reference_id: id, reviewer_id: state.actor.user_id, stars },
+      { reference_id: id, stars },
       "Farmer rating saved.",
     );
   },
@@ -275,7 +298,6 @@ export const platform = {
     return mutate(
       "/resources",
       {
-        owner_id: state.actor.user_id,
         title: f.name,
         district: f.district,
         resource_type: f.type.toUpperCase(),
@@ -290,7 +312,7 @@ export const platform = {
       "/resources/book",
       {
         resource_id: id,
-        farmer_id: state.actor.user_id,
+
         start_date: start,
         end_date: end,
         hours_per_day: hours,
@@ -302,7 +324,6 @@ export const platform = {
     return mutate(
       "/exports/lots/" + id + "/acquire",
       {
-        buyer_id: state.actor.user_id,
         buyer_type: buyer,
         total_sale_amount_lkr: sale,
         hub_and_logistics_fee_lkr: fee,
