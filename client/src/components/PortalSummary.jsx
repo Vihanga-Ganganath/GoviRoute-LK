@@ -3,14 +3,12 @@ import {
   Boxes,
   ClipboardCheck,
   Wallet,
-  UserRound,
   Ship,
   Scale,
-  Star,
 } from "lucide-react";
-import { usePlatform, selectActor, money, weight } from "../services/platform";
+import { usePlatform, money, weight } from "../services/platform";
 export default function PortalSummary() {
-  const { path, actors, actor, harvests, lots, pending, busy, loading, error } =
+  const { path, actor, harvests, lots, pending, loading, error } =
     usePlatform();
   if (!["/farmer", "/qa", "/agent", "/exporter"].includes(path)) return null;
   const mine = harvests.filter((h) => h.farmer_id === actor?.user_id),
@@ -81,41 +79,6 @@ export default function PortalSummary() {
   }[path];
   return (
     <>
-      <div className="profile-strip">
-        <UserRound />
-        <label>
-          Active actor profile
-          <select
-            value={actor?.user_id || ""}
-            disabled={busy || !actors.length}
-            onChange={(e) => selectActor(e.target.value)}
-          >
-            {!actors.length && (
-              <option>
-                {loading
-                  ? "Loading profiles…"
-                  : error
-                    ? "Profiles unavailable"
-                    : "No profiles available"}
-              </option>
-            )}
-            {actors.map((a) => (
-              <option key={a.user_id} value={a.user_id}>
-                {a.full_name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {actor && (
-          <div className="profile-detail">
-            <span>{actor.district}</span>
-            <span>
-              <Star size={13} />
-              {actor.avg_rating}
-            </span>
-          </div>
-        )}
-      </div>
       <div className="metric-grid">
         {metrics.map(([Icon, label, value]) => (
           <article key={label}>

@@ -2,9 +2,9 @@
 
 ## Run the PostgreSQL platform
 
-The four role portals use the Express API on port 5000. Set `DATABASE_URL` in `server/.env` to your Supabase PostgreSQL URI. For an IPv4-only machine, copy the project’s Session pooler URI from Supabase Connect. The API reads the secret server-side. The actor switcher selects real profiles for the hackathon demo and does not authenticate a signed-in user.
+The four role portals use the Express API on port 5000. Set `DATABASE_URL` in `server/.env` to your Supabase PostgreSQL URI. For an IPv4-only machine, copy the project’s Session pooler URI from Supabase Connect. The API reads the secret server-side. Email and password sign-in uses PostgreSQL accounts. Set a random server-only `JWT_SECRET` of at least 32 bytes in `server/.env` (generate one with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`). Sessions expire after eight hours.
 
-For an existing database with the nine tables in `schema_agri.sql`, run the following from the repository root. The migration adds nullable district, moisture and verification timestamp fields to local listings. On a fresh database, apply `schema_agri.sql` first.
+For an existing database with the nine tables in `schema_agri.sql`, run the following from the repository root. The migration adds local inspection fields and a nullable password hash with case-insensitive unique login emails. On a fresh database, apply `schema_agri.sql` first.
 
 ```sh
 npm ci --prefix server
@@ -18,6 +18,8 @@ In a second terminal, start the frontend.
 npm ci --prefix client
 npm run dev --prefix client
 ```
+
+For the published testing credentials on `/login`, run `npm run seed:auth --prefix server` against your demo database. Existing passwords are preserved.
 
 Use `npm run seed --prefix server` on a demo database to add example actors, harvests, lots, equipment, market prices and a sample bulletin. The seed runs in one transaction and preserves records with matching keys. Bookings, ratings and payouts are created by portal actions. `GET /api/health` checks database connectivity. Vite proxies `/api` to Express. To host the client separately, set `VITE_API_URL` at build time and `CLIENT_ORIGIN` on the server.
 

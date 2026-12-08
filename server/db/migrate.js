@@ -1,7 +1,11 @@
 const fs = require("node:fs");
 const { pool } = require("./pool");
 pool
-  .query(fs.readFileSync(require.resolve("./portal-fields.sql"), "utf8"))
+  .query(
+    ["portal-fields.sql", "auth-fields.sql"]
+      .map((f) => fs.readFileSync(require.resolve("./" + f), "utf8"))
+      .join("\n"),
+  )
   .then(() => console.log("Portal fields ready."))
   .catch((e) => {
     console.error("Migration failed:", e.code || e.name);
