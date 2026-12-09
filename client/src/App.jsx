@@ -26,6 +26,7 @@ import Quality from "./pages/Quality";
 import Agent from "./pages/Agent";
 import Exporter from "./pages/Exporter";
 import Trace from "./pages/Trace";
+import Profile from "./pages/Profile";
 import "./workspace.css";
 import "./portal.css";
 import { usePlatform, load, dismiss } from "./services/platform";
@@ -93,9 +94,10 @@ function Layout() {
     <>
       {/* Display the authenticated user's profile */}
       <Link
-        to={portalFor[user.role] || "/"}
-        className="header-user-profile"
-      >
+  to="/profile"
+  className="header-user-profile"
+  title="View your profile"
+>
         <div className="header-user-avatar">
           {(user.full_name || "User")
             .trim()
@@ -204,6 +206,7 @@ function Layout() {
                 element={<Home lang={lang} roleLabels={labels[lang]} />}
               />
               <Route path="/login" element={<Login />} />
+              <Route path="/profile" element={<Profile />} />
               <Route
                 path="/farmer"
                 element={

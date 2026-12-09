@@ -49,9 +49,10 @@ export default function Agent() {
   return (
     <>
       <Heading
-        title="Local Agent Portal"
-        subtitle="Find verified local harvests and reserve stock directly from farmers."
-      />
+  className="agent-hero"
+  title="Local Agent Portal"
+  subtitle="Find verified local harvests and reserve stock directly from farmers."
+/>
       <Tabs items={tabs} value={tab} onChange={setTab} />
       <Notice>{msg}</Notice>
       <div className={booked ? "" : "split market-layout"}>
