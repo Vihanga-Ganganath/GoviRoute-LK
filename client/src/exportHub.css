@@ -194,3 +194,127 @@ dialog:has(.settlement) {
     print-color-adjust: exact;
   }
 }
+/* Exporter portal banner background */
+
+.page-head.exporter-hero {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(10, 45, 30, 0.94) 0%,
+      rgba(10, 45, 30, 0.75) 35%,
+      rgba(10, 45, 30, 0.25) 70%,
+      rgba(10, 45, 30, 0.08) 100%
+    ),
+    url("/images/export-banner.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  border-radius: 18px;
+  overflow: hidden;
+  color: #ffffff;
+}
+
+/* Keep banner text readable */
+
+.page-head.exporter-hero h1 {
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.page-head.exporter-hero p {
+  color: #edf5ef;
+}
+
+.page-head.exporter-hero .crumb,
+.page-head.exporter-hero .crumb a {
+  color: #e4f0e7;
+}
+
+/* Remove the original decorative circles */
+
+.page-head.exporter-hero::before,
+.page-head.exporter-hero::after {
+  display: none;
+}
+/* Exporter Portal - Summary card styling */
+
+.exporter-hero + .metric-grid {
+  gap: 18px;
+  margin-top: 18px;
+  margin-bottom: 26px;
+}
+
+/* Individual summary cards */
+
+.exporter-hero + .metric-grid > article {
+  --metric-color: #196b45;
+  --metric-soft: #eaf4ed;
+
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid var(--metric-color);
+  border-top: 3px solid var(--metric-color);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(25, 107, 69, 0.04);
+
+  transition: box-shadow 0.25s ease,
+              transform 0.25s ease;
+}
+
+/* Collecting weight - Blue theme */
+
+.exporter-hero + .metric-grid > article:nth-child(2) {
+  --metric-color: #356da1;
+  --metric-soft: #eaf1fa;
+}
+
+/* Your acquisitions - Amber theme */
+
+.exporter-hero + .metric-grid > article:nth-child(3) {
+  --metric-color: #9a702d;
+  --metric-soft: #faf1df;
+}
+
+/* Metric label */
+
+.exporter-hero + .metric-grid > article > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #607468;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Metric icon background */
+
+.exporter-hero + .metric-grid > article svg {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--metric-soft);
+  color: var(--metric-color);
+}
+
+/* Metric value */
+
+.exporter-hero + .metric-grid > article > strong {
+  display: block;
+  margin-top: 14px;
+  color: #18392d;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+/* Subtle hover effect */
+
+.exporter-hero + .metric-grid > article:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(25, 107, 69, 0.09);
+}
