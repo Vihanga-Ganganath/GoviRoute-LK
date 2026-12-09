@@ -1,3 +1,4 @@
+import HubMap from "../components/HubMap";
 import "../exportHub.css";
 import { ExportSettlement } from "../components/ExportSettlement";
 import { useState } from "react";
@@ -140,6 +141,7 @@ export default function Exporter() {
                 </span>
               </div>
               <progress value={weight(l)} max={+l.target_weight_kg} />
+              <details className="hub-location-detail"><summary>Hub location &amp; directions</summary><HubMap record={l} /></details>
               <span className="lot-remainder">
                 {Math.max(
                   0,

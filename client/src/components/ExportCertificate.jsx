@@ -1,3 +1,4 @@
+import HubMap from "./HubMap";
 import { QRCodeSVG } from "qrcode.react";
 import { Printer, Stamp } from "lucide-react";
 import { Badge } from "./Workspace";
@@ -73,6 +74,7 @@ export function ExportCertificate({ lot }) {
             </div>
           ))}
         </dl>
+        <HubMap record={lot} />
       </section>
       <section>
         <h3>Farmer handover & QA inspections</h3>

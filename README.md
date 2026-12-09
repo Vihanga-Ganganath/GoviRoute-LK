@@ -23,6 +23,22 @@ For the published testing credentials on `/login`, run `npm run seed:auth --pref
 
 Use `npm run seed --prefix server` on a demo database to add example actors, harvests, lots, equipment, market prices and a sample bulletin. The seed runs in one transaction and preserves records with matching keys. Bookings, ratings and payouts are created by portal actions. `GET /api/health` checks database connectivity. Vite proxies `/api` to Express. To host the client separately, set `VITE_API_URL` at build time and `CLIENT_ORIGIN` on the server.
 
+## Full test dataset
+
+Run `npm run seed:test --prefix server` against a migrated test database. It inserts a separate set of stable fixture IDs in one transaction and prints inserted, fixture, and total row counts after commit. Repeating the command preserves edits made while testing. Completed examples populate every column; pending inspections and unsold lots leave future events empty.
+
+Sign in with one of the following addresses and the test password `GoviFixture2026!`. These accounts belong to the test dataset.
+
+| Portal | Test email |
+| --- | --- |
+| Farmer | mala@fixtures.goviroute.example |
+| QA officer | ishara@fixtures.goviroute.example |
+| Local agent | farhan@fixtures.goviroute.example |
+| Exporter | dilani@fixtures.goviroute.example |
+| Foreign buyer | mei@fixtures.goviroute.example |
+
+Try `/trace/GOVI-TEST-GALLE-CINNAMON-6` before and after acquiring the ready lot. The Kandy nutmeg lot starts at 950 kg with a 50 kg submission awaiting QA. The other five settled lots provide both buyer pathways and paid or calculated payouts.
+
 ## Original export-hub prototype reference
 
 The following notes document the earlier standalone implementation. The PostgreSQL setup above is the entry point for the current platform.

@@ -1,3 +1,4 @@
+import HubMap from "../components/HubMap";
 import { useAction } from "../services/useAction";
 import { useState } from "react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
@@ -29,6 +30,7 @@ function Inspection({ row, run }) {
       <p>
         {row.crop} from {row.farmer} · {row.district}
       </p>
+      {row.channel === "Export Hub" && <HubMap record={row} directions />}
       <form className="stack" onSubmit={submit}>
         <Field label="Actual verified weight (kg)">
           <input

@@ -1,3 +1,4 @@
+const { hubs, withHubLocation } = require("../services/hubLocations");
 const districts = require("../../shared/districts.json");
 const express = require("express");
 const { pool, transaction } = require("../db/pool");
@@ -97,6 +98,7 @@ get(
       )
     ).rows,
 );
+get("/exports/meta", ["FARMER", "QA_OFFICER", "AGENT", "EXPORTER", "FOREIGN_BUYER"], () => ({ hubs: hubs.map(withHubLocation) }));
 get("/exports/lots", ["FARMER", "EXPORTER", "FOREIGN_BUYER"], () => lots());
 publicGet("/exports/trace/:qrCode", async (req) => {
   const [lot] = await lots(req.params.qrCode);

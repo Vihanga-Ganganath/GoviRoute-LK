@@ -1,3 +1,4 @@
+const { withHubLocation } = require("./hubLocations");
 const { pool } = require("../db/pool");
 function fail(statusCode, message) {
   throw Object.assign(new Error(message), { statusCode });
@@ -40,7 +41,7 @@ async function lots(code) {
     `SELECT l.*,COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.contribution_id) FROM (${contributionsSql}) c WHERE c.lot_id=l.lot_id AND c.verification_status='POOLED'),'[]') contributions FROM export_hub_lots l ${code === undefined ? "" : "WHERE upper(l.qr_certificate_code)=upper($1)"} ORDER BY l.created_at DESC`,
     code === undefined ? [] : [code],
   );
-  return rows;
+  return rows.map(withHubLocation);
 }
 async function lockPool(db, hub, crop) {
   await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [

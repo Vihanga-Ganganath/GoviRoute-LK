@@ -36,6 +36,7 @@ export default function DistrictMap({ listings, selected, onSelect }) {
   useEffect(() => {
     const group = L.layerGroup().addTo(mapRef.current);
     for (const row of listings) {
+      if (!row.coordinates) continue;
       const icon = L.divIcon({
         className:
           "listing-marker" + (row.district === selected ? " chosen" : ""),

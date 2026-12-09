@@ -1,3 +1,4 @@
+import HubMap from "../components/HubMap";
 import { useAction } from "../services/useAction";
 import { useState } from "react";
 import { Tractor, Users, Plus,Search, MapPin,CalendarDays,Clock,CircleCheck, } from "lucide-react";
@@ -15,7 +16,7 @@ import {
   money,
   contributionPayouts,
 } from "../services/platform";
-import { crops, positions, hubs, nearestHub } from "../services/geography";
+import { crops, positions, hubs, hubCatalog, nearestHub } from "../services/geography";
 const tabs = [
   "Register Harvest",
   "My Listings & Export Contributions",
@@ -23,7 +24,7 @@ const tabs = [
 ];
 const options = (list) => list.map((x) => <option key={x}>{x}</option>);
 function Register({ run, onSaved }) {
-  const { actor } = usePlatform();
+  const { actor, harvests } = usePlatform();
   const homeDistrict = positions[actor?.district] ? actor.district : "Matale";
   const [channel, setChannel] = useState("Local Marketplace"),
     [district, setDistrict] = useState(homeDistrict);
@@ -106,10 +107,10 @@ function Register({ run, onSaved }) {
             ))}
           </>
         )}
-        <div className="full form-hint">
+        {local ? <div className="full form-hint">
           <MapPin size={16} />
           Nearest consolidation hub · {hubs[nearestHub(district)]}
-        </div>
+        </div> : <div className="full"><HubMap record={hubCatalog.find(h => h.town === district)} farms={harvests.filter(h => h.farmer_id === actor?.user_id)} directions /></div>}
         <div className="full">
           <button className="btn" disabled={!actor}>
             Submit for QA
@@ -149,6 +150,7 @@ function Listings({ harvests, lots, actor }) {
                     {h.channel === "Export Hub" && h.grade === "B"
                       ? "Local Distribution"
                       : h.channel}
+                    {h.channel === "Export Hub" && h.grade !== "B" && <details className="hub-location-detail"><summary>Hub map &amp; directions</summary><HubMap record={h} farms={harvests.filter(f => f.farmer_id === actor?.user_id)} directions /></details>}
                   </td>
                   <td>{h.kg} kg</td>
                   <td>

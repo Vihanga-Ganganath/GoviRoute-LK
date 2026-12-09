@@ -9,7 +9,8 @@
     "dev": "nodemon server.js",
     "seed": "node db/seed.js",
     "migrate": "node db/migrate.js",
-    "seed:auth": "node db/seed-accounts.js"
+    "seed:auth": "node db/seed-accounts.js",
+    "seed:test": "node db/seed-test.js"
   },
   "keywords": [],
   "author": "",

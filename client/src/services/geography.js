@@ -1,11 +1,7 @@
 import positions from "../../../shared/districts.json";
-export { positions };
-export const hubs = {
-  Galle: "Galle Cinnamon & Spice Hub",
-  Matale: "Matale Spice Consolidation Hub",
-  Kandy: "Kandy Govijana Export Hub",
-  Kurunegala: "Kurunegala Agri Export Center",
-};
+import hubCatalog from "../../../shared/export-hubs.json";
+export { positions, hubCatalog };
+export const hubs = Object.fromEntries(hubCatalog.map(h => [h.town, h.name]));
 export const crops = [
   "Tomato",
   "Carrot",
@@ -27,9 +23,6 @@ export function distance(a, b) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 export function nearestHub(district) {
-  return Object.keys(hubs).sort(
-    (a, b) =>
-      distance(positions[district], positions[a]) -
-      distance(positions[district], positions[b]),
-  )[0];
+  const km = hub => distance(positions[district], [hub.latitude, hub.longitude]);
+  return hubCatalog.reduce((best, hub) => km(hub) < km(best) ? hub : best).town;
 }
