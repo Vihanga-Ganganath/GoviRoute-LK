@@ -122,15 +122,25 @@ post("/listings", ["FARMER"], async (db, b, params, user) => {
     )
   ).rows[0];
 });
+post("/listings/:id/price", ["FARMER"], async (db, body, { id }, user) => {
+  const price = number(body.unit_price_lkr, "price per kg", 0.01, 99999999.99);
+  const { rows } = await db.query(
+    "UPDATE crop_listings SET unit_price_lkr=$3 WHERE listing_id=$1 AND farmer_id=$2 AND status=\'AVAILABLE\' AND unit_price_lkr=0 RETURNING listing_id,unit_price_lkr",
+    [id, user.id, price],
+  );
+  if (!rows.length) fail(409, "This listing is unavailable for pricing.");
+  return rows[0];
+});
 post("/listings/:id/book", ["AGENT"], async (db, b, { id }, user) => {
-  const { rowCount } = await db.query(
-    "SELECT listing_id FROM crop_listings WHERE listing_id=$1 AND status='AVAILABLE' FOR UPDATE SKIP LOCKED",
+  const { rows } = await db.query(
+    "SELECT unit_price_lkr FROM crop_listings WHERE listing_id=$1 AND status='AVAILABLE' FOR UPDATE SKIP LOCKED",
     [id],
   );
-  if (!rowCount) fail(409, "This harvest is already reserved or unavailable.");
+  if (!rows.length) fail(409, "This harvest is already reserved or unavailable.");
+  if (Number(rows[0].unit_price_lkr) === 0) fail(409, "The farmer must set a price before booking.");
   return (
     await db.query(
-      "UPDATE crop_listings SET status='BOOKED',booked_by_agent_id=$2,locked_at=NOW() WHERE listing_id=$1 RETURNING listing_id,status,locked_at",
+      "UPDATE crop_listings SET status='BOOKED',booked_by_agent_id=$2,locked_at=NOW(),allocated_payout_lkr=round(quantity_kg * unit_price_lkr, 2) WHERE listing_id=$1 RETURNING listing_id,farmer_id,booked_by_agent_id,status,locked_at,allocated_payout_lkr",
       [id, user.id],
     )
   ).rows[0];

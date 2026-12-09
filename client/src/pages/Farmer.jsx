@@ -11,7 +11,7 @@ import {
   Clock,
   CircleCheck,
   Package,
-  Wheat, PackageCheck, Scale, Globe2, ArrowUpRight
+  Wheat, PackageCheck, Scale, Globe2
 } from "lucide-react";
 import {
   Heading,
@@ -60,7 +60,7 @@ function Register({ run, onSaved }) {
     );
   }
   return (
-    <section className="harvest-register-layout">
+    <section className={local ? "harvest-register-layout" : "harvest-register-layout hub-split"}>
   <div className="panel form-panel harvest-register-form">
       <h2>Register Harvest</h2>
       <p>Choose where to send your harvest for verification.</p>
@@ -119,10 +119,10 @@ function Register({ run, onSaved }) {
             ))}
           </>
         )}
-        {local ? <div className="full form-hint">
+        {local && <div className="full form-hint">
           <MapPin size={16} />
           Nearest consolidation hub · {hubs[nearestHub(district)]}
-        </div> : <div className="full"><HubMap record={hubCatalog.find(h => h.town === district)} farms={harvests.filter(h => h.farmer_id === actor?.user_id)} directions /></div>}
+        </div>}
         <div className="full">
           <button className="btn" disabled={!actor}>
             Submit for QA
@@ -132,7 +132,7 @@ function Register({ run, onSaved }) {
     </div>
 
     {/* Visual introduction to the harvest journey */}
-    <aside className="harvest-journey">
+    {local ? <aside className="harvest-journey">
       <div className="harvest-journey-content">
         <span className="harvest-journey-eyebrow">
           FROM FARM TO MARKET
@@ -151,11 +151,11 @@ function Register({ run, onSaved }) {
           <span>03 — Connect</span>
         </div>
       </div>
-    </aside>
+    </aside> : <HubMap record={hubCatalog.find(h => h.town === district)} farms={harvests.filter(h => h.farmer_id === actor?.user_id)} directions />}
   </section>
   );
 }
-function Listings({ harvests, lots, actor }) {
+function Listings({ harvests, lots, actor, run }) {
   // Retrieve harvests belonging to the current farmer
   const myHarvests = harvests.filter(
     (h) => actor && h.farmer_id === actor.user_id
@@ -252,7 +252,8 @@ function Listings({ harvests, lots, actor }) {
               : h.channel;
 
           return (
-            <article className="portfolio-card" key={h.id}>
+            <article className={destination === "Export Hub" ? "portfolio-card hub-split" : "portfolio-card"} key={h.id}>
+              <div>
 
               {/* Harvest identity and current status */}
               <div className="portfolio-card-header">
@@ -271,7 +272,7 @@ function Listings({ harvests, lots, actor }) {
                 </div>
 
                 <div className="portfolio-card-status">
-                  <Badge>{h.status}</Badge>
+                  <Badge>{{ BOOKED: "Booked by agent", AVAILABLE: "Available", PENDING_QA: "Pending QA", POOLED: "Pooled in Export Hub", SOLD: "Sold" }[h.status] || h.status}</Badge>
                   <strong>{h.kg} kg</strong>
                 </div>
 
@@ -313,10 +314,22 @@ function Listings({ harvests, lots, actor }) {
               <div className="portfolio-payout">
 
                 <span className="portfolio-section-label">
-                  POOL SHARE / PAYOUT
+                  {h.channel === "Local Marketplace" ? "LOCAL MARKETPLACE PAYOUT" : "POOL SHARE / PAYOUT"}
                 </span>
 
-                {h.status === "POOLED"
+                {h.channel === "Local Marketplace" ? (
+                  h.allocated_payout_lkr != null ? <p><strong>{money(h.allocated_payout_lkr)}</strong> · Payout allocated</p>
+                    : h.status === "AVAILABLE" && !h.price ? (
+                      <form onSubmit={e => {
+                        e.preventDefault();
+                        const price = new FormData(e.currentTarget).get("price");
+                        run(() => platform.priceListing(h.id, price), "Listing price saved.");
+                      }}>
+                        <Field label="Price per kg (LKR)"><input name="price" type="number" min="0.01" max="99999999.99" step="0.01" required /></Field>
+                        <button className="btn">Set price for booking</button>
+                      </form>
+                    ) : <p>Awaiting agent booking</p>
+                ) : h.status === "POOLED"
                   ? lots
                       .filter((l) =>
                         l.contributions.some(
@@ -374,28 +387,9 @@ function Listings({ harvests, lots, actor }) {
 : <p>—</p>}
 
 </div>
-
-
-
-
-
-              {/* Preserve existing hub map and directions */}
-              {h.channel === "Export Hub" && h.grade !== "B" && (
-                <details className="hub-location-detail portfolio-map">
-
-                  <summary>
-                    <MapPin size={17} />
-                    Hub map &amp; directions
-                    <ArrowUpRight size={16} />
-                  </summary>
-
-                  <HubMap
-                    record={h}
-                    farms={myHarvests}
-                    directions
-                  />
-
-                </details>
+              </div>
+              {destination === "Export Hub" && (
+                <HubMap record={h} farms={myHarvests} directions />
               )}
 
             </article>
@@ -1576,7 +1570,7 @@ export default function Farmer() {
       {tab === tabs[0] ? (
         <Register run={run} onSaved={() => setTab(tabs[1])} />
       ) : tab === tabs[1] ? (
-        <Listings {...state} />
+        <Listings {...state} run={run} />
       ) : (
         <Resources state={state} run={run} />
       )}

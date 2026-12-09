@@ -43,6 +43,7 @@ CREATE TABLE crop_listings (
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING_QA'
         CHECK (status IN ('PENDING_QA', 'AVAILABLE', 'BOOKED', 'SOLD', 'ROUTED_EXPORT_HUB')),
     location GEOMETRY(Point, 4326) NOT NULL,
+    allocated_payout_lkr NUMERIC(20,2) CHECK (allocated_payout_lkr >= 0),
     locked_at TIMESTAMP,
     sold_at TIMESTAMP,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP

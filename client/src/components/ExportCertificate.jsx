@@ -53,7 +53,8 @@ export function ExportCertificate({ lot }) {
           Print / save PDF
         </button>
       </div>
-      <section>
+      <section className="hub-split">
+        <div>
         <h3>Hub intake & consolidation</h3>
         <dl className="custody-data">
           {[
@@ -74,6 +75,7 @@ export function ExportCertificate({ lot }) {
             </div>
           ))}
         </dl>
+        </div>
         <HubMap record={lot} />
       </section>
       <section>

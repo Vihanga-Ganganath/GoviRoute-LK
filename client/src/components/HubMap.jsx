@@ -38,7 +38,8 @@ export default function HubMap({ record, farms = [], directions = false }) {
   }
 
   return (
-    <section className="hub-map">
+    <section className="hub-map" aria-label="Hub Location & Route Tracking">
+      <h3>Hub Location &amp; Route Tracking</h3>
       <strong><MapPin size={16} />{name}</strong>
       <p>{record?.hub_address || hub?.address}</p>
       {(record?.hub_location_status ?? hub?.location_status) !== "confirmed" &&
