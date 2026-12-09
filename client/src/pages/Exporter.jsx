@@ -105,10 +105,12 @@ export default function Exporter() {
   const orderedLots = [...lots].sort((a, b) => rank(a) - rank(b));
   return (
     <>
-      <Heading
-        title="Exporter / Foreign Buyer Portal"
-        subtitle="Follow Grade A contributions from hub collection to export-ready lots."
-      />
+      {/* Exporter portal banner */}
+<Heading
+  className="exporter-hero"
+  title="Exporter / Foreign Buyer Portal"
+  subtitle="Follow Grade A contributions from hub collection to export-ready lots."
+/>
       <Notice>{msg}</Notice>
       <section className="panel">
         <h2>Export Hub Lots</h2>

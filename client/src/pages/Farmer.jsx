@@ -13,6 +13,9 @@ import {
   Package,
   Wheat, PackageCheck, Scale, Globe2,
   ArrowUpRight,
+  Store,
+  Layers,
+ CalendarCheck
 } from "lucide-react";
 import {
   Heading,
@@ -786,36 +789,43 @@ function getCalendarDayStatus(date) {
   </button>
 </div>
 
+{/* Resource hub navigation tabs */}
 <div className="resource-tabs">
   <button
+    type="button"
     className={activeTab === "marketplace" ? "active" : ""}
     onClick={() => setActiveTab("marketplace")}
   >
-    Marketplace
+    <Store size={20} />
+    <span>Marketplace</span>
   </button>
 
   <button
+    type="button"
     className={activeTab === "bookings" ? "active" : ""}
     onClick={() => setActiveTab("bookings")}
   >
-    My Bookings
+    <CalendarDays size={20} />
+    <span>My Bookings</span>
   </button>
 
   <button
-  className={activeTab === "myResources" ? "active" : ""}
-  onClick={() => setActiveTab("myResources")}
->
-  My Listed Resources
-</button>
+    type="button"
+    className={activeTab === "myResources" ? "active" : ""}
+    onClick={() => setActiveTab("myResources")}
+  >
+    <Layers size={20} />
+    <span>My Listed Resources</span>
+  </button>
 
-{/* Display bookings received for owned resources */}
-<button
-  type="button"
-  className={activeTab === "incoming" ? "active" : ""}
-  onClick={() => setActiveTab("incoming")}
->
-  Incoming Bookings
-</button>
+  <button
+    type="button"
+    className={activeTab === "incoming" ? "active" : ""}
+    onClick={() => setActiveTab("incoming")}
+  >
+    <CalendarCheck size={20} />
+    <span>Incoming Bookings</span>
+  </button>
 </div>
      {activeTab === "marketplace" && (
   <>
