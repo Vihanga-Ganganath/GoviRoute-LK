@@ -11,7 +11,8 @@ import {
   Clock,
   CircleCheck,
   Package,
-  Wheat, PackageCheck, Scale, Globe2
+  Wheat, PackageCheck, Scale, Globe2,
+  ArrowUpRight,
 } from "lucide-react";
 import {
   Heading,
