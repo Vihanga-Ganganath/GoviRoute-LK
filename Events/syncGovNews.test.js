@@ -16,6 +16,13 @@ test("allows only HTTPS government pages on the configured site's domain", () =>
     isAllowedGovUrl("https://dea.gov.lk/announcement/", "https://dea.gov.lk/"),
     true,
   );
+  assert.equal(
+    isAllowedGovUrl(
+      "https://nldb.gov.lk/news",
+      "https://www.nldb.gov.lk/resentNews%20-si.html",
+    ),
+    true,
+  );
   assert.equal(isAllowedGovUrl("https://example.com/news", source), false);
   assert.equal(isAllowedGovUrl("http://cda.gov.lk/news", source), false);
 });
@@ -39,6 +46,17 @@ test("uses the department name from the document title when metadata is a domain
   assert.equal(page.sourceName, "Department of Export Agriculture");
 });
 
+test("extracts all entries and the organization from multi-article listing pages", () => {
+  const page = extractPageData(
+    '<html><head><title>National Livestock Development Board - Resent Posts</title></head><body><nav>Menu</nav><article><h2>Livestock update</h2></article><article><h2>Coconut farming update</h2></article></body></html>',
+    "https://www.nldb.gov.lk/resentNews%20-si.html",
+  );
+  assert.equal(page.sourceName, "National Livestock Development Board");
+  assert.match(page.text, /Livestock update/);
+  assert.match(page.text, /Coconut farming update/);
+  assert.doesNotMatch(page.text, /Menu/);
+});
+
 test("parses recent news and translated highlights", () => {
   const page = {
     pageUrl: "https://cda.gov.lk/news",
@@ -50,6 +68,7 @@ test("parses recent news and translated highlights", () => {
       items: [
         {
           title: "Cinnamon training",
+          agriculture_related: true,
           source_url: "https://cda.gov.lk/news/1",
           source_image_url: "https://cda.gov.lk/poster.png",
           published_date: "2026-12-01",
@@ -94,6 +113,7 @@ test("falls back to the configured source when analysis returns an unknown URL",
       items: [
         {
           title: "Official notice",
+          agriculture_related: true,
           source_url: "https://example.com/fake",
           published_date: "2026-12-01",
           evergreen: false,
@@ -118,6 +138,7 @@ test("accepts only dated news within three months and keeps evergreen programs",
   const page = { pageUrl: "https://cda.gov.lk/news", links: [], images: [] };
   const makeItem = (title, published_date, evergreen = false) => ({
     title,
+    agriculture_related: true,
     published_date,
     evergreen,
     raw_text: "Official information.",
@@ -152,4 +173,34 @@ test("accepts only dated news within three months and keeps evergreen programs",
   ]);
   assert.equal(items[2].hideDate, true);
   assert.equal(skippedOutOfWindow, 2);
+});
+
+test("imports only items explicitly marked as agriculture-related", () => {
+  const page = { pageUrl: "https://idb.gov.lk/training/shop/", links: [], images: [] };
+  const makeItem = (title, agriculture_related) => ({
+    title,
+    agriculture_related,
+    published_date: "2026-12-01",
+    evergreen: false,
+    raw_text: "Official training notice.",
+    ai_summaries: {
+      EN: "Summary.",
+      SI: "සාරාංශය.",
+      TA: "சுருக்கம்.",
+    },
+    highlights: [],
+  });
+  const { items, skippedNotAgricultureRelated } = parseAnalysisResponse(
+    JSON.stringify({
+      items: [
+        makeItem("Cassava value-added products", true),
+        makeItem("General digital marketing", false),
+        makeItem("Unclassified course", undefined),
+      ],
+    }),
+    page,
+    "2026-12-09",
+  );
+  assert.deepEqual(items.map((item) => item.title), ["Cassava value-added products"]);
+  assert.equal(skippedNotAgricultureRelated, 2);
 });

@@ -2,9 +2,11 @@
 
 The generic sync checks the official page URLs in `govNewsSources.json`.
 Add or remove URLs in that list; no per-site importer code is needed. It reads
-`DATABASE_URL` and `GEMINI_API_KEY` from `server/.env`, ignores unrelated or
-unrelated content, and saves dated news published within the last three months.
+`DATABASE_URL` and `GEMINI_API_KEY` from `server/.env`, ignores content not
+confirmed as agriculture-related, and saves dated news published within the last three months.
 The age check uses the publication date, not an event date or deadline.
+Training listings must be directly related to agriculture, and a course start
+date is never treated as its publication date.
 Ongoing evergreen programs are retained separately. The public news feed
 applies the same three-month limit to existing dated records. Summaries are
 concise in English, Sinhala, and Tamil, with essential details highlighted.
