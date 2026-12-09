@@ -12,8 +12,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { Sprout, Globe2, ScanLine } from "lucide-react";
-
+import { Sprout, Globe2, ScanLine, LogIn, ArrowRight } from "lucide-react";
 import Home from "./pages/Home";
 import Farmer from "./pages/Farmer";
 import Quality from "./pages/Quality";
@@ -101,25 +100,33 @@ function Layout() {
               </>
             ) : (
               !checking && (
-                <Link to="/login" className="btn secondary">
-                  Sign in
-                </Link>
+                <Link to="/login" className="header-signin-btn">
+  <LogIn size={17} />
+  <span>Sign in</span>
+  <ArrowRight size={15} />
+</Link>
               )
             )}
-            <span className="nav-rule" />
-            <Globe2 size={16} />
-            <div className="language">
-              {["EN", "SI", "TA"].map((l) => (
-                <button
-                  key={l}
-                  aria-pressed={lang === l}
-                  onClick={() => setLang(l)}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-          </div>
+            {/* Header language selector */}
+<span className="nav-rule" />
+
+<div className="header-language-switcher">
+  <Globe2 size={19} className="header-language-icon" />
+
+  <div className="header-language-options">
+    {["EN", "SI", "TA"].map((l) => (
+      <button
+        type="button"
+        key={l}
+        aria-pressed={lang === l}
+        onClick={() => setLang(l)}
+      >
+        {l}
+      </button>
+    ))}
+  </div>
+</div>
+</div>
         </nav>
       </header>
       <main className="container">
