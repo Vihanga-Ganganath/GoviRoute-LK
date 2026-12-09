@@ -25,10 +25,68 @@ INSERT INTO agri_resources(resource_id,owner_id,title,district,resource_type,rat
 VALUES('99999999-9999-4999-8999-999999999901','11111111-1111-4111-8111-111111111101','Four-wheel tractor','Matale','EQUIPMENT',6500,'PER_DAY'),
 ('99999999-9999-4999-8999-999999999902','11111111-1111-4111-8111-111111111104','Cinnamon harvesting crew','Galle','LABOUR',8000,'PER_DAY')
 ON CONFLICT DO NOTHING;
-INSERT INTO market_prices(price_id,economic_center,crop_type,min_price_lkr,max_price_lkr) VALUES
-('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','Dambulla','Tomato',120,180),
-('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','Peliyagoda','Tomato',140,200)
-ON CONFLICT DO NOTHING;
+INSERT INTO market_prices(price_id,economic_center,crop_type,min_price_lkr,max_price_lkr,price_date) VALUES
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','Dambulla','Tomato',580,630,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','Peliyagoda','Tomato',600,650,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03','Dambulla','Carrot',580,650,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa04','Dambulla','Green beans',450,550,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa05','Dambulla','Cabbage',450,500,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa06','Dambulla','Pumpkin',90,120,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa07','Peliyagoda','Carrot',600,650,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa08','Peliyagoda','Green beans',550,650,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa09','Peliyagoda','Cabbage',400,450,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa10','Peliyagoda','Pumpkin',120,140,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa11','Dambulla','Beetroot',530,600,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa12','Dambulla','Beetroot (Nuwara Eliya)',560,580,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa13','Dambulla','Knolkhol',380,400,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa14','Dambulla','Radish',70,100,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa15','Dambulla','Leeks',300,350,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa16','Dambulla','Ladies Fingers',60,80,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa17','Dambulla','Brinjals',250,300,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa18','Dambulla','Capsicum',800,900,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa19','Dambulla','Cucumber',50,80,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa20','Dambulla','Bitter Gourd',250,320,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa21','Dambulla','Snake Gourd',180,250,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa22','Dambulla','Luffa',280,320,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa23','Dambulla','Long Beans',150,200,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa24','Dambulla','Ash Plantains',180,220,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa25','Dambulla','Green Chillies',800,900,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa26','Dambulla','Lime',650,750,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa27','Dambulla','Sweet Potato',180,220,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa28','Dambulla','Manioc',80,110,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa29','Dambulla','Eggplant',400,450,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa30','Dambulla','Potato (Imported)',160,170,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa31','Dambulla','Potato (Nuwaraeliya)',380,390,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa32','Dambulla','Big Onion (Imported)',170,190,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa33','Peliyagoda','Beetroot',450,500,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa34','Peliyagoda','Beetroot (Nuwara Eliya)',550,600,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa35','Peliyagoda','Knolkhol',300,350,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa36','Peliyagoda','Radish',80,120,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa37','Peliyagoda','Leeks',220,250,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa38','Peliyagoda','Ladies Fingers',50,70,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa39','Peliyagoda','Brinjals',200,300,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa40','Peliyagoda','Capsicum',750,900,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa41','Peliyagoda','Cucumber',60,80,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa42','Peliyagoda','Bitter Gourd',400,500,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa43','Peliyagoda','Snake Gourd',160,200,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa44','Peliyagoda','Luffa',250,350,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa45','Peliyagoda','Long Beans',200,300,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa46','Peliyagoda','Ash Plantains',180,220,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa47','Peliyagoda','Green Chillies',500,600,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa48','Peliyagoda','Lime',800,900,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa49','Peliyagoda','Sweet Potato',280,300,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa50','Peliyagoda','Manioc',130,150,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa51','Peliyagoda','Eggplant',260,300,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa52','Peliyagoda','Potato (Imported)',160,350,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa53','Peliyagoda','Potato (Nuwaraeliya)',440,450,'2026-12-09'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa54','Peliyagoda','Big Onion (Imported)',200,240,'2026-12-09')
+ON CONFLICT (price_id) DO UPDATE SET
+  min_price_lkr=EXCLUDED.min_price_lkr,
+  max_price_lkr=EXCLUDED.max_price_lkr,
+  price_date=EXCLUDED.price_date;
+UPDATE market_prices
+SET source_url='https://www.harti.gov.lk/assets/pdf/food_price/daily/eng/2026/December/Vegetable%20Pricenew%20ex1%282026.12.09%29.pdf'
+WHERE price_date=DATE '2026-12-09';
 INSERT INTO gov_agri_news(news_id,title,source_url,raw_content,ai_summaries,published_date)
 VALUES('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','Demo bulletin · Spice harvest preparation','https://doa.gov.lk/','Example bulletin for the hackathon workspace.',
 '{"EN":"Keep harvest records for each spice batch submitted to the hub.","SI":"මධ්‍යස්ථානයට ලබා දෙන සෑම කුළුබඩු තොගයකම අස්වනු වාර්තා තබා ගන්න.","TA":"மையத்தில் ஒப்படைக்கும் ஒவ்வொரு மசாலாத் தொகுதிக்கும் அறுவடைப் பதிவுகளைப் பராமரிக்கவும்."}',CURRENT_DATE)

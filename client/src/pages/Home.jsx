@@ -13,17 +13,45 @@ import {
   Globe2,
   CalendarDays,
   ChevronDown,
-  Leaf,
-  Carrot,
-  Cherry,
-  Bean,
   Layers,
 } from "lucide-react";
 import { portals } from "../services/portals";
 import { usePlatform } from "../services/platform";
 import { useLanguage } from "../translations/LanguageContext";
 
-const icons = [Cherry, Carrot, Bean, Leaf];
+const cropImages = {
+  cabbage: "/images/market-products/cabbage.jpg",
+  "cabbage (nuwara eliya)": "/images/market-products/cabbage.jpg",
+  carrot: "/images/market-products/carrot.jpg",
+  "green beans": "/images/market-products/green-beans.jpg",
+  pumpkin: "/images/market-products/pumpkin.jpg",
+  tomato: "/images/market-products/tomato.jpg",
+  beetroot: "/images/market-products/beetroot.jpg",
+  "beetroot (nuwara eliya)": "/images/market-products/beetroot.jpg",
+  knolkhol: "/images/market-products/knolkhol.jpg",
+  radish: "/images/market-products/radish.jpg",
+  leeks: "/images/market-products/leeks.jpg",
+  "ladies fingers": "/images/market-products/okra.jpg",
+  brinjals: "/images/market-products/brinjal.jpg",
+  capsicum: "/images/market-products/capsicum.jpg",
+  cucumber: "/images/market-products/cucumber.jpg",
+  "bitter gourd": "/images/market-products/bitter-gourd.jpg",
+  "snake gourd": "/images/market-products/snake-gourd.jpg",
+  drumstick: "/images/market-products/drumstick.jpg",
+  luffa: "/images/market-products/luffa.jpg",
+  "long beans": "/images/market-products/long-beans.jpg",
+  "ash plantains": "/images/market-products/ash-plantain.jpg",
+  "green chillies": "/images/market-products/green-chillies.jpg",
+  lime: "/images/market-products/lime.jpg",
+  "sweet potato": "/images/market-products/sweet-potato.jpg",
+  manioc: "/images/market-products/cassava.jpg",
+  eggplant: "/images/market-products/brinjal.jpg",
+  "potato (imported)": "/images/market-products/potato.jpg",
+  "potato (welimada)": "/images/market-products/potato.jpg",
+  "potato (nuwaraeliya)": "/images/market-products/potato.jpg",
+  "big onion (imported)": "/images/market-products/onion.jpg",
+  "big onion (local)": "/images/market-products/onion.jpg",
+};
 const portalRoleKeys = [
   "FARMER",
   "QA_OFFICER",
@@ -32,6 +60,23 @@ const portalRoleKeys = [
 ];
 const monthPattern =
   "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+const newsDetailLabelKeys = {
+  event_date: "date",
+  deadline: "deadline",
+  venue: "venue",
+  cost: "cost",
+  duration: "duration",
+};
+function formatNewsDate(value, locale = "en-LK") {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+  if (!match) return value;
+  const date = new Date(+match[1], +match[2] - 1, +match[3]);
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
 function getNewsDetails(summary) {
   const dateValuePattern =
     "(?:" +
@@ -57,16 +102,55 @@ function getNewsDetails(summary) {
   const venue = summary
     .match(/\bat\s+(?:(?:the|its)\s+)?(.+?)(?=\s+\b(?:on|from|during)\b|[,.;]|$)/i)?.[1]
     ?.trim();
-  const cost = summary.match(/\b(?:Rs\.?|LKR)\s*[\d,]+(?:\.\d{1,2})?/i)?.[0];
+  const cost = summary.match(
+    /\bfree(?:\s+of\s+charge)?\b|\b(?:Rs\.?|LKR)\s*[\d,]+(?:\.\d{1,2})?/i,
+  )?.[0];
+  const quantity = "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten)";
+  const duration =
+    summary.match(
+      new RegExp(
+        "\\b" +
+          quantity +
+          "\\s*(?:to|[-–])\\s*" +
+          quantity +
+          "\\s+(?:days?|weeks?|months?)\\b",
+        "i",
+      ),
+    )?.[0] ||
+    summary.match(
+      new RegExp("\\b" + quantity + "[- ](?:days?|weeks?|months?)\\b", "i"),
+    )?.[0];
 
   if (venue) details.push({ label: "Venue", value: venue });
   if (cost) details.push({ label: "Cost", value: cost });
+  if (duration) details.push({ label: "Duration", value: duration });
   return details;
 }
 function NewsItem({ article, language }) {
   const [lang, setLang] = useState(language);
-  const { t } = useLanguage();
-  const details = getNewsDetails(article.EN || "");
+  const { t, locale } = useLanguage();
+  const isEvergreen = article.ai_summaries?.evergreen === true;
+  const newsHighlights = article.ai_summaries?.highlights;
+  const structuredDetails = Array.isArray(newsHighlights) ? newsHighlights : [];
+  const fallbackTypes = {
+    Date: "event_date",
+    Deadline: "deadline",
+    Venue: "venue",
+    Cost: "cost",
+    Duration: "duration",
+  };
+  const existingTypes = new Set(structuredDetails.map((detail) => detail.type));
+  const details = [
+    ...structuredDetails,
+    ...getNewsDetails(article.EN || "")
+      .map((detail) => ({ ...detail, type: fallbackTypes[detail.label] }))
+      .filter((detail) => !existingTypes.has(detail.type)),
+  ].map((detail) => {
+    const localized = detail[lang] || detail.EN;
+    return localized
+      ? { ...detail, label: localized.label, value: localized.value }
+      : detail;
+  });
   const isWebUrl = /^https?:\/\//i.test(article.source_url || "");
   const isPlaceholderUrl = /\.example(?:\/|$)/i.test(article.source_url || "");
   const sourceUrl =
@@ -74,14 +158,30 @@ function NewsItem({ article, language }) {
   const sourceLabel =
     article.ai_summaries?.source_name === "Coconut Development Authority (CDA)"
       ? t("home.viewCdaPortal")
-      : t("home.viewOriginalSource");
+      : article.ai_summaries?.source_name ===
+          "National Cinnamon Research and Training Center (NCRTC)"
+        ? t("home.viewNcrtcTraining")
+        : t("home.viewOriginalSource");
+  const sourceName = article.ai_summaries?.source_name;
+  const dateIsUpdated = isEvergreen;
+  const displayDate = isEvergreen
+    ? article.checkedDate || article.date
+    : article.date;
   return (
     <article className="story">
-      <small>
-        <CalendarDays size={13} />
-        {article.date}
-      </small>
       <h3>{article.title}</h3>
+      {(displayDate || sourceName) && (
+        <div className="story-meta">
+          {sourceName && <small className="story-department">{sourceName}</small>}
+          {displayDate && (
+            <small>
+              <CalendarDays size={13} />
+              {t(dateIsUpdated ? "home.updated" : "home.published")}:{" "}
+              {formatNewsDate(displayDate, locale)}
+            </small>
+          )}
+        </div>
+      )}
       <div className="news-langs">
         {["EN", "SI", "TA"].map((l) => (
           <button
@@ -97,16 +197,22 @@ function NewsItem({ article, language }) {
       <p lang={lang.toLowerCase()}>{article[lang]}</p>
       {details.length > 0 && (
         <div className="story-details" aria-label={t("home.keyEventDetails")}>
-          {details.map(({ label, value }) => (
+          {details.map(({ label, value, type }, index) => (
             <span
               className={
-                label === "Date"
+                type === "event_date" ||
+                /^event date$/i.test(label) ||
+                /^date$/i.test(label)
                   ? "story-detail story-detail-date"
                   : "story-detail"
               }
-              key={label}
+              key={type + "-" + label + "-" + index}
             >
-              <strong>{t(`home.newsDetails.${label.toLowerCase()}`)}</strong>
+              <strong>
+                {newsDetailLabelKeys[type]
+                  ? t(`home.newsDetails.${newsDetailLabelKeys[type]}`)
+                  : label}
+              </strong>
               {value}
             </span>
           ))}
@@ -130,11 +236,16 @@ function NewsItem({ article, language }) {
 export default function Home() {
   const { user } = useAuth();
   const { prices, news, loading, error } = usePlatform();
-  const { lang, t, translateCrop, translateDistrict } = useLanguage();
+  const { lang, locale, t, translateCrop, translateDistrict } = useLanguage();
   const centers = [...new Set(prices.map((r) => r.economic_center))];
   const [chosen, setCenter] = useState("Dambulla");
   const center = centers.includes(chosen) ? chosen : centers[0] || "";
   const rows = prices.filter((r) => r.economic_center === center);
+  const publishedNews = news.filter(
+    (article) =>
+      !/^(?:Test|Demo) bulletin(?:\s|$)/i.test(article.title || "") &&
+      !/\.example(?:\/|$)/i.test(article.source_url || ""),
+  );
   return (
     <div className="home">
       <section className="hero">
@@ -226,17 +337,28 @@ export default function Home() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => {
+              {rows.map((r) => {
                 const min = +r.min_price_lkr,
                   max = +r.max_price_lkr;
-                const Icon = icons[i % icons.length];
+                const cropImage =
+                  cropImages[r.crop_type?.trim().toLowerCase()] ||
+                  "/images/farmer-harvest.jpg";
                 return (
-                  <tr key={i}>
+                  <tr key={r.crop_type}>
                     <td>
-                      <span className={"produce produce" + i}>
-                        <Icon size={16} />
-                      </span>
-                      {translateCrop(r.crop_type)}
+                      <div className="commodity-product">
+                        <img
+                          className="produce-image"
+                          src={cropImage}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <strong className="commodity-name">
+                          {translateCrop(r.crop_type)}
+                        </strong>
+                      </div>
                     </td>
                     <td>{min.toFixed(2)}</td>
                     <td>{max.toFixed(2)}</td>
@@ -245,6 +367,22 @@ export default function Home() {
               })}
             </tbody>
           </table>
+          <p className="market-source">
+            {t("home.reportedPricesOnly")} {t("home.sourceLabel")}{" "}
+            <a
+              href={
+                rows[0]?.source_url || "https://www.harti.gov.lk/daily-price.php"
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {rows[0]?.price_date
+                ? t("home.hartiDailyBulletin", {
+                    date: formatNewsDate(rows[0].price_date, locale),
+                  })
+                : t("home.hartiDailyReports")}
+            </a>
+          </p>
           {!rows.length && (
             <p>
               {loading
@@ -268,7 +406,7 @@ export default function Home() {
               </p>
             </div>
           </div>
-          {!news.length && (
+          {!publishedNews.length && (
             <p>
               {loading
                 ? t("home.loadingNews")
@@ -277,7 +415,7 @@ export default function Home() {
                   : t("home.noNews")}
             </p>
           )}
-          {news.map((n) => (
+          {publishedNews.map((n) => (
             <NewsItem key={n.news_id + lang} article={n} language={lang} />
           ))}
         </section>

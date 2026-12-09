@@ -417,7 +417,7 @@ footer a {
   font-size: 13px;
 }
 .intel {
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 24px;
   align-items: start;
 }
@@ -449,27 +449,38 @@ footer a {
   justify-content: space-between;
   margin: 19px 0 12px;
 }
+.market-source {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.market-source a {
+  color: var(--forest);
+  font-weight: 600;
+}
 .prices th:not(:first-child),
 .prices td:not(:first-child) {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.produce {
-  height: 28px;
-  width: 28px;
-  border-radius: 7px;
-  margin-right: 9px;
-  vertical-align: middle;
+.prices td:first-child {
+  padding-block: 0;
 }
-.produce0,
-.produce1 {
-  color: var(--amber);
-  background: var(--wheat);
+.commodity-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
 }
-.produce2,
-.produce3 {
-  background: var(--mint);
-  color: var(--forest);
+.produce-image {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+}
+.commodity-name {
+  color: var(--ink);
+  font-weight: 700;
 }
 table {
   width: 100%;
@@ -502,12 +513,31 @@ tr:last-child td {
 .story:last-of-type {
   padding-bottom: 0;
 }
+.story-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.story-meta small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.story-meta .story-department {
+  color: #000;
+  font-weight: 650;
+}
 .story small {
   gap: 5px;
 }
 .story h3 {
   font-size: 16px;
   margin: 6px 0;
+  color: var(--forest);
 }
 .story p {
   font-size: 13px;
@@ -842,9 +872,6 @@ dialog::backdrop {
 @media (max-width: 960px) {
   .portal-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .intel {
-    grid-template-columns: 1fr 1fr;
   }
   .panel-head h2 {
     font-size: 17px;

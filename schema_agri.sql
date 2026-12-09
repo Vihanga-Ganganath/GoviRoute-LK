@@ -162,5 +162,6 @@ CREATE TABLE market_prices (
     crop_type VARCHAR(80) NOT NULL,
     min_price_lkr DECIMAL(10,2) NOT NULL CHECK (min_price_lkr >= 0),
     max_price_lkr DECIMAL(10,2) NOT NULL CHECK (max_price_lkr >= min_price_lkr),
-    price_date DATE NOT NULL DEFAULT CURRENT_DATE
+    price_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    source_url TEXT
 );

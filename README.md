@@ -4,7 +4,7 @@
 
 The four role portals use the Express API on port 5000. Set `DATABASE_URL` in `server/.env` to your Supabase PostgreSQL URI. For an IPv4-only machine, copy the project’s Session pooler URI from Supabase Connect. The API reads the secret server-side. Email and password sign-in uses PostgreSQL accounts. Set a random server-only `JWT_SECRET` of at least 32 bytes in `server/.env` (generate one with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`). Sessions expire after eight hours.
 
-For an existing database with the nine tables in `schema_agri.sql`, run the following from the repository root. The migration adds local inspection fields and a nullable password hash with case-insensitive unique login emails. On a fresh database, apply `schema_agri.sql` first.
+For an existing database with the nine tables in `schema_agri.sql`, run the following from the repository root. The migrations add local inspection fields, a nullable password hash with case-insensitive unique login emails, and the HARTI market-bulletin source URL. On a fresh database, apply `schema_agri.sql` first.
 
 ```sh
 npm ci --prefix server
@@ -21,7 +21,7 @@ npm run dev --prefix client
 
 For the published testing credentials on `/login`, run `npm run seed:auth --prefix server` against your demo database. Existing passwords are preserved.
 
-Use `npm run seed --prefix server` on a demo database to add example actors, harvests, lots, equipment, market prices and a sample bulletin. The seed runs in one transaction and preserves records with matching keys. Bookings, ratings and payouts are created by portal actions. `GET /api/health` checks database connectivity. Vite proxies `/api` to Express. To host the client separately, set `VITE_API_URL` at build time and `CLIENT_ORIGIN` on the server.
+Use `npm run seed --prefix server` on a demo database to add example actors, harvests, lots, equipment, market prices and a sample bulletin. The sample market prices are from HARTI's [9 Dec 2026 daily bulletin](https://www.harti.gov.lk/assets/pdf/food_price/daily/eng/2026/December/Vegetable%20Pricenew%20ex1%282026.12.09%29.pdf). Daily HARTI price sync is configured in GitHub Actions for 20:30 Sri Lanka time, with a manual trigger. Add the PostgreSQL URI as the repository Actions secret `DATABASE_URL`; apply the schema and migrations before enabling it. Bookings, ratings and payouts are created by portal actions. `GET /api/health` checks database connectivity. Vite proxies `/api` to Express. To host the client separately, set `VITE_API_URL` at build time and `CLIENT_ORIGIN` on the server.
 
 ## Full test dataset
 

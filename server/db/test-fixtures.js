@@ -67,6 +67,43 @@ async function accounts() {
 }
 
 const vegetables = ["Tomato", "Carrot", "Green beans", "Cabbage", "Pumpkin"];
+const marketVegetables = [
+  { crop_type: "Tomato", Dambulla: [580, 630], Peliyagoda: [600, 650] },
+  { crop_type: "Carrot", Dambulla: [580, 650], Peliyagoda: [600, 650] },
+  { crop_type: "Green beans", Dambulla: [450, 550], Peliyagoda: [550, 650] },
+  { crop_type: "Cabbage", Dambulla: [450, 500], Peliyagoda: [400, 450] },
+  { crop_type: "Pumpkin", Dambulla: [90, 120], Peliyagoda: [120, 140] },
+  { crop_type: "Beetroot", Dambulla: [530, 600], Peliyagoda: [450, 500] },
+  {
+    crop_type: "Beetroot (Nuwara Eliya)",
+    Dambulla: [560, 580],
+    Peliyagoda: [550, 600],
+  },
+  { crop_type: "Knolkhol", Dambulla: [380, 400], Peliyagoda: [300, 350] },
+  { crop_type: "Radish", Dambulla: [70, 100], Peliyagoda: [80, 120] },
+  { crop_type: "Leeks", Dambulla: [300, 350], Peliyagoda: [220, 250] },
+  { crop_type: "Ladies Fingers", Dambulla: [60, 80], Peliyagoda: [50, 70] },
+  { crop_type: "Brinjals", Dambulla: [250, 300], Peliyagoda: [200, 300] },
+  { crop_type: "Capsicum", Dambulla: [800, 900], Peliyagoda: [750, 900] },
+  { crop_type: "Cucumber", Dambulla: [50, 80], Peliyagoda: [60, 80] },
+  { crop_type: "Bitter Gourd", Dambulla: [250, 320], Peliyagoda: [400, 500] },
+  { crop_type: "Snake Gourd", Dambulla: [180, 250], Peliyagoda: [160, 200] },
+  { crop_type: "Luffa", Dambulla: [280, 320], Peliyagoda: [250, 350] },
+  { crop_type: "Long Beans", Dambulla: [150, 200], Peliyagoda: [200, 300] },
+  { crop_type: "Ash Plantains", Dambulla: [180, 220], Peliyagoda: [180, 220] },
+  { crop_type: "Green Chillies", Dambulla: [800, 900], Peliyagoda: [500, 600] },
+  { crop_type: "Lime", Dambulla: [650, 750], Peliyagoda: [800, 900] },
+  { crop_type: "Sweet Potato", Dambulla: [180, 220], Peliyagoda: [280, 300] },
+  { crop_type: "Manioc", Dambulla: [80, 110], Peliyagoda: [130, 150] },
+  { crop_type: "Eggplant", Dambulla: [400, 450], Peliyagoda: [260, 300] },
+  { crop_type: "Potato (Imported)", Dambulla: [160, 170], Peliyagoda: [160, 350] },
+  {
+    crop_type: "Potato (Nuwaraeliya)",
+    Dambulla: [380, 390],
+    Peliyagoda: [440, 450],
+  },
+  { crop_type: "Big Onion (Imported)", Dambulla: [170, 190], Peliyagoda: [200, 240] },
+];
 function listings() {
   const states = [
     "SOLD",
@@ -314,15 +351,22 @@ async function buildFixtures() {
       published_date: "2026-12-0" + (i + 1),
       scraped_at: "2026-12-0" + (i + 1) + " 11:30",
     })),
-    market_prices: ["Dambulla", "Peliyagoda"].flatMap((economic_center, j) =>
-      vegetables.map((crop_type, i) => ({
-        price_id: id("price", 5 * j + i + 1),
-        economic_center,
-        crop_type,
-        min_price_lkr: 100 + 20 * i + 10 * j,
-        max_price_lkr: 140 + 20 * i + 10 * j,
-        price_date: "2026-12-09",
-      })),
+    market_prices: marketVegetables.flatMap(({ crop_type, Dambulla, Peliyagoda }, i) =>
+      ["Dambulla", "Peliyagoda"].map((economic_center, j) => {
+        const [min_price_lkr, max_price_lkr] = j === 0 ? Dambulla : Peliyagoda;
+        const fixtureIndex =
+          i < 5 ? (j === 0 ? i + 1 : i + 6) : 11 + j * 22 + (i - 5);
+        return {
+          price_id: id("price", fixtureIndex),
+          economic_center,
+          crop_type,
+          min_price_lkr,
+          max_price_lkr,
+          price_date: "2026-12-09",
+          source_url:
+            "https://www.harti.gov.lk/assets/pdf/food_price/daily/eng/2026/December/Vegetable%20Pricenew%20ex1%282026.12.09%29.pdf",
+        };
+      }),
     ),
   };
 }

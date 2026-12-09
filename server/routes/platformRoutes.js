@@ -48,7 +48,7 @@ publicGet(
   async () =>
     (
       await pool.query(
-        "SELECT * FROM market_prices m WHERE price_date=(SELECT max(price_date) FROM market_prices WHERE economic_center=m.economic_center) ORDER BY economic_center,crop_type",
+        "SELECT price_id,economic_center,crop_type,min_price_lkr,max_price_lkr,price_date::text AS price_date,source_url FROM market_prices m WHERE price_date=(SELECT max(price_date) FROM market_prices WHERE economic_center=m.economic_center) ORDER BY economic_center,crop_type",
       )
     ).rows,
 );
@@ -57,7 +57,7 @@ publicGet(
   async () =>
     (
       await pool.query(
-        "SELECT news_id,title,source_url,ai_summaries,published_date::text FROM gov_agri_news ORDER BY published_date DESC",
+        "SELECT news_id,title,source_url,ai_summaries,published_date::text,scraped_at::date::text AS checked_date FROM gov_agri_news WHERE published_date >= CURRENT_DATE - INTERVAL '3 months' OR ai_summaries ->> 'evergreen' = 'true' ORDER BY published_date DESC",
       )
     ).rows,
 );
