@@ -12,11 +12,12 @@ export default defineConfig({
         fileURLToPath(new URL("../shared", import.meta.url)),
       ],
     },
-    proxy: {
-      "/api": {
-        target: "http://localhost:5000",
-        changeOrigin: true,
-      },
-    },
+    // Forward API requests to the backend server
+proxy: {
+  "/api": {
+    target: "http://127.0.0.1:5000",
+    changeOrigin: true,
   },
+},
+}, 
 });
