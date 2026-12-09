@@ -99,10 +99,12 @@ export default function Quality() {
   const row = queue.find((h) => h.id === id) || queue[0];
   return (
     <>
-      <Heading
-        title="QA Officer Portal"
-        subtitle="Inspect farmer submissions and route verified harvests."
-      />
+      {/* QA officer portal banner */}
+<Heading
+  className="qa-hero"
+  title="QA Officer Portal"
+  subtitle="Inspect farmer submissions and route verified harvests."
+/>
       <Notice>{msg}</Notice>
       <div className={row?.channel === "Export Hub" ? "qa-mapped-submission" : "split"}>
         <section className="panel">
@@ -129,7 +131,17 @@ export default function Quality() {
         {row && <Inspection key={row.id} row={row} run={run} />}
       </div>
       <section className="panel qa-log">
-        <h2>Recent QA Verified Log</h2>
+  {/* Verified log section header */}
+  <div className="qa-log-header">
+    <div className="qa-log-icon">
+      <ShieldCheck size={24} />
+    </div>
+
+    <div>
+      <h2>Recent QA Verified Log</h2>
+      <p>Track verified harvests and quality inspection records.</p>
+    </div>
+  </div>
         <div className="table-wrap">
           <table>
             <thead>
@@ -155,13 +167,47 @@ export default function Quality() {
                 .slice(0, 12)
                 .map((h) => (
                   <tr key={h.id}>
-                    <td>{new Date(h.verified_at).toLocaleString()}</td>
-                    <td>{h.crop}</td>
-                    <td>{h.officer}</td>
-                    <td>{h.grade}</td>
-                    <td>{h.kg} kg</td>
-                    <td>{h.moisture_pct}%</td>
-                  </tr>
+  {/* Display verification date and time separately */}
+  <td>
+    <div className="qa-log-date">
+      <strong>
+        {new Date(h.verified_at).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: "Asia/Colombo",
+        })}
+      </strong>
+
+      <small>
+        {new Date(h.verified_at).toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Asia/Colombo",
+        })}
+      </small>
+    </div>
+  </td>
+
+  <td className="qa-log-crop">{h.crop}</td>
+
+  <td>{h.officer}</td>
+
+  {/* Quality grade badge */}
+  <td>
+    <span
+      className={`qa-grade-badge grade-${String(h.grade).toLowerCase()}`}
+    >
+      Grade {h.grade}
+    </span>
+  </td>
+
+  <td className="qa-log-weight">
+    {Number(h.kg).toLocaleString()} kg
+  </td>
+
+  <td>{h.moisture_pct}%</td>
+</tr>
                 ))}
             </tbody>
           </table>
