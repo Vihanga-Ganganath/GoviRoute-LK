@@ -1,0 +1,62 @@
+[
+  {
+    "id": "hub-matale",
+    "code": "MTL",
+    "town": "Matale",
+    "name": "Matale Spice Consolidation Hub",
+    "district": "Matale",
+    "latitude": 7.45733,
+    "longitude": 80.63978,
+    "address": "Export Agriculture Research Station, Thibbatumulla, Matale",
+    "location_status": "reference",
+    "source": "https://sri-lanka.worldplaces.me/view-place/68883448-export-agriculture-research-station.html"
+  },
+  {
+    "id": "hub-galle",
+    "code": "GAL",
+    "town": "Galle",
+    "name": "Galle Cinnamon & Spice Hub",
+    "district": "Galle",
+    "latitude": 6.0358747,
+    "longitude": 80.2197586,
+    "address": "Green Market, Main Street, Galle",
+    "location_status": "reference",
+    "source": "https://lk.near-place.com/green-market-main-street-galle"
+  },
+  {
+    "id": "hub-kandy",
+    "code": "KDY",
+    "town": "Kandy",
+    "name": "Kandy Govijana Export Hub",
+    "district": "Kandy",
+    "latitude": 7.3254,
+    "longitude": 80.62423,
+    "address": "Menikkumbura Economic Center, Katugastota, Kandy",
+    "location_status": "reference",
+    "source": "https://mapcarta.com/W287002420"
+  },
+  {
+    "id": "hub-kurunegala",
+    "code": "KUR",
+    "town": "Kurunegala",
+    "name": "Kurunegala Agri Export Center",
+    "district": "Kurunegala",
+    "latitude": 7.48618,
+    "longitude": 80.36545,
+    "address": "Kurunegala Central Market, Kurunegala",
+    "location_status": "reference",
+    "source": "https://mapcarta.com/W302206236"
+  },
+  {
+    "id": "hub-dambulla",
+    "code": "DMB",
+    "town": "Dambulla",
+    "name": "Dambulla Export Consolidation Hub",
+    "district": "Matale",
+    "latitude": 7.866005,
+    "longitude": 80.6517671,
+    "address": "Dambulla Dedicated Economic Center, Kandy–Jaffna Highway, Dambulla",
+    "location_status": "reference",
+    "source": "https://lk.near-place.com/dambulla-dedicated-economic-center-kandy-jaffna-highway-dambulla"
+  }
+]

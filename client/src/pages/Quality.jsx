@@ -1,3 +1,4 @@
+import HubMap from "../components/HubMap";
 import { useAction } from "../services/useAction";
 import { useState } from "react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
@@ -23,7 +24,8 @@ function Inspection({ row, run }) {
     );
   }
   return (
-    <section className="panel">
+    <section className={row.channel === "Export Hub" ? "panel hub-split" : "panel"}>
+      <div>
       <ShieldCheck className="accent" />
       <h2>Verification panel</h2>
       <p>
@@ -85,6 +87,8 @@ function Inspection({ row, run }) {
         </div>
         <button className="btn">Confirm verification</button>
       </form>
+      </div>
+      {row.channel === "Export Hub" && <HubMap record={row} directions />}
     </section>
   );
 }
@@ -100,7 +104,7 @@ export default function Quality() {
         subtitle="Inspect farmer submissions and route verified harvests."
       />
       <Notice>{msg}</Notice>
-      <div className="split">
+      <div className={row?.channel === "Export Hub" ? "qa-mapped-submission" : "split"}>
         <section className="panel">
           <h2>Pending QA Queue</h2>
           <p>{queue.length} submissions awaiting inspection</p>

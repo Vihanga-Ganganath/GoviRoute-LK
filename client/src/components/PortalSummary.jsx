@@ -39,7 +39,7 @@ export default function PortalSummary() {
       [
         Wallet,
         "Allocated payout",
-        money(mine.reduce((n, h) => n + Number(h.net_payout_lkr || 0), 0)),
+        money(mine.reduce((cents, h) => cents + Math.round(Number(h.allocated_payout_lkr ?? h.net_payout_lkr ?? 0) * 100), 0) / 100),
       ],
     ],
     "/qa": [

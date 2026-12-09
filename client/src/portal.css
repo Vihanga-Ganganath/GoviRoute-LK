@@ -1094,3 +1094,2153 @@
 .page-head.farmer-hero::after {
   display: none;
 }
+/* Main cinematic login layout */
+.cinematic-login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 60px;
+  min-height: calc(100vh - 90px);
+  padding: 56px;
+  border-radius: 24px;
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.48),
+      rgba(0, 0, 0, 0.08)
+    ),
+    url("/images/login-background.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #fff8e7;
+}
+
+/* Hero content */
+.login-hero {
+  min-width: 0;
+  padding: 20px 0;
+}
+
+.login-eyebrow {
+  display: inline-block;
+  color: #f4cc76;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  margin-bottom: 24px;
+}
+
+.login-hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(36px, 4vw, 68px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff8e7;
+  margin: 0 0 24px;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.35);
+}
+
+.login-hero h1 span {
+  display: block;
+  color: #f4c65e;
+  font-style: italic;
+  margin-top: 8px;
+}
+
+.login-hero p {
+  max-width: 460px;
+  color: #fff8e7;
+  font-size: 17px;
+  line-height: 1.8;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Agricultural feature highlights */
+.login-highlights {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.login-highlights span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff8e7;
+  font-size: 14px;
+}
+
+.login-highlights svg {
+  color: #f4c65e;
+}
+
+/* Authentication and testing content */
+.login-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Translucent glass panels */
+.cinematic-login-panel,
+.cinematic-testing-panel {
+  min-width: 0;
+  padding: 28px;
+  border-radius: 22px;
+  background: rgba(14, 25, 18, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 215, 120, 0.25);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.22);
+}
+
+/* Login brand icon */
+.login-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(244, 198, 94, 0.12);
+  color: #f4c65e;
+  margin-bottom: 16px;
+}
+
+/* Panel typography */
+.cinematic-login-panel h2,
+.cinematic-testing-panel h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #fff8e7;
+  margin: 0 0 10px;
+}
+
+.cinematic-login-panel h2 {
+  font-size: 36px;
+}
+
+.cinematic-testing-panel h2 {
+  font-size: 23px;
+}
+
+.cinematic-login-panel p,
+.cinematic-testing-panel p {
+  color: #d5ddd3;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cinematic-login-panel form {
+  margin-top: 24px;
+  gap: 18px;
+}
+
+.cinematic-login-panel label {
+  color: #fff8e7;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Form input styling */
+.cinematic-login-panel input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #17251b;
+  box-sizing: border-box;
+}
+
+.cinematic-login-panel input:focus {
+  outline: none;
+  border-color: #f4c65e;
+  box-shadow: 0 0 0 3px rgba(244, 198, 94, 0.18);
+}
+
+.cinematic-login-panel .password-field input {
+  padding-right: 46px;
+}
+
+.cinematic-login-panel .password-field button {
+  color: #78602c;
+}
+
+/* Golden sign-in button */
+.cinematic-signin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f7d680, #dca33b);
+  color: #182219;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cinematic-signin-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(244, 198, 94, 0.25);
+}
+
+.cinematic-signin-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Authentication error message */
+.cinematic-login-panel .login-error {
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.15);
+  color: #fecaca;
+}
+
+/* Sample accounts heading */
+.testing-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.testing-heading > svg {
+  color: #f4c65e;
+  flex-shrink: 0;
+}
+
+/* Sample accounts table */
+.cinematic-testing-panel .table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+}
+
+.cinematic-testing-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.cinematic-testing-panel th {
+  padding: 12px 10px;
+  background: rgba(244, 198, 94, 0.12);
+  color: #f4c65e;
+  text-align: left;
+}
+
+.cinematic-testing-panel td {
+  padding: 12px 10px;
+  color: #e8eee6;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+
+.cinematic-testing-panel td code {
+  color: #f4cc76;
+  background: transparent;
+  font-size: 12px;
+}
+
+.cinematic-testing-panel tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Responsive login layout */
+@media (max-width: 1100px) {
+  .cinematic-login {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 32px;
+  }
+
+  .login-hero {
+    padding: 20px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .cinematic-login {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .cinematic-login-panel,
+  .cinematic-testing-panel {
+    padding: 20px;
+  }
+
+  .login-hero h1 {
+    font-size: 36px;
+  }
+
+  .login-highlights {
+    gap: 16px;
+  }
+
+  .cinematic-login-panel h2 {
+    font-size: 28px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-signin-btn {
+    transition: none;
+  }
+
+  .cinematic-signin-btn:hover {
+    transform: none;
+  }
+}
+/* Full-width cinematic login experience */
+.cinematic-login {
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  border-radius: 0;
+  padding: 56px 6%;
+}
+/* Maintain comfortable spacing on smaller screens */
+@media (max-width: 600px) {
+  .cinematic-login {
+    padding: 24px 16px;
+    border-radius: 0;
+  }
+}
+/* Professional header sign-in button */
+.header-signin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #196b45, #104b32);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(25, 107, 69, 0.18);
+  transition: all 0.25s ease;
+}
+
+.header-signin-btn:hover {
+  background: linear-gradient(135deg, #228653, #196b45);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(25, 107, 69, 0.25);
+}
+
+/* Modern segmented language switcher */
+.header-language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 12px;
+  background: #f2f6f3;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+}
+
+.header-language-icon {
+  color: #196b45;
+  flex-shrink: 0;
+}
+
+.header-language-options {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-language-options button {
+  min-width: 36px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #617267;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.header-language-options button:hover {
+  background: #e1ece4;
+  color: #196b45;
+}
+
+/* Highlight the currently selected language */
+.header-language-options button[aria-pressed="true"] {
+  background: #196b45;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(25, 107, 69, 0.2);
+}
+
+/* Accessible keyboard focus */
+.header-signin-btn:focus-visible,
+.header-language-options button:focus-visible {
+  outline: 2px solid #196b45;
+  outline-offset: 3px;
+}
+
+/* Responsive header controls */
+@media (max-width: 600px) {
+  .header-signin-btn {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .header-signin-btn svg:last-child {
+    display: none;
+  }
+
+  .header-language-switcher {
+    gap: 5px;
+    padding: 4px;
+  }
+
+  .header-language-icon {
+    display: none;
+  }
+
+  .header-language-options button {
+    min-width: 28px;
+    padding: 8px 6px;
+  }
+}
+/* Farmer dashboard summary layout */
+.farmer-hero + .metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 24px 0 30px;
+}
+
+/* Farmer dashboard metric cards */
+.farmer-hero + .metric-grid article {
+  position: relative;
+  padding: 24px;
+  min-height: 155px;
+  background: linear-gradient(135deg, #ffffff, #f2f8f3);
+  border: 1px solid #dce8df;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(20, 70, 40, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Add a subtle hover effect */
+.farmer-hero + .metric-grid article:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(20, 70, 40, 0.10);
+}
+
+/* Metric labels */
+.farmer-hero + .metric-grid article > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #627568;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Metric icon containers */
+.farmer-hero + .metric-grid article svg {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #e0f1e5;
+  color: #196b45;
+  flex-shrink: 0;
+}
+
+/* Metric values */
+.farmer-hero + .metric-grid article strong {
+  display: block;
+  margin-top: 18px;
+  font-size: 34px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  color: #143d2b;
+}
+
+/* Pending QA card accent */
+.farmer-hero + .metric-grid article:nth-child(2) svg {
+  background: #fff1d6;
+  color: #b47b20;
+}
+
+/* Allocated payout card accent */
+.farmer-hero + .metric-grid article:nth-child(3) svg {
+  background: #e3eef8;
+  color: #326b9c;
+}
+
+/* Responsive farmer dashboard metrics */
+@media (max-width: 700px) {
+  .farmer-hero + .metric-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .farmer-hero + .metric-grid article {
+    min-height: 130px;
+    padding: 20px;
+  }
+}
+/* Farmer portal navigation container */
+.farmer-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #dce8df;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(20, 70, 40, 0.04);
+}
+
+/* Farmer navigation buttons */
+.farmer-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 14px 18px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #52685a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.farmer-nav-btn svg {
+  flex-shrink: 0;
+  color: #196b45;
+}
+
+/* Navigation hover state */
+.farmer-nav-btn:hover {
+  background: #edf6ef;
+  color: #196b45;
+}
+
+/* Active navigation state */
+.farmer-nav-btn.active {
+  background: linear-gradient(135deg, #217b50, #14583b);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(25, 107, 69, 0.18);
+}
+
+.farmer-nav-btn.active svg {
+  color: #ffffff;
+}
+
+/* Keyboard navigation focus */
+.farmer-nav-btn:focus-visible {
+  outline: 2px solid #196b45;
+  outline-offset: 3px;
+}
+
+/* Responsive farmer navigation */
+@media (max-width: 768px) {
+  .farmer-navigation {
+    grid-template-columns: 1fr;
+  }
+
+  .farmer-nav-btn {
+    justify-content: flex-start;
+    min-height: 48px;
+  }
+}
+/* Harvest registration layout */
+.harvest-register-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 24px;
+}
+
+/* Expand the registration form within the layout */
+.harvest-register-form {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Cinematic harvest journey panel */
+.harvest-journey {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 480px;
+  padding: 32px;
+  border-radius: 20px;
+  overflow: hidden;
+
+  background-color: #34382e;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(20, 24, 18, 0.05) 15%,
+      rgba(20, 24, 18, 0.25) 45%,
+      rgba(20, 24, 18, 0.90) 100%
+    ),
+    url("/images/farmer-harvest.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-sizing: border-box;
+}
+
+/* Harvest journey typography */
+.harvest-journey-content {
+  position: relative;
+  width: 100%;
+  color: #fff8e7;
+}
+
+.harvest-journey-eyebrow {
+  color: #e8c78c;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.harvest-journey h2 {
+  margin: 14px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 3vw, 46px);
+  font-weight: 500;
+  line-height: 1.15;
+  color: #fff8e7;
+}
+
+.harvest-journey p {
+  max-width: 340px;
+  color: #e8e3d8;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Minimal harvest journey stages */
+.harvest-journey-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.harvest-journey-steps span {
+  color: #f0dfbd;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Responsive harvest registration layout */
+@media (max-width: 1000px) {
+  .harvest-register-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .harvest-journey {
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 600px) {
+  .harvest-journey {
+    padding: 24px;
+    min-height: 380px;
+  }
+}
+/* Signature resource marketplace header */
+.resource-hub-header {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 36px 40px;
+  border-radius: 18px;
+  background: linear-gradient(
+    115deg,
+    #17382e,
+    #29483a
+  );
+  margin-bottom: 26px;
+}
+
+/* Resource marketplace introduction */
+.resource-hub-intro {
+  position: relative;
+  z-index: 1;
+  max-width: 650px;
+}
+
+.resource-hub-eyebrow {
+  display: block;
+  color: #d9c397;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  margin-bottom: 16px;
+}
+
+.resource-hub-header h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -1px;
+  color: #fff8e9;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+.resource-hub-header p {
+  color: #d4dfd7;
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 480px;
+  margin-bottom: 24px;
+}
+
+/* Premium resource listing button */
+.resource-list-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #e8d7b1;
+  color: #17382e;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.resource-list-btn:hover {
+  background: #f4e5c5;
+  transform: translateY(-2px);
+}
+
+/* Decorative concentric field pattern */
+.resource-hub-pattern {
+  position: absolute;
+  right: -65px;
+  bottom: -160px;
+  width: 460px;
+  height: 460px;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.resource-hub-pattern span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #c8b486;
+  border-radius: 50%;
+}
+
+.resource-hub-pattern span:nth-child(2) {
+  inset: 28px;
+}
+
+.resource-hub-pattern span:nth-child(3) {
+  inset: 56px;
+}
+
+.resource-hub-pattern span:nth-child(4) {
+  inset: 84px;
+}
+
+.resource-hub-pattern span:nth-child(5) {
+  inset: 112px;
+}
+
+.resource-hub-pattern span:nth-child(6) {
+  inset: 140px;
+}
+
+/* Responsive resource marketplace header */
+@media (max-width: 700px) {
+  .resource-hub-header {
+    padding: 26px;
+  }
+
+  .resource-hub-pattern {
+    opacity: 0.15;
+    right: -220px;
+  }
+}
+/* Compact resource marketplace header */
+.resource-compact-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 0 24px;
+  border-bottom: 1px solid #e5e9e5;
+  margin-bottom: 16px;
+}
+
+/* Resource heading and icon alignment */
+.resource-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.resource-heading-icon {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf5ef;
+  color: #196b45;
+  border-radius: 14px;
+}
+
+.resource-heading-text h2 {
+  margin: 0 0 5px;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: #17382b;
+}
+
+.resource-heading-text p {
+  margin: 0;
+  font-size: 14px;
+  color: #718078;
+}
+
+/* Primary resource listing button */
+.resource-compact-list-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #196b45;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.resource-compact-list-btn:hover {
+  background: #125638;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(25, 107, 69, 0.15);
+}
+
+/* Responsive resource header */
+@media (max-width: 700px) {
+  .resource-compact-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .resource-heading-text h2 {
+    font-size: 21px;
+  }
+
+  .resource-compact-list-btn {
+    width: 100%;
+  }
+}
+/* Shared navigation alignment */
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Authenticated user profile */
+.header-user-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.header-user-profile:hover {
+  background: #f0f5f1;
+}
+
+/* User initials avatar */
+.header-user-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e5efe7;
+  border: 1px solid #d4e4d9;
+  color: #196b45;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* User name and account role */
+.header-user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header-user-details strong {
+  color: #18372a;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.header-user-details span {
+  color: #78867e;
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: capitalize;
+}
+
+/* Minimal logout button */
+.header-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid #e0e5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #52635a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.header-logout-btn:hover {
+  background: #fff5f5;
+  border-color: #efcccc;
+  color: #b91c1c;
+}
+
+/* Compact language selector */
+.header-language-switcher {
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: #f5f7f5;
+  border: 1px solid #e5eae6;
+}
+
+/* Responsive navigation controls */
+@media (max-width: 768px) {
+  .nav-tools {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .header-user-details {
+    display: none;
+  }
+
+  .header-user-profile {
+    padding: 4px;
+  }
+
+  .header-logout-btn {
+    padding: 10px;
+  }
+
+  .header-logout-btn span {
+    display: none;
+  }
+}
+/* Harvest portfolio layout */
+.harvest-portfolio {
+  padding: 32px;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+/* Portfolio introduction */
+.portfolio-header {
+  margin-bottom: 28px;
+}
+
+.portfolio-eyebrow {
+  display: block;
+  color: #a4874e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  margin-bottom: 12px;
+}
+
+.harvest-portfolio .portfolio-header h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 500;
+  letter-spacing: -1.5px;
+  color: #18392e;
+  margin: 0 0 10px;
+}
+
+.portfolio-header p {
+  color: #78817b;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Portfolio summary cards */
+.portfolio-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.portfolio-stat {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid;
+  border-radius: 16px;
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.portfolio-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px #00000008;
+}
+
+/* Decorative outline for summary cards */
+.portfolio-stat::after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  right: -45px;
+  bottom: -65px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.12;
+  box-shadow: 0 0 0 18px currentColor;
+  pointer-events: none;
+}
+
+.portfolio-stat-green {
+  background: #edf5ef;
+  border-color: #dce9df;
+  color: #286447;
+}
+
+.portfolio-stat-gold {
+  background: #faf2e2;
+  border-color: #eee1c7;
+  color: #947038;
+}
+
+.portfolio-stat-blue {
+  background: #edf3f9;
+  border-color: #dce7f1;
+  color: #3d6b91;
+}
+
+.portfolio-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #ffffffa6;
+}
+
+.portfolio-stat > span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.portfolio-stat strong {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+/* Harvest activity section */
+.portfolio-activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.portfolio-activity-header h3 {
+  font-size: 21px;
+  color: #193c30;
+  margin: 0 0 6px;
+}
+
+.portfolio-activity-header p {
+  font-size: 13px;
+  color: #78817b;
+  margin: 0;
+}
+
+.portfolio-count {
+  padding: 8px 14px;
+  border: 1px solid #e4e8e4;
+  border-radius: 20px;
+  background: #f7f8f6;
+  color: #65736b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Responsive harvest card grid */
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.portfolio-card {
+  min-width: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e0e6e0;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px #18392e05;
+  transition: border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.portfolio-card:hover {
+  border-color: #a7c2b1;
+  box-shadow: 0 8px 25px #18392e0c;
+}
+
+/* Harvest card identity */
+.portfolio-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.portfolio-crop-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  background: #f5eddd;
+  color: #98743e;
+}
+
+.portfolio-crop-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.portfolio-crop-info h3 {
+  margin: 0 0 7px;
+  color: #18392e;
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-crop-info p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #78817b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.portfolio-card-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.portfolio-card-status strong {
+  color: #18392e;
+  font-size: 22px;
+  white-space: nowrap;
+}
+/* Harvest journey section */
+.portfolio-journey {
+  padding: 24px 0;
+}
+
+.portfolio-section-label {
+  display: block;
+  color: #899188;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 20px;
+}
+
+/* Journey progress steps */
+.portfolio-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.portfolio-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: #939b95;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.portfolio-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: #e3e8e3;
+}
+
+.portfolio-step.complete:has(+ .complete)::after {
+  background: #367c58;
+}
+
+.portfolio-step-circle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #dce3dc;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+.portfolio-step.complete {
+  color: #286447;
+  font-weight: 600;
+}
+
+.portfolio-step.complete .portfolio-step-circle {
+  background: #286447;
+  border-color: #286447;
+  color: #ffffff;
+}
+/* Contribution and payout information */
+.portfolio-payout {
+  padding: 20px;
+  border: 1px solid #eee7d9;
+  border-radius: 13px;
+  background: #faf8f2;
+}
+
+.portfolio-payout .portfolio-section-label {
+  color: #9a855c;
+  margin-bottom: 14px;
+}
+
+.portfolio-payout-item + .portfolio-payout-item {
+  margin-top: 18px;
+}
+
+.portfolio-share-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #71634c;
+}
+
+.portfolio-share-row strong {
+  color: #927039;
+  font-size: 17px;
+}
+
+.portfolio-share-track {
+  height: 7px;
+  border-radius: 20px;
+  background: #eae3d5;
+  overflow: hidden;
+}
+
+.portfolio-share-track > div {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    #b08a48,
+    #d3b578
+  );
+}
+
+.portfolio-payout-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  color: #8c7b5d;
+  font-size: 12px;
+}
+
+/* Hub map and directions */
+.portfolio-map {
+  margin-top: 18px;
+}
+
+.portfolio-map summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 15px;
+  border: 1px solid #e0e8e0;
+  border-radius: 10px;
+  background: #f7faf7;
+  color: #286447;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.2s ease;
+}
+
+.portfolio-map summary::-webkit-details-marker {
+  display: none;
+}
+
+.portfolio-map summary:hover {
+  background: #edf5ee;
+}
+
+.portfolio-map summary svg:last-child {
+  margin-left: auto;
+}
+
+.portfolio-map[open] summary {
+  margin-bottom: 15px;
+}
+
+/* Empty harvest portfolio */
+.portfolio-empty {
+  padding: 55px 20px;
+  text-align: center;
+  border: 1px dashed #d6e2d8;
+  border-radius: 16px;
+  background: #f8faf7;
+  color: #6f8c76;
+}
+
+.portfolio-empty h3 {
+  margin: 15px 0 8px;
+  color: #234b38;
+}
+
+.portfolio-empty p {
+  color: #78817b;
+  font-size: 14px;
+}
+/* Tablet layout */
+@media (max-width: 1000px) {
+  .portfolio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+  .harvest-portfolio {
+    padding: 18px;
+  }
+
+  .portfolio-summary {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .portfolio-stat {
+    padding: 18px;
+  }
+
+  .portfolio-card {
+    padding: 16px;
+  }
+
+  .portfolio-card-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .portfolio-crop-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .portfolio-card-status strong {
+    font-size: 18px;
+  }
+
+  .portfolio-activity-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .portfolio-step {
+    font-size: 10px;
+  }
+
+  .portfolio-payout {
+    padding: 15px;
+  }
+}
+/* Compact export contribution panel */
+.harvest-portfolio .portfolio-payout {
+  background: #faf8f2;
+  border: 1px solid #eae4d5;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+/* Arrange the contribution ring and payout details */
+.portfolio-share-visual {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 16px;
+}
+
+/* Dynamic circular contribution indicator */
+.portfolio-share-ring {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 9px;
+  background: conic-gradient(
+    #b39559 var(--share),
+    #e9e3d6 0
+  );
+}
+
+/* Inner content of the contribution ring */
+.portfolio-ring-center {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.portfolio-ring-center strong {
+  font-size: 23px;
+  color: #806735;
+}
+
+.portfolio-ring-center span {
+  font-size: 11px;
+  color: #93866c;
+}
+
+/* Export contribution information */
+.portfolio-share-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.portfolio-share-info > span {
+  font-size: 12px;
+  color: #93866c;
+}
+
+.portfolio-share-info h4 {
+  margin: 6px 0 12px;
+  font-size: 19px;
+  color: #263e32;
+}
+
+/* Responsive contribution layout */
+@media (max-width: 480px) {
+  .portfolio-share-visual {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+/* Marketplace responsive card layout */
+.marketplace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 22px;
+  margin-top: 24px;
+  align-items: stretch;
+}
+
+/* Marketplace card base design */
+.marketplace-card {
+  --card-accent: #196b45;
+  --card-soft: #edf6ef;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e1e7e2;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(20, 55, 35, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Equipment and labour colour themes */
+.marketplace-card.equipment {
+  --card-accent: #196b45;
+  --card-soft: #edf6ef;
+}
+
+.marketplace-card.labour {
+  --card-accent: #9a702d;
+  --card-soft: #faf3e5;
+}
+
+/* Decorative category accent */
+.marketplace-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--card-accent);
+}
+
+/* Subtle card hover animation */
+.marketplace-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(20, 55, 35, 0.10);
+}
+/* Card header layout */
+.marketplace-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Resource category icon */
+.marketplace-card-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--card-soft);
+  color: var(--card-accent);
+  flex-shrink: 0;
+}
+
+/* Resource availability indicator */
+.marketplace-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.marketplace-status.available {
+  background: #e8f5eb;
+  color: #237749;
+}
+
+.marketplace-status.unavailable {
+  background: #fcebea;
+  color: #b83b3b;
+}
+
+.marketplace-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Resource identity */
+.marketplace-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 100px;
+}
+
+.marketplace-category {
+  color: var(--card-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.marketplace-card-info h3 {
+  margin: 0;
+  color: #18392d;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.marketplace-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: #718078;
+}
+/* Resource owner information */
+.marketplace-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #e9ede9;
+}
+
+.marketplace-owner-avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--card-soft);
+  color: var(--card-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.marketplace-owner > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.marketplace-owner span {
+  font-size: 11px;
+  color: #849087;
+}
+
+.marketplace-owner strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #344c40;
+  overflow-wrap: anywhere;
+}
+
+/* Highlight the rental rate */
+.marketplace-price {
+  padding: 16px;
+  margin-top: auto;
+  border-radius: 12px;
+  background: var(--card-soft);
+}
+
+.marketplace-price > span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--card-accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.marketplace-price strong {
+  font-size: 24px;
+  font-weight: 750;
+  color: var(--card-accent);
+  letter-spacing: -0.6px;
+}
+
+.marketplace-price small {
+  font-size: 12px;
+  color: #748078;
+}
+/* Primary marketplace booking action */
+.marketplace-book-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #196b45;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.marketplace-book-btn:hover:not(:disabled) {
+  background: #104d32;
+}
+
+.marketplace-book-btn span:last-child {
+  font-size: 20px;
+  transition: transform 0.2s ease;
+}
+
+.marketplace-book-btn:hover:not(:disabled) span:last-child {
+  transform: translateX(3px);
+}
+
+.marketplace-book-btn:disabled {
+  background: #e5e9e6;
+  color: #8a968e;
+  cursor: not-allowed;
+}
+
+.marketplace-book-btn:focus-visible {
+  outline: 3px solid #86b99c;
+  outline-offset: 3px;
+}
+
+/* Compact booking date information */
+.marketplace-booked-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f6f8f6;
+  border: 1px solid #e8ece8;
+}
+
+.marketplace-booked-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #607468;
+}
+
+.marketplace-booked-dates small {
+  font-size: 11px;
+  color: #718078;
+}
+
+/* Mobile marketplace layout */
+@media (max-width: 600px) {
+  .marketplace-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .marketplace-card {
+    padding: 18px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .marketplace-card,
+  .marketplace-book-btn,
+  .marketplace-book-btn span:last-child {
+    transition: none;
+  }
+
+  .marketplace-card:hover {
+    transform: none;
+  }
+}
+/* Resource availability button */
+.marketplace-availability-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 13px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #196b45;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.marketplace-availability-btn span {
+  flex: 1;
+  text-align: left;
+}
+
+.marketplace-availability-btn svg {
+  flex-shrink: 0;
+}
+
+.marketplace-availability-btn:hover {
+  background: #edf6ef;
+  border-color: #196b45;
+}
+/* Resource availability modal overlay */
+.availability-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 35, 25, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+/* Calendar modal container */
+.availability-modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e1e7e2;
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(15, 35, 25, 0.18);
+  box-sizing: border-box;
+}
+
+/* Modal header */
+.availability-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5ebe6;
+}
+
+.availability-subtitle {
+  color: #196b45;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.availability-header h2 {
+  margin: 8px 0 5px;
+  color: #18392d;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.availability-header p {
+  margin: 0;
+  color: #718078;
+  font-size: 13px;
+}
+
+/* Close icon button */
+.availability-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid #e1e7e2;
+  border-radius: 10px;
+  background: #f5f7f5;
+  color: #52675a;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.availability-close:hover {
+  background: #e8eee9;
+}
+
+/* Month navigation */
+.availability-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0 18px;
+}
+
+.availability-navigation h3 {
+  margin: 0;
+  color: #18392d;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.availability-navigation button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #dce7df;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #196b45;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.availability-navigation button:hover {
+  background: #edf6ef;
+  border-color: #196b45;
+}
+
+/* Seven-column calendar layout */
+.availability-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.availability-weekday {
+  padding-bottom: 8px;
+  color: #718078;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Individual calendar date */
+.availability-day {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Available dates */
+.availability-day.available,
+.availability-legend i.available {
+  background: #e8f5eb;
+  color: #196b45;
+}
+
+/* Booked dates */
+.availability-day.booked,
+.availability-legend i.booked {
+  background: #fce4e4;
+  color: #b64040;
+}
+
+/* Past dates */
+.availability-day.past,
+.availability-legend i.past {
+  background: #f1f2f1;
+  color: #929992;
+}
+
+/* Unavailable dates */
+.availability-day.unavailable,
+.availability-legend i.unavailable {
+  background: #faf0db;
+  color: #986b28;
+}
+
+/* Calendar status legend */
+.availability-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.availability-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #607468;
+  font-size: 11px;
+}
+
+.availability-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Calendar information note */
+.availability-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #e3ebe4;
+  border-radius: 10px;
+  background: #f3f7f3;
+  color: #196b45;
+}
+
+.availability-note svg {
+  flex-shrink: 0;
+}
+
+.availability-note p {
+  margin: 0;
+  color: #607468;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Done button */
+.availability-done {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #196b45;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.availability-done:hover {
+  background: #104d32;
+}
+
+/* Responsive calendar modal */
+@media (max-width: 480px) {
+  .availability-overlay {
+    padding: 12px;
+  }
+
+  .availability-modal {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .availability-calendar-grid {
+    gap: 4px;
+  }
+
+  .availability-day {
+    min-height: 34px;
+  }
+
+  .availability-header h2 {
+    font-size: 19px;
+  }
+}
+/* Highlight the current calendar date */
+.availability-day.today {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  outline: 2px solid #196b45;
+  outline-offset: -2px;
+}
+
+/* Highlight today when the resource is available */
+.availability-day.today.available {
+  background: #196b45;
+  color: #ffffff;
+}
+
+/* Today label */
+.availability-today-label {
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  color: inherit;
+}

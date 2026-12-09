@@ -1,5 +1,5 @@
 import { api } from "./http";
-import { hubs, crops } from "./geography";
+import { crops } from "./geography";
 
 // Compatibility with the original standalone export widgets.
 const adaptLot = (l) => ({
@@ -19,7 +19,7 @@ const adaptLot = (l) => ({
 });
 export const exportHubApi = {
   async getMeta() {
-    const users = await api("/users");
+    const [users, meta] = await Promise.all([api("/users"), api("/exports/meta")]);
     const role = (r) => users.filter((u) => u.role === r);
     return {
       farmers: role("FARMER"),
@@ -27,10 +27,7 @@ export const exportHubApi = {
       exporters: role("EXPORTER"),
       foreign_buyers: role("FOREIGN_BUYER"),
       default_target_weight_kg: 1000,
-      hubs: Object.entries(hubs).map(([district, name]) => ({
-        district,
-        name,
-      })),
+      hubs: meta.hubs,
       crops: crops.slice(4).map((name) => ({ name })),
     };
   },

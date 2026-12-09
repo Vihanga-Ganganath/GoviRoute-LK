@@ -1,3 +1,4 @@
+import HubMap from "../components/HubMap";
 import "../exportHub.css";
 import { ExportSettlement } from "../components/ExportSettlement";
 import { useState } from "react";
@@ -114,7 +115,8 @@ export default function Exporter() {
         <div className="pool-board">
           {!lots.length && <p>No export lots have been registered yet.</p>}
           {orderedLots.map((l) => (
-            <article className="item" key={l.id}>
+            <article className="item hub-split" key={l.id}>
+              <div className="lot-details">
               <div className="row">
                 <Ship />
                 <Badge>
@@ -187,6 +189,8 @@ export default function Exporter() {
                   <ScanLine size={15} /> View passport
                 </Link>
               )}
+              </div>
+              <HubMap record={l} directions />
             </article>
           ))}
         </div>

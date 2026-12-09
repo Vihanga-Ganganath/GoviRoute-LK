@@ -36,12 +36,7 @@ const USER_ROLE = Object.freeze({
 
 const DEFAULT_LOT_TARGET_KG = Number(process.env.EXPORT_LOT_TARGET_KG) || 1000;
 
-const SRI_LANKAN_HUBS = [
-  { id: 'hub-matale', name: 'Matale Spice Consolidation Hub', district: 'Matale', code: 'MTL' },
-  { id: 'hub-kandy', name: 'Kandy Govijana Export Hub', district: 'Kandy', code: 'KDY' },
-  { id: 'hub-galle', name: 'Galle Cinnamon & Spice Hub', district: 'Galle', code: 'GAL' },
-  { id: 'hub-kurunegala', name: 'Kurunegala Agri Export Center', district: 'Kurunegala', code: 'KUR' },
-];
+const SRI_LANKAN_HUBS = require("../../shared/export-hubs.json");
 
 const SUPPORTED_CROPS = [
   { name: 'Black Pepper', code: 'PEPPER', shelfLifeNote: 'Dry-cured export grade, ideal for 1,000 kg pooling' },

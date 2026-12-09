@@ -1,6 +1,19 @@
+import HubMap from "../components/HubMap";
 import { useAction } from "../services/useAction";
 import { useState } from "react";
-import { Tractor, Users, Plus,Search, MapPin,CalendarDays,Clock,CircleCheck, } from "lucide-react";
+import {
+  Tractor,
+  Users,
+  Plus,
+  Search,
+  MapPin,
+  CalendarDays,
+  Clock,
+  CircleCheck,
+  Package,
+  Wheat, PackageCheck, Scale, Globe2,
+  ArrowUpRight,
+} from "lucide-react";
 import {
   Heading,
   Tabs,
@@ -15,7 +28,7 @@ import {
   money,
   contributionPayouts,
 } from "../services/platform";
-import { crops, positions, hubs, nearestHub } from "../services/geography";
+import { crops, positions, hubs, hubCatalog, nearestHub } from "../services/geography";
 const tabs = [
   "Register Harvest",
   "My Listings & Export Contributions",
@@ -23,7 +36,7 @@ const tabs = [
 ];
 const options = (list) => list.map((x) => <option key={x}>{x}</option>);
 function Register({ run, onSaved }) {
-  const { actor } = usePlatform();
+  const { actor, harvests } = usePlatform();
   const homeDistrict = positions[actor?.district] ? actor.district : "Matale";
   const [channel, setChannel] = useState("Local Marketplace"),
     [district, setDistrict] = useState(homeDistrict);
@@ -48,7 +61,8 @@ function Register({ run, onSaved }) {
     );
   }
   return (
-    <section className="panel form-panel">
+    <section className={local ? "harvest-register-layout" : "harvest-register-layout hub-split"}>
+  <div className="panel form-panel harvest-register-form">
       <h2>Register Harvest</h2>
       <p>Choose where to send your harvest for verification.</p>
       <Tabs
@@ -106,108 +120,307 @@ function Register({ run, onSaved }) {
             ))}
           </>
         )}
-        <div className="full form-hint">
+        {local && <div className="full form-hint">
           <MapPin size={16} />
           Nearest consolidation hub · {hubs[nearestHub(district)]}
-        </div>
+        </div>}
         <div className="full">
           <button className="btn" disabled={!actor}>
             Submit for QA
           </button>
         </div>
-      </form>
-    </section>
-  );
-}
-function Listings({ harvests, lots, actor }) {
-  return (
-    <section className="panel">
-      <h2>My Listings & Export Contributions</h2>
-      <p>{actor?.full_name}</p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              {[
-                "Harvest",
-                "Destination",
-                "Weight",
-                "Status",
-                "Pool share / payout",
-              ].map((v) => (
-                <th key={v}>{v}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {harvests
-              .filter((h) => h.farmer_id === actor?.user_id)
-              .map((h) => (
-                <tr key={h.id}>
-                  <td>{h.crop}</td>
-                  <td>
-                    {h.channel === "Export Hub" && h.grade === "B"
-                      ? "Local Distribution"
-                      : h.channel}
-                  </td>
-                  <td>{h.kg} kg</td>
-                  <td>
-                    <div
-                      className="harvest-steps"
-                      aria-label={"Stage: " + h.status}
-                    >
-                      {[0, 1, 2].map((i) => (
-                        <i
-                          key={i}
-                          className={
-                            i <=
-                            (h.status === "PENDING_QA"
-                              ? 0
-                              : h.status === "AVAILABLE" ||
-                                  (h.status === "POOLED" &&
-                                    h.payout_status === "PENDING_SALE")
-                                ? 1
-                                : 2)
-                              ? "complete"
-                              : ""
-                          }
-                        />
-                      ))}
-                    </div>
-                    <Badge>{h.status}</Badge>
-                  </td>
-                  <td>
-                    {h.status === "POOLED"
-                      ? lots
-                          .filter((l) =>
-                            l.contributions.some((c) => c.harvestId === h.id),
-                          )
-                          .map((l) => {
-                            const part = contributionPayouts(
-                              l,
-                              l.sale || 0,
-                              l.fee || 0,
-                            ).find((r) => r.harvestId === h.id);
-                            return (
-                              <div key={l.id}>
-                                {(part.share * 100).toFixed(1)}% of {l.crop} lot
-                                ·{" "}
-                                {l.sale ? money(part.amount) : "Awaiting sale"}
-                              </div>
-                            );
-                          })
-                      : "—"}
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+           </form>
+    </div>
+
+    {/* Visual introduction to the harvest journey */}
+    {local ? <aside className="harvest-journey">
+      <div className="harvest-journey-content">
+        <span className="harvest-journey-eyebrow">
+          FROM FARM TO MARKET
+        </span>
+
+        <h2>Harvest Journey</h2>
+
+        <p>
+          Every harvest begins with dedication.
+          Every journey creates opportunity.
+        </p>
+
+        <div className="harvest-journey-steps">
+          <span>01 — Register</span>
+          <span>02 — Verify</span>
+          <span>03 — Connect</span>
+        </div>
       </div>
+    </aside> : <HubMap record={hubCatalog.find(h => h.town === district)} farms={harvests.filter(h => h.farmer_id === actor?.user_id)} directions />}
+  </section>
+  );
+}
+function Listings({ harvests, lots, actor, run }) {
+  // Retrieve harvests belonging to the current farmer
+  const myHarvests = harvests.filter(
+    (h) => actor && h.farmer_id === actor.user_id
+  );
+
+  // Calculate portfolio summary metrics
+  const exportContributions = myHarvests.filter(
+    (h) => h.channel === "Export Hub" && h.grade !== "B"
+  ).length;
+
+  const totalWeight = myHarvests.reduce(
+    (total, h) => total + Number(h.kg || 0),
+    0
+  );
+
+  return (
+    <section className="panel harvest-portfolio">
+
+      {/* Portfolio introduction */}
+      <div className="portfolio-header">
+        <span className="portfolio-eyebrow">
+          GOVIROUTE / HARVEST PORTFOLIO
+        </span>
+
+        <h2>Your harvest. Your progress.</h2>
+
+        <p>
+          Track your harvests from the farm to the marketplace.
+        </p>
+      </div>
+
+      {/* Portfolio summary cards */}
+      <div className="portfolio-summary">
+
+        <article className="portfolio-stat portfolio-stat-green">
+          <div className="portfolio-stat-icon">
+            <Wheat size={24} />
+          </div>
+          <span>Total listings</span>
+          <strong>
+            {String(myHarvests.length).padStart(2, "0")}
+          </strong>
+        </article>
+
+        <article className="portfolio-stat portfolio-stat-gold">
+          <div className="portfolio-stat-icon">
+            <PackageCheck size={24} />
+          </div>
+          <span>Export contributions</span>
+          <strong>
+            {String(exportContributions).padStart(2, "0")}
+          </strong>
+        </article>
+
+        <article className="portfolio-stat portfolio-stat-blue">
+          <div className="portfolio-stat-icon">
+            <Scale size={24} />
+          </div>
+          <span>Total weight</span>
+          <strong>{totalWeight.toLocaleString()} kg</strong>
+        </article>
+
+      </div>
+
+      {/* Harvest activity heading */}
+      <div className="portfolio-activity-header">
+        <div>
+          <h3>Harvest activity</h3>
+          <p>Manage and monitor your harvest contributions.</p>
+        </div>
+
+        <span className="portfolio-count">
+          {myHarvests.length} listings
+        </span>
+      </div>
+
+      {/* Harvest portfolio cards */}
+      <div className="portfolio-grid">
+
+        {myHarvests.map((h) => {
+          // Preserve the existing harvest progress logic
+          const stage =
+            h.status === "PENDING_QA"
+              ? 0
+              : h.status === "AVAILABLE" ||
+                  (h.status === "POOLED" &&
+                    h.payout_status === "PENDING_SALE")
+                ? 1
+                : 2;
+
+          const destination =
+            h.channel === "Export Hub" && h.grade === "B"
+              ? "Local Distribution"
+              : h.channel;
+
+          return (
+            <article className={destination === "Export Hub" ? "portfolio-card hub-split" : "portfolio-card"} key={h.id}>
+              <div>
+
+              {/* Harvest identity and current status */}
+              <div className="portfolio-card-header">
+
+                <div className="portfolio-crop-icon">
+                 <Wheat size={28} />
+                </div>
+
+                <div className="portfolio-crop-info">
+                  <h3>{h.crop}</h3>
+
+                  <p>
+                    <Globe2 size={15} />
+                    {destination}
+                  </p>
+                </div>
+
+                <div className="portfolio-card-status">
+                  <Badge>{{ BOOKED: "Booked by agent", AVAILABLE: "Available", PENDING_QA: "Pending QA", POOLED: "Pooled in Export Hub", SOLD: "Sold" }[h.status] || h.status}</Badge>
+                  <strong>{h.kg} kg</strong>
+                </div>
+
+              </div>
+
+              {/* Visual harvest progress indicator */}
+              <div className="portfolio-journey">
+
+                <span className="portfolio-section-label">
+                  HARVEST JOURNEY
+                </span>
+
+                <div className="portfolio-steps">
+                  {["Registered", "Processing", "Final stage"].map(
+                    (label, i) => (
+                      <div
+                        key={label}
+                        className={`portfolio-step ${
+                          i <= stage ? "complete" : ""
+                        }`}
+                      >
+                        <div className="portfolio-step-circle">
+                          {i <= stage ? (
+                            <CircleCheck size={19} />
+                          ) : (
+                            <span>{i + 1}</span>
+                          )}
+                        </div>
+
+                        <span>{label}</span>
+                      </div>
+                    )
+                  )}
+                </div>
+
+              </div>
+
+              {/* Preserve existing contribution and payout calculations */}
+              <div className="portfolio-payout">
+
+                <span className="portfolio-section-label">
+                  {h.channel === "Local Marketplace" ? "LOCAL MARKETPLACE PAYOUT" : "POOL SHARE / PAYOUT"}
+                </span>
+
+                {h.channel === "Local Marketplace" ? (
+                  h.allocated_payout_lkr != null ? <p><strong>{money(h.allocated_payout_lkr)}</strong> · Payout allocated</p>
+                    : h.status === "AVAILABLE" && !h.price ? (
+                      <form onSubmit={e => {
+                        e.preventDefault();
+                        const price = new FormData(e.currentTarget).get("price");
+                        run(() => platform.priceListing(h.id, price), "Listing price saved.");
+                      }}>
+                        <Field label="Price per kg (LKR)"><input name="price" type="number" min="0.01" max="99999999.99" step="0.01" required /></Field>
+                        <button className="btn">Set price for booking</button>
+                      </form>
+                    ) : <p>Awaiting agent booking</p>
+                ) : h.status === "POOLED"
+                  ? lots
+                      .filter((l) =>
+                        l.contributions.some(
+                          (c) => c.harvestId === h.id
+                        )
+                      )
+                      .map((l) => {
+                        const part = contributionPayouts(
+                          l,
+                          l.sale || 0,
+                          l.fee || 0
+                        ).find((r) => r.harvestId === h.id);
+
+                        if (!part) return null;
+
+                       return (
+  <div className="portfolio-payout-item" key={l.id}>
+    {/* Display the farmer's contribution share */}
+    <div className="portfolio-share-visual">
+      <div
+        className="portfolio-share-ring"
+        style={{
+          "--share": `${Math.max(
+            0,
+            Math.min(100, part.share * 100)
+          )}%`,
+        }}
+      >
+        <div className="portfolio-ring-center">
+          <strong>
+            {(part.share * 100).toFixed(1)}%
+          </strong>
+          <span>Pool share</span>
+        </div>
+      </div>
+
+      <div className="portfolio-share-info">
+        <span>Export contribution</span>
+        <h4>{l.crop} lot</h4>
+
+        <div className="portfolio-payout-status">
+          <Clock size={15} />
+          {l.sale
+            ? money(part.amount)
+            : "Awaiting sale"}
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+);
+})
+: <p>—</p>}
+
+</div>
+              </div>
+              {destination === "Export Hub" && (
+                <HubMap record={h} farms={myHarvests} directions />
+              )}
+
+            </article>
+          );
+        })}
+
+      </div>
+
+      {/* Empty portfolio state */}
+      {myHarvests.length === 0 && (
+        <div className="portfolio-empty">
+          <Wheat size={38} />
+          <h3>No harvest listings yet</h3>
+          <p>Your registered harvests will appear here.</p>
+        </div>
+      )}
+
     </section>
   );
 }
+
 function Resources({ state, run }) {
   const [activeTab, setActiveTab] = useState("marketplace");
+  // Manage the resource availability calendar
+ const [availabilityModal, setAvailabilityModal] = useState(null);
+
+// Manage the currently displayed calendar month
+const [calendarMonth, setCalendarMonth] = useState(
+  () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+);
   const [cancelBookingModal, setCancelBookingModal] = useState(null);
   const [editResourceModal, setEditResourceModal] = useState(null);// Manage the edit resource modal and submission state
   const [editResourceError, setEditResourceError] = useState("");
@@ -227,7 +440,7 @@ function Resources({ state, run }) {
   (b) => state.actor && b.farmer_id === state.actor.user_id);
   const myResources = state.resources.filter(
   (r) => state.actor && r.owner_id === state.actor.user_id);
-  
+
 // Retrieve bookings made by other farmers for owned resources
 const incomingBookings = state.bookings.filter(
   (b) =>
@@ -462,7 +675,7 @@ async function handleDeleteResource() {
   } catch (err) {
     window.alert(err.message);
   }
-} 
+}
   async function handleCancelBooking() {
   if (!cancelBookingModal || isCancelling) return;
 
@@ -478,10 +691,68 @@ async function handleDeleteResource() {
   } catch (err) {
     setCancelError(err.message);
   } finally {
-    setIsCancelling(false);
-  
+  setIsCancelling(false);
 }
+}
+
+// Open the availability calendar for the selected resource
+function openAvailability(resource) {
+  const now = new Date();
+
+  setCalendarMonth(
+    new Date(now.getFullYear(), now.getMonth(), 1)
+  );
+
+  setAvailabilityModal(resource);
+}
+// Navigate between calendar months
+function changeCalendarMonth(direction) {
+  setCalendarMonth((previous) =>
+    new Date(
+      previous.getFullYear(),
+      previous.getMonth() + direction,
+      1
+    )
+  );
+}
+
+// Format a calendar date without UTC conversion
+function formatCalendarDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// Determine the availability status of a calendar date
+function getCalendarDayStatus(date) {
+  const dateString = formatCalendarDate(date);
+
+  const currentDate = new Date().toLocaleDateString(
+    "en-CA",
+    { timeZone: "Asia/Colombo" }
+  );
+
+  if (dateString < currentDate) {
+    return "past";
   }
+
+  if (!availabilityModal?.is_available) {
+    return "unavailable";
+  }
+
+  const isBooked = state.bookings.some(
+    (b) =>
+      b.resourceId === availabilityModal.id &&
+      b.status !== "CANCELLED" &&
+      dateString >= b.start &&
+      dateString <= b.end
+  );
+
+  return isBooked ? "booked" : "available";
+}
+  
   function open(value) {
     setStart("");
     setEnd("");
@@ -489,16 +760,32 @@ async function handleDeleteResource() {
     setError("");
     setModal(value);
   }
-  return (
-    <section className="panel">
-      <div className="row">
-        <h2>Agri-Resource Sharing Hub</h2>
-        <button className="btn" onClick={() => open("new")}>
-          <Plus size={16} />
-          List resource
-        </button>
-      </div>
-      
+ return (
+  <section className="panel resource-hub">
+
+    {/* Compact resource marketplace header */}
+<div className="resource-compact-header">
+  <div className="resource-heading-group">
+    <div className="resource-heading-icon">
+      <Tractor size={26} />
+    </div>
+
+    <div className="resource-heading-text">
+      <h2>Agri-Resource Sharing Hub</h2>
+      <p>Share resources. Grow together.</p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    className="resource-compact-list-btn"
+    onClick={() => open("new")}
+  >
+    <Plus size={19} />
+    List a resource
+  </button>
+</div>
+
 <div className="resource-tabs">
   <button
     className={activeTab === "marketplace" ? "active" : ""}
@@ -560,44 +847,286 @@ async function handleDeleteResource() {
       </div>
 
 
-      <div className="card-grid">
-        {resources.map((r) => (
-          <article className="item" key={r.id}>
-            {r.type === "Equipment" ? <Tractor /> : <Users />}
-            <h3>{r.name}</h3>
-            <p>
-              <MapPin size={14} />
-              {r.district} · {r.type}
-            </p>
-            <p>
-              Listed by{" "}
-              {state.users.find((u) => u.user_id === r.owner_id)?.full_name ||
-                "Resource owner"}
-            </p>
-            <strong>
-              {money(r.rate)} / {r.unit}
-            </strong>
-            <button
-              onClick={() => open(r)}
-              disabled={!r.is_available}
-              className="btn secondary"
-            >
-              Book resource
-            </button>
-            {state.bookings
-              .filter(
-            (b) => b.resourceId === r.id && b.status !== "CANCELLED"
-            )
-              .map((b) => (
-                <small key={b.start}>
-                  Booked {b.start} to {b.end}
-                </small>
-              ))}
-          </article>
-        ))}
-      </div>
+      {/* Display resources using marketplace cards */}
+<div className="marketplace-grid">
+  {resources.map((r) => {
+    // Retrieve the resource owner
+    const ownerName =
+      state.users.find(
+        (u) => u.user_id === r.owner_id
+      )?.full_name || "Resource owner";
+
+    // Retrieve non-cancelled resource bookings
+    const resourceBookings = state.bookings.filter(
+      (b) =>
+        b.resourceId === r.id &&
+        b.status !== "CANCELLED"
+    );
+
+    const isEquipment = r.type === "Equipment";
+
+    return (
+      <article
+        className={`marketplace-card ${
+          isEquipment ? "equipment" : "labour"
+        }`}
+        key={r.id}
+      >
+        {/* Resource category and availability */}
+        <div className="marketplace-card-top">
+          <div className="marketplace-card-icon">
+            {isEquipment ? (
+              <Tractor size={26} />
+            ) : (
+              <Users size={26} />
+            )}
+          </div>
+
+          <span
+            className={`marketplace-status ${
+              r.is_available
+                ? "available"
+                : "unavailable"
+            }`}
+          >
+            <i />
+            {r.is_available
+              ? "Available"
+              : "Unavailable"}
+          </span>
+        </div>
+
+        {/* Resource identity and location */}
+        <div className="marketplace-card-info">
+          <span className="marketplace-category">
+            {r.type}
+          </span>
+
+          <h3>{r.name}</h3>
+
+          <p className="marketplace-location">
+            <MapPin size={15} />
+            {r.district}
+          </p>
+        </div>
+
+        {/* Resource owner information */}
+        <div className="marketplace-owner">
+          <div className="marketplace-owner-avatar">
+            {ownerName.charAt(0).toUpperCase()}
+          </div>
+
+          <div>
+            <span>Listed by</span>
+            <strong>{ownerName}</strong>
+          </div>
+        </div>
+
+        {/* Resource rental price */}
+        <div className="marketplace-price">
+          <span>Rental rate</span>
+
+          <div>
+            <strong>{money(r.rate)}</strong>
+            <small> / {r.unit}</small>
+          </div>
+        </div>
+         
+         {/* Open the resource availability calendar */}
+<button
+  type="button"
+  className="marketplace-availability-btn"
+  onClick={() => openAvailability(r)}
+>
+  <CalendarDays size={18} />
+  <span>View availability</span>
+  <ArrowUpRight size={16} />
+</button>
+
+        {/* Preserve the existing booking action */}
+        <button
+          type="button"
+          className="marketplace-book-btn"
+          onClick={() => open(r)}
+          disabled={!r.is_available}
+        >
+          <span>Book resource</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        
+      </article>
+    );
+  })}
+</div>
       {!resources.length && <p>No resources match these filters.</p>}
         </>
+)}
+{/* Resource availability calendar modal */}
+{availabilityModal && (
+  <div
+    className="availability-overlay"
+    onClick={() => setAvailabilityModal(null)}
+  >
+    <div
+      className="availability-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Resource availability"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Calendar header */}
+      <div className="availability-header">
+        <div>
+          <span className="availability-subtitle">
+            RESOURCE AVAILABILITY
+          </span>
+
+          <h2>{availabilityModal.name}</h2>
+
+          <p>
+            {money(availabilityModal.rate)} /{" "}
+            {availabilityModal.unit}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="availability-close"
+          aria-label="Close calendar"
+          onClick={() => setAvailabilityModal(null)}
+        >
+          ×
+        </button>
+      </div>
+
+      {/* Calendar month navigation */}
+      <div className="availability-navigation">
+        <button
+          type="button"
+          aria-label="Previous month"
+          onClick={() => changeCalendarMonth(-1)}
+        >
+          ‹
+        </button>
+
+        <h3>
+          {calendarMonth.toLocaleDateString("en-GB", {
+            month: "long",
+            year: "numeric",
+          })}
+        </h3>
+
+        <button
+          type="button"
+          aria-label="Next month"
+          onClick={() => changeCalendarMonth(1)}
+        >
+          ›
+        </button>
+      </div>
+
+      {/* Calendar weekdays */}
+      <div className="availability-calendar-grid">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+          (day) => (
+            <div
+              className="availability-weekday"
+              key={day}
+            >
+              {day}
+            </div>
+          )
+        )}
+
+        {/* Empty cells before the first day */}
+        {Array.from({
+          length: (calendarMonth.getDay() + 6) % 7,
+        }).map((_, index) => (
+          <div key={`empty-${index}`} />
+        ))}
+
+        {/* Generate calendar dates */}
+        {Array.from({
+          length: new Date(
+            calendarMonth.getFullYear(),
+            calendarMonth.getMonth() + 1,
+            0
+          ).getDate(),
+        }).map((_, index) => {
+          const date = new Date(
+            calendarMonth.getFullYear(),
+            calendarMonth.getMonth(),
+            index + 1
+          );
+
+          const status = getCalendarDayStatus(date);
+          // Check whether the calendar date is today
+const isToday =
+  formatCalendarDate(date) ===
+  new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Colombo",
+  });
+
+          return (
+            <div
+              key={formatCalendarDate(date)}
+              className={`availability-day ${status} ${isToday ? "today" : ""}`}
+              title={`${formatCalendarDate(date)}: ${status}`}
+            >
+              {index + 1}
+              {isToday && (
+  <small className="availability-today-label">
+    Today
+  </small>
+)}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Calendar status legend */}
+      <div className="availability-legend">
+        <span>
+          <i className="available" />
+          Available
+        </span>
+
+        <span>
+          <i className="booked" />
+          Booked
+        </span>
+
+        <span>
+          <i className="past" />
+          Past dates
+        </span>
+
+        <span>
+          <i className="unavailable" />
+          Unavailable
+        </span>
+      </div>
+
+      {/* Calendar information */}
+      <div className="availability-note">
+        <CalendarDays size={18} />
+
+        <p>
+          Check available dates before booking this resource.
+        </p>
+      </div>
+
+      {/* Close the calendar */}
+      <button
+        type="button"
+        className="availability-done"
+        onClick={() => setAvailabilityModal(null)}
+      >
+        Done
+      </button>
+    </div>
+  </div>
 )}
 
 {activeTab === "bookings" && (
@@ -665,6 +1194,7 @@ async function handleDeleteResource() {
   </p>
 )}
 
+
     <div className="card-grid">
       {filteredBookings.map((b) => {
         const resource = state.resources.find(
@@ -672,7 +1202,7 @@ async function handleDeleteResource() {
         );
 
         return (
-          
+
 <article className="booking-card" key={b.booking_id}>
   <div className="booking-header">
     <div className="booking-icon">
@@ -1314,6 +1844,7 @@ async function handleDeleteResource() {
       )}
     </section>
   );
+
 }
 export default function Farmer() {
   const [tab, setTab] = useState(tabs[0]),
@@ -1326,12 +1857,30 @@ export default function Farmer() {
   subtitle="Manage your harvests, export contributions, and farm resources."
   className="farmer-hero"
 />
-      <Tabs items={tabs} value={tab} onChange={setTab} />
+     {/* Farmer portal navigation */}
+<nav className="farmer-navigation" aria-label="Farmer portal navigation">
+  {tabs.map((item, index) => {
+    const Icon = [Wheat, Package, Tractor][index];
+
+    return (
+      <button
+        key={item}
+        type="button"
+        className={`farmer-nav-btn ${tab === item ? "active" : ""}`}
+        aria-pressed={tab === item}
+        onClick={() => setTab(item)}
+      >
+        <Icon size={21} />
+        <span>{item}</span>
+      </button>
+    );
+  })}
+</nav>
       <Notice>{msg}</Notice>
       {tab === tabs[0] ? (
         <Register run={run} onSaved={() => setTab(tabs[1])} />
       ) : tab === tabs[1] ? (
-        <Listings {...state} />
+        <Listings {...state} run={run} />
       ) : (
         <Resources state={state} run={run} />
       )}

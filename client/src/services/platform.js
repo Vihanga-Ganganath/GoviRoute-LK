@@ -1,6 +1,6 @@
 import { api } from "./http";
 import { useSyncExternalStore } from "react";
-import { positions, hubs } from "./geography";
+import { positions, hubs, hubCatalog } from "./geography";
 const empty = {
   harvests: [],
   lots: [],
@@ -43,7 +43,7 @@ const local = (r) => ({
   crop: r.crop_type,
   kg: +r.quantity_kg,
   price: +r.unit_price_lkr,
-  coordinates: [+r.lat, +r.lng],
+  coordinates: r.lat == null || r.lng == null ? null : [+r.lat, +r.lng],
   channel: "Local Marketplace",
 });
 const contribution = (r) => ({
@@ -236,6 +236,9 @@ export function payout(lot, sale, fee) {
   return [...farmers.values()];
 }
 export const platform = {
+  priceListing(id, price) {
+    return mutate("/listings/" + id + "/price", { unit_price_lkr: price }, "Listing price saved.");
+  },
   register(f) {
     return f.channel === "Export Hub"
       ? mutate(
@@ -243,7 +246,7 @@ export const platform = {
           {
             crop_type: f.crop,
             hub_name: hubs[f.district],
-            district: f.district,
+            district: hubCatalog.find(h => h.town === f.district)?.district,
             estimated_weight_kg: f.kg,
           },
           "Export contribution submitted for QA.",
