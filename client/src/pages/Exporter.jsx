@@ -115,7 +115,8 @@ export default function Exporter() {
         <div className="pool-board">
           {!lots.length && <p>No export lots have been registered yet.</p>}
           {orderedLots.map((l) => (
-            <article className="item" key={l.id}>
+            <article className="item hub-split" key={l.id}>
+              <div className="lot-details">
               <div className="row">
                 <Ship />
                 <Badge>
@@ -141,7 +142,6 @@ export default function Exporter() {
                 </span>
               </div>
               <progress value={weight(l)} max={+l.target_weight_kg} />
-              <details className="hub-location-detail"><summary>Hub location &amp; directions</summary><HubMap record={l} /></details>
               <span className="lot-remainder">
                 {Math.max(
                   0,
@@ -189,6 +189,8 @@ export default function Exporter() {
                   <ScanLine size={15} /> View passport
                 </Link>
               )}
+              </div>
+              <HubMap record={l} directions />
             </article>
           ))}
         </div>

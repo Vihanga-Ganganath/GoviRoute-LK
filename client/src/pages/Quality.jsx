@@ -24,13 +24,13 @@ function Inspection({ row, run }) {
     );
   }
   return (
-    <section className="panel">
+    <section className={row.channel === "Export Hub" ? "panel hub-split" : "panel"}>
+      <div>
       <ShieldCheck className="accent" />
       <h2>Verification panel</h2>
       <p>
         {row.crop} from {row.farmer} · {row.district}
       </p>
-      {row.channel === "Export Hub" && <HubMap record={row} directions />}
       <form className="stack" onSubmit={submit}>
         <Field label="Actual verified weight (kg)">
           <input
@@ -87,6 +87,8 @@ function Inspection({ row, run }) {
         </div>
         <button className="btn">Confirm verification</button>
       </form>
+      </div>
+      {row.channel === "Export Hub" && <HubMap record={row} directions />}
     </section>
   );
 }
@@ -102,7 +104,7 @@ export default function Quality() {
         subtitle="Inspect farmer submissions and route verified harvests."
       />
       <Notice>{msg}</Notice>
-      <div className="split">
+      <div className={row?.channel === "Export Hub" ? "qa-mapped-submission" : "split"}>
         <section className="panel">
           <h2>Pending QA Queue</h2>
           <p>{queue.length} submissions awaiting inspection</p>

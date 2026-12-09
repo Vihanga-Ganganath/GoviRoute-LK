@@ -236,6 +236,9 @@ export function payout(lot, sale, fee) {
   return [...farmers.values()];
 }
 export const platform = {
+  priceListing(id, price) {
+    return mutate("/listings/" + id + "/price", { unit_price_lkr: price }, "Listing price saved.");
+  },
   register(f) {
     return f.channel === "Export Hub"
       ? mutate(

@@ -93,6 +93,7 @@ function listings() {
       crop_type: vegetables[i % 5],
       quantity_kg: 100 + i * 12,
       unit_price_lkr: 125 + i * 10,
+      allocated_payout_lkr: locked ? (100 + i * 12) * (125 + i * 10) : null,
       grade: pending ? "PENDING" : i % 2 ? "B" : "A",
       status,
       location: "SRID=4326;POINT(" + lng + " " + lat + ")",

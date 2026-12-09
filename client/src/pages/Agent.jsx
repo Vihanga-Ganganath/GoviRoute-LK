@@ -127,6 +127,7 @@ export default function Agent() {
                 )}
                 <button
                   className="btn secondary"
+                  disabled={!booked && !h.price}
                   onClick={() => {
                     setRating(h.rating || 0);
                     setModal(h);
@@ -136,7 +137,7 @@ export default function Agent() {
                     ? h.rating
                       ? "Edit rating (" + h.rating + "/5)"
                       : "Rate farmer"
-                    : "Lock & Book Stock"}
+                    : h.price ? "Lock & Book Stock" : "Awaiting farmer price"}
                 </button>
               </article>
             ))}
@@ -169,7 +170,7 @@ export default function Agent() {
             <p>
               Reserve this entire harvest for your order.{" "}
               {modal.price
-                ? "Total " + money(modal.kg * modal.price)
+                ? "Total " + money(modal.booking_total_lkr)
                 : "Confirm the price with the farmer."}
             </p>
           )}
