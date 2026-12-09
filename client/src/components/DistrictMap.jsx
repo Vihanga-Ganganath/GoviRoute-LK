@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useLanguage } from "../translations/LanguageContext";
 
 export default function DistrictMap({ listings, selected, onSelect }) {
   const surface = useRef(null),
     mapRef = useRef(null);
+  const { t, translateCrop, translateDistrict } = useLanguage();
   useEffect(() => {
     const map = L.map(surface.current, {
       scrollWheelZoom: false,
@@ -37,6 +39,8 @@ export default function DistrictMap({ listings, selected, onSelect }) {
     const group = L.layerGroup().addTo(mapRef.current);
     for (const row of listings) {
       if (!row.coordinates) continue;
+      const cropLabel = translateCrop(row.crop);
+      const districtLabel = translateDistrict(row.district);
       const icon = L.divIcon({
         className:
           "listing-marker" + (row.district === selected ? " chosen" : ""),
@@ -45,7 +49,10 @@ export default function DistrictMap({ listings, selected, onSelect }) {
       });
       const marker = L.marker(row.coordinates, {
         icon,
-        title: row.crop + " in " + row.district,
+        title: t("districtMap.markerTitle", {
+          crop: cropLabel,
+          district: districtLabel,
+        }),
       }).addTo(group);
       const pin = marker.getElement();
       pin.style.backgroundColor =
@@ -58,34 +65,43 @@ export default function DistrictMap({ listings, selected, onSelect }) {
       pin.dataset.grade = row.grade;
       pin.textContent = row.grade;
       const label = document.createElement("span");
-      label.textContent =
-        row.crop + " · Grade " + row.grade + " · " + row.district;
+      label.textContent = t("districtMap.markerTooltip", {
+        crop: cropLabel,
+        grade: row.grade,
+        district: districtLabel,
+      });
       marker.bindTooltip(label, { direction: "top", offset: [0, -8] });
       marker
         .getElement()
         .setAttribute(
           "aria-label",
-          "Filter " + row.crop + " in " + row.district,
+          t("districtMap.markerAriaLabel", {
+            crop: cropLabel,
+            district: districtLabel,
+          }),
         );
       marker.on("click", () => onSelect(row.district));
     }
     return () => group.remove();
-  }, [listings, selected, onSelect]);
+  }, [listings, selected, onSelect, t, translateCrop, translateDistrict]);
   const districts = [...new Set(listings.map((h) => h.district))];
   return (
     <section className="panel map-panel">
-      <h2>District map</h2>
-      <p>Select a pin to filter nearby stock.</p>
+      <h2>{t("districtMap.title")}</h2>
+      <p>{t("districtMap.subtitle")}</p>
       <div
         ref={surface}
         className="map"
-        aria-label="Sri Lanka listing locations"
+        aria-label={t("districtMap.mapAriaLabel")}
       />
       <label className="field">
-        <span>District</span>
+        <span>{t("districtMap.districtLabel")}</span>
         <select value={selected} onChange={(e) => onSelect(e.target.value)}>
-          {["All districts", ...districts].map((d) => (
-            <option key={d}>{d}</option>
+          <option value="All districts">{t("common.allDistricts")}</option>
+          {districts.map((d) => (
+            <option key={d} value={d}>
+              {translateDistrict(d)}
+            </option>
           ))}
         </select>
       </label>

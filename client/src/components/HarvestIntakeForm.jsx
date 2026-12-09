@@ -1,8 +1,17 @@
 import { useState } from 'react';
 import { Sprout, Scale, MapPin, CheckCircle2, Clock, ArrowRight } from 'lucide-react';
 import { exportHubApi } from '../services/exportHubApi';
+import { useLanguage } from '../translations/LanguageContext';
 
 export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
+  const {
+    t,
+    translateCrop,
+    translateDistrict,
+    translateHub,
+    translateStatus,
+    translateMessage,
+  } = useLanguage();
   const defaultFarmer = meta?.farmers?.[0]?.user_id || '';
   const defaultHub = meta?.hubs?.[0] || { name: 'Matale Spice Consolidation Hub', district: 'Matale' };
 
@@ -36,13 +45,16 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
       });
       setFeedback({
         type: 'success',
-        text: `Registered ${res.submission.estimated_weight_kg} kg of ${res.submission.crop_type} (Status: PENDING_QA).`,
+        text: t('standalone.intake.registeredMsg', {
+          kg: res.submission.estimated_weight_kg,
+          crop: translateCrop(res.submission.crop_type),
+        }),
       });
       setEstimatedWeight('');
       setNotes('');
       onCreated?.();
     } catch (err) {
-      setFeedback({ type: 'error', text: err.message });
+      setFeedback({ type: 'error', text: translateMessage(err.message) });
     } finally {
       setSubmitting(false);
     }
@@ -65,10 +77,10 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700">
             <Sprout className="w-4 h-4" />
           </span>
-          <h2 className="text-lg font-semibold text-slate-900">Step 1: Farmer Crop Registration</h2>
+          <h2 className="text-lg font-semibold text-slate-900">{t('standalone.intake.title')}</h2>
         </div>
         <p className="text-sm text-slate-500 mb-5">
-          Smallholder farmers register storable export crops (Pepper, Cinnamon, Cloves, Nutmeg). Initial status is{' '}
+          {t('standalone.intake.subtitlePrefix')}{' '}
           <code className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-xs font-mono">PENDING_QA</code>.
         </p>
 
@@ -86,7 +98,7 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Farmer</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">{t('standalone.intake.farmerLabel')}</label>
             <select
               value={farmerId}
               onChange={(e) => setFarmerId(e.target.value)}
@@ -95,7 +107,7 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
             >
               {meta?.farmers?.map((f) => (
                 <option key={f.user_id} value={f.user_id}>
-                  {f.full_name} ({f.district})
+                  {f.full_name} ({translateDistrict(f.district)})
                 </option>
               ))}
             </select>
@@ -103,15 +115,15 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Crop Type</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">{t('standalone.intake.cropTypeLabel')}</label>
               <select
                 value={cropType}
                 onChange={(e) => setCropType(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 {meta?.crops?.map((c) => (
-                  <option key={c.code} value={c.name}>
-                    {c.name}
+                  <option key={c.code || c.name} value={c.name}>
+                    {translateCrop(c.name)}
                   </option>
                 ))}
               </select>
@@ -119,7 +131,7 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Estimated Weight (kg)
+                {t('standalone.intake.estimatedWeightLabel')}
               </label>
               <div className="relative">
                 <Scale className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -127,7 +139,7 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
                   type="number"
                   min="1"
                   step="0.5"
-                  placeholder="e.g. 200"
+                  placeholder={t('standalone.intake.estimatedWeightPlaceholder')}
                   value={estimatedWeight}
                   onChange={(e) => setEstimatedWeight(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -139,7 +151,7 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">
-              Consolidation Hub & District
+              {t('standalone.intake.hubLabel')}
             </label>
             <div className="relative">
               <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -150,7 +162,7 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
               >
                 {meta?.hubs?.map((h) => (
                   <option key={h.id} value={h.name}>
-                    {h.name} ({h.district})
+                    {translateHub(h.name)} ({translateDistrict(h.district)})
                   </option>
                 ))}
               </select>
@@ -159,11 +171,11 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">
-              Harvest Notes (optional)
+              {t('standalone.intake.notesLabel')}
             </label>
             <input
               type="text"
-              placeholder="e.g. Sun-dried 4 days, packed in woven poly bags"
+              placeholder={t('standalone.intake.notesPlaceholder')}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -175,7 +187,7 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
             disabled={submitting}
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium text-sm py-2.5 px-4 transition cursor-pointer"
           >
-            {submitting ? 'Registering...' : 'Register Harvest (PENDING_QA)'}
+            {submitting ? t('standalone.intake.registeringBtn') : t('standalone.intake.registerBtn')}
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
@@ -184,11 +196,11 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
       <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Recent Farmer Submissions</h3>
-            <p className="text-xs text-slate-500">Live intake log across all Sri Lankan consolidation hubs</p>
+            <h3 className="text-base font-semibold text-slate-900">{t('standalone.intake.recentTitle')}</h3>
+            <p className="text-xs text-slate-500">{t('standalone.intake.recentSubtitle')}</p>
           </div>
           <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
-            {submissions.length} total
+            {t('standalone.intake.totalCount', { count: submissions.length })}
           </span>
         </div>
 
@@ -196,11 +208,11 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs text-slate-500 uppercase">
-                <th className="py-2.5 pr-3">Farmer</th>
-                <th className="py-2.5 pr-3">Crop & Hub</th>
-                <th className="py-2.5 pr-3 text-right">Est / Actual</th>
-                <th className="py-2.5 pr-3">Grade</th>
-                <th className="py-2.5">Status</th>
+                <th className="py-2.5 pr-3">{t('standalone.intake.tableHeaders.farmer')}</th>
+                <th className="py-2.5 pr-3">{t('standalone.intake.tableHeaders.cropHub')}</th>
+                <th className="py-2.5 pr-3 text-right">{t('standalone.intake.tableHeaders.estActual')}</th>
+                <th className="py-2.5 pr-3">{t('standalone.intake.tableHeaders.grade')}</th>
+                <th className="py-2.5">{t('standalone.intake.tableHeaders.status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -208,17 +220,17 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
                 <tr key={s.submission_id} className="hover:bg-slate-50">
                   <td className="py-3 pr-3 font-medium text-slate-900">
                     {s.farmer_name}
-                    <div className="text-xs font-normal text-slate-500">{s.district}</div>
+                    <div className="text-xs font-normal text-slate-500">{translateDistrict(s.district)}</div>
                   </td>
                   <td className="py-3 pr-3">
-                    <div className="font-medium text-slate-800">{s.crop_type}</div>
-                    <div className="text-xs text-slate-500">{s.hub_name}</div>
+                    <div className="font-medium text-slate-800">{translateCrop(s.crop_type)}</div>
+                    <div className="text-xs text-slate-500">{translateHub(s.hub_name)}</div>
                   </td>
                   <td className="py-3 pr-3 text-right tabular-nums">
-                    <span className="text-slate-600">{s.estimated_weight_kg} kg</span>
+                    <span className="text-slate-600">{s.estimated_weight_kg} {t('common.kg')}</span>
                     {s.actual_weight_kg && (
                       <div className="text-xs font-semibold text-emerald-700">
-                        Verified: {s.actual_weight_kg} kg
+                        {t('standalone.intake.verifiedWeight', { kg: s.actual_weight_kg })}
                       </div>
                     )}
                   </td>
@@ -231,7 +243,7 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
                             : 'bg-sky-50 text-sky-700 border border-sky-200'
                         }`}
                       >
-                        Grade {s.grade}
+                        {t('common.gradeLabel', { grade: s.grade })}
                       </span>
                     ) : (
                       <span className="text-xs text-slate-400">—</span>
@@ -248,11 +260,11 @@ export default function HarvestIntakeForm({ meta, submissions, onCreated }) {
                       ) : (
                         <CheckCircle2 className="w-3 h-3" />
                       )}
-                      {s.status}
+                      {translateStatus(s.status)}
                     </span>
                     {s.local_routing_ref && (
                       <div className="text-[11px] text-sky-700 mt-0.5">
-                        Local Ref: {s.local_routing_ref}
+                        {t('standalone.intake.localRef', { ref: s.local_routing_ref })}
                       </div>
                     )}
                   </td>

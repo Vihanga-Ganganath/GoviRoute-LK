@@ -1,8 +1,17 @@
 import { useState } from 'react';
 import { ShieldCheck, CheckCircle2, Truck, Layers } from 'lucide-react';
 import { exportHubApi } from '../services/exportHubApi';
+import { useLanguage } from '../translations/LanguageContext';
 
 export default function QaVerificationPanel({ meta, submissions, onVerified }) {
+  const {
+    t,
+    translateCrop,
+    translateDistrict,
+    translateHub,
+    translateStatus,
+    translateMessage,
+  } = useLanguage();
   const pending = submissions.filter((s) => s.status === 'PENDING_QA');
   const [qaOfficerId, setQaOfficerId] = useState(meta?.qa_officers?.[0]?.user_id || '');
   const [drafts, setDrafts] = useState({});
@@ -39,15 +48,27 @@ export default function QaVerificationPanel({ meta, submissions, onVerified }) {
 
       const lotMsg =
         res.lot && res.lot.status === 'READY_FOR_SALE'
-          ? ` Lot reached ${res.lot.current_weight_kg} kg -> READY_FOR_SALE! QR generated: ${res.lot.qr_code_token}`
+          ? t('standalone.qaPanel.lotReadyMsg', {
+              kg: res.lot.current_weight_kg,
+              code: res.lot.qr_code_token,
+            })
           : res.lot
-          ? ` Pooled into ${res.lot.hub_name} (${res.lot.current_weight_kg}/${res.lot.target_weight_kg} kg).`
-          : ` Routed to Local Distribution (${res.local_distribution_handoff?.local_routing_ref}).`;
+          ? t('standalone.qaPanel.lotPooledMsg', {
+              hub: translateHub(res.lot.hub_name),
+              current: res.lot.current_weight_kg,
+              target: res.lot.target_weight_kg,
+            })
+          : t('standalone.qaPanel.localRoutedMsg', {
+              ref: res.local_distribution_handoff?.local_routing_ref,
+            });
 
-      setBanner({ type: 'success', text: `${res.message}${lotMsg}` });
+      setBanner({
+        type: 'success',
+        text: `${res.message ? translateMessage(res.message) + ' ' : ''}${lotMsg}`,
+      });
       onVerified?.();
     } catch (err) {
-      setBanner({ type: 'error', text: err.message });
+      setBanner({ type: 'error', text: translateMessage(err.message) });
     } finally {
       setProcessingId(null);
     }
@@ -63,16 +84,18 @@ export default function QaVerificationPanel({ meta, submissions, onVerified }) {
                 <ShieldCheck className="w-4 h-4" />
               </span>
               <h2 className="text-lg font-semibold text-slate-900">
-                Step 2: Regional QA Officer Verification & Grading
+                {t('standalone.qaPanel.title')}
               </h2>
             </div>
             <p className="text-sm text-slate-500 mt-1">
-              Verify physical weight and assign Grade A (auto-pooled to Export Hub 1,000 kg lot) or Grade B (routed to Local Distribution).
+              {t('standalone.qaPanel.subtitle')}
             </p>
           </div>
 
           <div className="min-w-[240px]">
-            <label className="block text-xs font-medium text-slate-600 mb-1">Inspecting QA Officer</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              {t('standalone.qaPanel.inspectingOfficer')}
+            </label>
             <select
               value={qaOfficerId}
               onChange={(e) => setQaOfficerId(e.target.value)}
@@ -102,9 +125,11 @@ export default function QaVerificationPanel({ meta, submissions, onVerified }) {
         {pending.length === 0 ? (
           <div className="text-center py-10 border border-dashed border-slate-200 rounded-xl bg-slate-50">
             <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-            <p className="text-sm font-medium text-slate-700">All farmer submissions have been QA verified.</p>
+            <p className="text-sm font-medium text-slate-700">
+              {t('standalone.qaPanel.allVerifiedTitle')}
+            </p>
             <p className="text-xs text-slate-500 mt-1">
-              Register a new harvest in Step 1 to test Grade A pooling or Grade B local routing.
+              {t('standalone.qaPanel.allVerifiedSubtitle')}
             </p>
           </div>
         ) : (
@@ -120,24 +145,27 @@ export default function QaVerificationPanel({ meta, submissions, onVerified }) {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-900">{sub.crop_type}</span>
+                      <span className="font-semibold text-slate-900">{translateCrop(sub.crop_type)}</span>
                       <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">
-                        PENDING_QA
+                        {translateStatus('PENDING_QA')}
                       </span>
                     </div>
                     <p className="text-sm text-slate-600">
-                      Farmer: <strong className="text-slate-800">{sub.farmer_name}</strong> ({sub.district}) • Hub:{' '}
-                      <span className="text-slate-800">{sub.hub_name}</span>
+                      {t('standalone.qaPanel.farmerPrefix')}{' '}
+                      <strong className="text-slate-800">{sub.farmer_name}</strong> ({translateDistrict(sub.district)}) •{' '}
+                      {t('standalone.qaPanel.hubPrefix')}{' '}
+                      <span className="text-slate-800">{translateHub(sub.hub_name)}</span>
                     </p>
                     <p className="text-xs text-slate-500">
-                      Estimated: {sub.estimated_weight_kg} kg {sub.qa_notes ? `• "${sub.qa_notes}"` : ''}
+                      {t('standalone.qaPanel.estimatedPrefix')} {sub.estimated_weight_kg} {t('common.kg')}{' '}
+                      {sub.qa_notes ? `• "${sub.qa_notes}"` : ''}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
                     <div>
                       <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                        Actual Weight (kg)
+                        {t('standalone.qaPanel.actualWeightLabel')}
                       </label>
                       <input
                         type="number"
@@ -153,7 +181,7 @@ export default function QaVerificationPanel({ meta, submissions, onVerified }) {
 
                     <div>
                       <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                        Moisture %
+                        {t('standalone.qaPanel.moistureLabel')}
                       </label>
                       <input
                         type="number"
@@ -168,15 +196,15 @@ export default function QaVerificationPanel({ meta, submissions, onVerified }) {
 
                     <div>
                       <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                        QA Grade & Route
+                        {t('standalone.qaPanel.gradeRouteLabel')}
                       </label>
                       <select
                         value={draft.grade}
                         onChange={(e) => updateDraft(sub.submission_id, { grade: e.target.value })}
                         className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium"
                       >
-                        <option value="A">Grade A (Export Hub)</option>
-                        <option value="B">Grade B (Local Dist.)</option>
+                        <option value="A">{t('standalone.qaPanel.gradeAOption')}</option>
+                        <option value="B">{t('standalone.qaPanel.gradeBOption')}</option>
                       </select>
                     </div>
 
@@ -195,7 +223,7 @@ export default function QaVerificationPanel({ meta, submissions, onVerified }) {
                       ) : (
                         <Truck className="w-4 h-4" />
                       )}
-                      {isBusy ? 'Saving...' : 'Verify & Route'}
+                      {isBusy ? t('standalone.qaPanel.savingBtn') : t('standalone.qaPanel.verifyRouteBtn')}
                     </button>
                   </div>
                 </div>

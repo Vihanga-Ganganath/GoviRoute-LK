@@ -5,16 +5,29 @@ import { useState } from "react";
 import { MapPin, Leaf, Star } from "lucide-react";
 import { Heading, Tabs, Badge, Modal, Notice } from "../components/Workspace";
 import { platform, usePlatform, money } from "../services/platform";
-const tabs = ["Available stock", "My Booked Orders"];
+import { useLanguage } from "../translations/LanguageContext";
+
+const tabKeys = ["available", "booked"];
 export default function Agent() {
   const { harvests, actor } = usePlatform(),
-    [tab, setTab] = useState(tabs[0]),
+    [tab, setTab] = useState(tabKeys[0]),
     [crop, setCrop] = useState("All crops"),
     [district, setDistrict] = useState("All districts"),
     [radius, setRadius] = useState(0),
     [modal, setModal] = useState(null),
     [rating, setRating] = useState(0),
     [msg, run] = useAction();
+  const {
+    t,
+    locale,
+    translateCrop,
+    translateDistrict,
+    translateStatus,
+  } = useLanguage();
+  const tabItems = [
+    { value: "available", label: t("agent.tabs.available") },
+    { value: "booked", label: t("agent.tabs.booked") },
+  ];
   const available = harvests.filter(
       (h) =>
         h.status === "AVAILABLE" &&
@@ -22,7 +35,7 @@ export default function Agent() {
           distance(positions[actor?.district], h.coordinates) <= radius),
     ),
     mapRows = available.filter((h) => crop === "All crops" || h.crop === crop);
-  const booked = tab === tabs[1],
+  const booked = tab === "booked",
     rows = booked
       ? harvests.filter(
           (h) =>
@@ -36,9 +49,7 @@ export default function Agent() {
     run(
       () =>
         booked ? platform.rate(modal.id, rating) : platform.book(modal.id),
-      booked
-        ? "Farmer rating saved."
-        : "Stock locked. Find it in My Booked Orders.",
+      booked ? t("agent.ratingSaved") : t("agent.stockLocked"),
       () => {
         close();
         setDistrict("All districts");
@@ -50,10 +61,10 @@ export default function Agent() {
     <>
       <Heading
   className="agent-hero"
-  title="Local Agent Portal"
-  subtitle="Find verified local harvests and reserve stock directly from farmers."
+  title={t("portals.agent")}
+  subtitle={t("agent.subtitle")}
 />
-      <Tabs items={tabs} value={tab} onChange={setTab} />
+      <Tabs items={tabItems} value={tab} onChange={setTab} />
       <Notice>{msg}</Notice>
       <div className={booked ? "" : "split market-layout"}>
         {!booked && (
@@ -65,11 +76,15 @@ export default function Agent() {
         )}
         <section className="panel">
           <div className="row">
-            <h2>{tab}</h2>
+            <h2>{t(`agent.tabs.${tab}`)}</h2>
             {!booked && (
               <label className="field">
                 <span>
-                  Distance from {actor?.district || "profile district"}
+                  {t("agent.distanceFrom", {
+                    district: actor?.district
+                      ? translateDistrict(actor.district)
+                      : t("agent.profileDistrict"),
+                  })}
                 </span>
                 <select
                   disabled={!positions[actor?.district]}
@@ -81,7 +96,9 @@ export default function Agent() {
                 >
                   {[0, 25, 50, 100, 200].map((n) => (
                     <option value={n} key={n}>
-                      {n ? n + " km" : "Any distance"}
+                      {n
+                        ? t("agent.distanceKm", { km: n })
+                        : t("agent.anyDistance")}
                     </option>
                   ))}
                 </select>
@@ -89,18 +106,19 @@ export default function Agent() {
             )}
             {!booked && (
               <select
-                aria-label="Filter by crop"
+                aria-label={t("agent.filterByCrop")}
                 value={crop}
                 onChange={(e) => {
                   setCrop(e.target.value);
                   setDistrict("All districts");
                 }}
               >
-                {["All crops", ...new Set(available.map((h) => h.crop))].map(
-                  (c) => (
-                    <option key={c}>{c}</option>
-                  ),
-                )}
+                <option value="All crops">{t("common.allCrops")}</option>
+                {[...new Set(available.map((h) => h.crop))].map((c) => (
+                  <option key={c} value={c}>
+                    {translateCrop(c)}
+                  </option>
+                ))}
               </select>
             )}
           </div>
@@ -109,21 +127,26 @@ export default function Agent() {
               <article className="item" key={h.id}>
                 <div className="row">
                   <Leaf />
-                  <Badge>{h.status}</Badge>
+                  <Badge status={h.status}>{translateStatus(h.status)}</Badge>
                 </div>
-                <h3>{h.crop}</h3>
+                <h3>{translateCrop(h.crop)}</h3>
                 <p>
                   <MapPin size={14} />
-                  {h.district} · Grade {h.grade}
+                  {translateDistrict(h.district)} ·{" "}
+                  {t("common.gradeLabel", { grade: h.grade })}
                 </p>
                 <strong>
-                  {h.kg} kg ·{" "}
-                  {h.price ? money(h.price) + "/kg" : "Price on request"}
+                  {h.kg} {t("common.kg")} ·{" "}
+                  {h.price
+                    ? money(h.price) + "/" + t("common.kg")
+                    : t("agent.priceOnRequest")}
                 </strong>
                 <p>{h.farmer}</p>
                 {booked && h.locked_at && (
                   <small className="lock-stamp">
-                    LOCKED · {new Date(h.locked_at).toLocaleString()}
+                    {t("agent.lockedStamp", {
+                      date: new Date(h.locked_at).toLocaleString(locale),
+                    })}
                   </small>
                 )}
                 <button
@@ -136,30 +159,33 @@ export default function Agent() {
                 >
                   {booked
                     ? h.rating
-                      ? "Edit rating (" + h.rating + "/5)"
-                      : "Rate farmer"
-                    : h.price ? "Lock & Book Stock" : "Awaiting farmer price"}
+                      ? t("agent.editRating", { rating: h.rating })
+                      : t("agent.rateFarmer")
+                    : h.price
+                      ? t("agent.lockAndBook")
+                      : t("agent.awaitingFarmerPrice")}
                 </button>
               </article>
             ))}
           </div>
-          {!rows.length && <p>No matching stock.</p>}
+          {!rows.length && <p>{t("agent.noMatchingStock")}</p>}
         </section>
       </div>
       {modal && (
         <Modal
-          title={booked ? "Rate farmer" : "Lock & Book Stock"}
+          title={booked ? t("agent.rateFarmer") : t("agent.lockAndBook")}
           onClose={close}
         >
           <p>
-            {modal.crop} · {modal.kg} kg · {modal.farmer}
+            {translateCrop(modal.crop)} · {modal.kg} {t("common.kg")} ·{" "}
+            {modal.farmer}
           </p>
           {booked ? (
             <div className="stars">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
-                  aria-label={n + " stars"}
+                  aria-label={t("agent.starsAria", { count: n })}
                   aria-pressed={rating === n}
                   onClick={() => setRating(n)}
                 >
@@ -169,10 +195,12 @@ export default function Agent() {
             </div>
           ) : (
             <p>
-              Reserve this entire harvest for your order.{" "}
+              {t("agent.reserveNote")}{" "}
               {modal.price
-                ? "Total " + money(modal.booking_total_lkr)
-                : "Confirm the price with the farmer."}
+                ? t("agent.totalAmount", {
+                    amount: money(modal.booking_total_lkr),
+                  })
+                : t("agent.confirmPriceNote")}
             </p>
           )}
           <button
@@ -180,7 +208,7 @@ export default function Agent() {
             disabled={booked && !rating}
             onClick={confirm}
           >
-            {booked ? "Save rating" : "Confirm booking"}
+            {booked ? t("agent.saveRating") : t("agent.confirmBooking")}
           </button>
         </Modal>
       )}

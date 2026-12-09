@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 
 import { Heading } from "../components/Workspace";
 import { trace } from "../services/platform";
+import { useLanguage } from "../translations/LanguageContext";
 
 export default function Trace() {
   const { qrToken: qrCode = "" } = useParams();
@@ -14,6 +15,7 @@ export default function Trace() {
 function Passport({ qrCode }) {
   const navigate = useNavigate(),
     [token, setToken] = useState(qrCode);
+  const { t, translateMessage } = useLanguage();
 
   const [lot, setLot] = useState(null),
     [error, setError] = useState(""),
@@ -36,8 +38,8 @@ function Passport({ qrCode }) {
   return (
     <>
       <Heading
-        title="QR Traceability Passport"
-        subtitle="Look up an export lot to verify its origin, grading, and farmer contributions."
+        title={t("trace.title")}
+        subtitle={t("trace.subtitle")}
       />
       <section className="panel trace-search">
         <form
@@ -50,19 +52,19 @@ function Passport({ qrCode }) {
         >
           <input
             required
-            aria-label="QR traceability code"
-            placeholder="Enter a QR traceability code"
+            aria-label={t("trace.inputAriaLabel")}
+            placeholder={t("trace.inputPlaceholder")}
             value={token}
             onChange={(e) => setToken(e.target.value)}
           />
           <button className="btn">
             <Search size={16} />
-            Verify code
+            {t("trace.verifyBtn")}
           </button>
         </form>
         {sampleCode && (
           <p>
-            Example passport{" "}
+            {t("trace.examplePassport")}{" "}
             <Link className="text-link" to={"/trace/" + sampleCode}>
               {sampleCode}
             </Link>
@@ -71,7 +73,7 @@ function Passport({ qrCode }) {
       </section>
       {qrCode && !lot && (
         <p role="status" className="notice">
-          {error || "Looking up certificate…"}{" "}
+          {error ? translateMessage(error) : t("trace.lookingUp")}{" "}
           {error && (
             <button
               className="btn secondary"
@@ -80,7 +82,7 @@ function Passport({ qrCode }) {
                 setAttempt((n) => n + 1);
               }}
             >
-              Retry lookup
+              {t("trace.retryLookup")}
             </button>
           )}
         </p>

@@ -4,9 +4,16 @@ import { useState } from "react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 import { Heading, Field, Badge, Notice } from "../components/Workspace";
 import { usePlatform, platform } from "../services/platform";
+import { useLanguage } from "../translations/LanguageContext";
+
 function Inspection({ row, run }) {
   const [grade, setGrade] = useState("A"),
     [moisture, setMoisture] = useState("");
+  const {
+    t,
+    translateCrop,
+    translateDistrict,
+  } = useLanguage();
   const exportRoute = row.channel === "Export Hub" && grade === "A";
   function submit(e) {
     e.preventDefault();
@@ -18,21 +25,25 @@ function Inspection({ row, run }) {
           kg: Number(d.get("kg")),
           moisture: Number(d.get("moisture")),
         }),
-      row.crop +
-        " verified and routed to " +
-        (exportRoute ? "the export pool." : "local distribution."),
+      t(exportRoute ? "qa.verifiedExportSuccess" : "qa.verifiedLocalSuccess", {
+        crop: translateCrop(row.crop),
+      }),
     );
   }
   return (
     <section className={row.channel === "Export Hub" ? "panel hub-split" : "panel"}>
       <div>
       <ShieldCheck className="accent" />
-      <h2>Verification panel</h2>
+      <h2>{t("qa.verificationPanelTitle")}</h2>
       <p>
-        {row.crop} from {row.farmer} · {row.district}
+        {t("qa.submissionMeta", {
+          crop: translateCrop(row.crop),
+          farmer: row.farmer,
+          district: translateDistrict(row.district),
+        })}
       </p>
       <form className="stack" onSubmit={submit}>
-        <Field label="Actual verified weight (kg)">
+        <Field label={t("qa.actualWeightLabel")}>
           <input
             required
             name="kg"
@@ -44,7 +55,7 @@ function Inspection({ row, run }) {
           />
         </Field>
         <div className="moisture-pair">
-          <Field label="Moisture (%)">
+          <Field label={t("qa.moistureLabel")}>
             <input
               required
               name="moisture"
@@ -62,30 +73,30 @@ function Inspection({ row, run }) {
               (moisture !== "" && +moisture > 12.5 ? "above" : "")
             }
           >
-            <span>Export moisture guide</span>
-            <strong>≤ 12.5%</strong>
+            <span>{t("qa.exportMoistureGuide")}</span>
+            <strong>{t("qa.moistureLimit")}</strong>
             <small>
               {moisture === ""
-                ? "Awaiting measurement"
+                ? t("qa.awaitingMeasurement")
                 : +moisture <= 12.5
-                  ? "Within recommendation"
-                  : "Above recommendation"}
+                  ? t("qa.withinRecommendation")
+                  : t("qa.aboveRecommendation")}
             </small>
           </div>
         </div>
-        <Field label="Quality grade">
+        <Field label={t("qa.qualityGradeLabel")}>
           <select value={grade} onChange={(e) => setGrade(e.target.value)}>
-            <option value="A">Grade A</option>
-            <option value="B">Grade B</option>
+            <option value="A">{t("common.gradeLabel", { grade: "A" })}</option>
+            <option value="B">{t("common.gradeLabel", { grade: "B" })}</option>
           </select>
         </Field>
         <div className="notice">
           <ArrowRight size={16} />
           {exportRoute
-            ? "Grade A → 1,000 kg Export Hub Pool"
-            : "Grade " + grade + " → Local Marketplace"}
+            ? t("qa.gradeARouteNotice")
+            : t("qa.localRouteNotice", { grade })}
         </div>
-        <button className="btn">Confirm verification</button>
+        <button className="btn">{t("qa.confirmVerification")}</button>
       </form>
       </div>
       {row.channel === "Export Hub" && <HubMap record={row} directions />}
@@ -96,20 +107,28 @@ export default function Quality() {
   const { harvests, pending: queue } = usePlatform(),
     [id, setId] = useState(""),
     [msg, run] = useAction();
+  const {
+    t,
+    locale,
+    translateCrop,
+    translateDistrict,
+    translateChannel,
+    translateStatus,
+  } = useLanguage();
   const row = queue.find((h) => h.id === id) || queue[0];
   return (
     <>
       {/* QA officer portal banner */}
 <Heading
   className="qa-hero"
-  title="QA Officer Portal"
-  subtitle="Inspect farmer submissions and route verified harvests."
+  title={t("portals.qa")}
+  subtitle={t("qa.subtitle")}
 />
       <Notice>{msg}</Notice>
       <div className={row?.channel === "Export Hub" ? "qa-mapped-submission" : "split"}>
         <section className="panel">
-          <h2>Pending QA Queue</h2>
-          <p>{queue.length} submissions awaiting inspection</p>
+          <h2>{t("qa.pendingQueueTitle")}</h2>
+          <p>{t("qa.awaitingInspectionCount", { count: queue.length })}</p>
           {queue.map((h) => (
             <button
               className={"queue " + (row.id === h.id ? "active" : "")}
@@ -117,16 +136,16 @@ export default function Quality() {
               onClick={() => setId(h.id)}
             >
               <strong>
-                {h.crop} · {h.kg} kg
+                {translateCrop(h.crop)} · {h.kg} {t("common.kg")}
               </strong>
               <span>
-                {h.farmer} · {h.district}
+                {h.farmer} · {translateDistrict(h.district)}
               </span>
-              <span>{h.channel}</span>
-              <Badge>{h.status}</Badge>
+              <span>{translateChannel(h.channel)}</span>
+              <Badge status={h.status}>{translateStatus(h.status)}</Badge>
             </button>
           ))}
-          {!queue.length && <p>All submissions have been verified.</p>}
+          {!queue.length && <p>{t("qa.allVerified")}</p>}
         </section>
         {row && <Inspection key={row.id} row={row} run={run} />}
       </div>
@@ -138,8 +157,8 @@ export default function Quality() {
     </div>
 
     <div>
-      <h2>Recent QA Verified Log</h2>
-      <p>Track verified harvests and quality inspection records.</p>
+      <h2>{t("qa.verifiedLogTitle")}</h2>
+      <p>{t("qa.verifiedLogSubtitle")}</p>
     </div>
   </div>
         <div className="table-wrap">
@@ -147,12 +166,12 @@ export default function Quality() {
             <thead>
               <tr>
                 {[
-                  "Verified",
-                  "Harvest",
-                  "Officer",
-                  "Grade",
-                  "Weight",
-                  "Moisture",
+                  t("qa.logHeaders.verified"),
+                  t("qa.logHeaders.harvest"),
+                  t("qa.logHeaders.officer"),
+                  t("qa.logHeaders.grade"),
+                  t("qa.logHeaders.weight"),
+                  t("qa.logHeaders.moisture"),
                 ].map((x) => (
                   <th key={x}>{x}</th>
                 ))}
@@ -171,7 +190,7 @@ export default function Quality() {
   <td>
     <div className="qa-log-date">
       <strong>
-        {new Date(h.verified_at).toLocaleDateString("en-GB", {
+        {new Date(h.verified_at).toLocaleDateString(locale, {
           day: "2-digit",
           month: "short",
           year: "numeric",
@@ -180,7 +199,7 @@ export default function Quality() {
       </strong>
 
       <small>
-        {new Date(h.verified_at).toLocaleTimeString("en-US", {
+        {new Date(h.verified_at).toLocaleTimeString(locale, {
           hour: "2-digit",
           minute: "2-digit",
           timeZone: "Asia/Colombo",
@@ -189,7 +208,7 @@ export default function Quality() {
     </div>
   </td>
 
-  <td className="qa-log-crop">{h.crop}</td>
+  <td className="qa-log-crop">{translateCrop(h.crop)}</td>
 
   <td>{h.officer}</td>
 
@@ -198,12 +217,12 @@ export default function Quality() {
     <span
       className={`qa-grade-badge grade-${String(h.grade).toLowerCase()}`}
     >
-      Grade {h.grade}
+      {t("common.gradeLabel", { grade: h.grade })}
     </span>
   </td>
 
   <td className="qa-log-weight">
-    {Number(h.kg).toLocaleString()} kg
+    {Number(h.kg).toLocaleString()} {t("common.kg")}
   </td>
 
   <td>{h.moisture_pct}%</td>
@@ -212,7 +231,7 @@ export default function Quality() {
             </tbody>
           </table>
           {!harvests.some((h) => h.verified_at) && (
-            <p>No inspections recorded yet.</p>
+            <p>{t("qa.noInspectionsYet")}</p>
           )}
         </div>
       </section>
