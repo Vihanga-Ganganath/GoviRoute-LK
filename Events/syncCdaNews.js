@@ -4,6 +4,8 @@ const { pool } = require("../server/db/pool");
 
 const SOURCE_URL =
   "https://cda.gov.lk/web/index.php?option=com_content&view=article&id=25&Itemid=138&lang=en";
+const NCRTC_URL = "https://cinnamon.gov.lk/en/services/ncrtc";
+const NCRTC_SOURCE_NAME = "National Cinnamon Research and Training Center (NCRTC)";
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 30000;
 const USER_AGENT = "Mozilla/5.0 (compatible; GoviRouteNewsSync/1.0)";
@@ -15,11 +17,19 @@ function isCdaUrl(url) {
   );
 }
 
-async function fetchCdaUrl(rawUrl, headers) {
+function isNcrtcUrl(url) {
+  return (
+    url.protocol === "https:" &&
+    (url.hostname === "cinnamon.gov.lk" ||
+      url.hostname.endsWith(".cinnamon.gov.lk"))
+  );
+}
+
+async function fetchOfficialUrl(rawUrl, headers, isAllowedUrl) {
   let url = new URL(rawUrl);
 
   for (let redirects = 0; redirects <= 3; redirects += 1) {
-    if (!isCdaUrl(url)) throw Error("Refusing non-CDA URL: " + url.href);
+    if (!isAllowedUrl(url)) throw Error("Refusing unapproved source URL: " + url.href);
     const response = await fetch(url, {
       headers,
       redirect: "manual",
@@ -43,10 +53,14 @@ async function fetchCdaUrl(rawUrl, headers) {
 }
 
 async function getPosterUrls() {
-  const response = await fetchCdaUrl(SOURCE_URL, {
-    Accept: "text/html",
-    "User-Agent": USER_AGENT,
-  });
+  const response = await fetchOfficialUrl(
+    SOURCE_URL,
+    {
+      Accept: "text/html",
+      "User-Agent": USER_AGENT,
+    },
+    isCdaUrl,
+  );
   const $ = cheerio.load(await response.text());
   const article = $('div[itemprop="articleBody"]').first();
   const articleBody = article.length ? article : $("div.item-page").first();
@@ -68,10 +82,14 @@ async function getPosterUrls() {
 }
 
 async function getPosterImage(url) {
-  const response = await fetchCdaUrl(url, {
-    Accept: "image/jpeg,image/png,image/webp",
-    "User-Agent": USER_AGENT,
-  });
+  const response = await fetchOfficialUrl(
+    url,
+    {
+      Accept: "image/jpeg,image/png,image/webp",
+      "User-Agent": USER_AGENT,
+    },
+    isCdaUrl,
+  );
   const mimeType = response.headers
     .get("content-type")
     ?.split(";")[0]
@@ -187,6 +205,64 @@ async function saveNews(posterUrl, details) {
   return result.rows[0];
 }
 
+async function syncNcrtcTrainingPage() {
+  const existing = await pool.query(
+    `SELECT 1
+       FROM gov_agri_news
+      WHERE source_url = $1
+        AND ai_summaries ->> 'evergreen' = 'true'
+      LIMIT 1`,
+    [NCRTC_URL],
+  );
+  if (existing.rowCount) {
+    console.log("Already imported NCRTC training page.");
+    return;
+  }
+
+  const response = await fetchOfficialUrl(
+    NCRTC_URL,
+    {
+      Accept: "text/html",
+      "User-Agent": USER_AGENT,
+    },
+    isNcrtcUrl,
+  );
+  const $ = cheerio.load(await response.text());
+  const pageTitle = $("h1").first().text().trim();
+  const pageContent = $("main").text().replace(/\s+/g, " ").trim();
+  if (!/NCRTC Training Programs/i.test(pageTitle) || !pageContent)
+    throw Error("The NCRTC page did not contain the expected training content.");
+
+  const summaries = {
+    EN: "Free NCRTC training covers cinnamon peeling, cultivation, grading, processing, value addition, and GAP. Courses range from one to five days at the Matara centre, with mobile training available; contact NCRTC for current schedules and enrollment.",
+    SI: "කුරුඳු පීල් කිරීම, වගාව, ශ්‍රේණිගත කිරීම, සැකසීම, අගය එකතු කිරීම සහ GAP පිළිබඳ නොමිලේ පුහුණුව NCRTC මඟින් පවත්වයි. පාඨමාලා දින 1–5 අතර වන අතර මාතර මධ්‍යස්ථානයේ හෝ ජංගම පුහුණු ඒකකය මඟින් ලබාගත හැක; වර්තමාන කාලසටහන් සහ ලියාපදිංචිය සඳහා NCRTC අමතන්න.",
+    TA: "NCRTC இலவச இலவங்கப்பட்டை பயிற்சிகளை உரித்தல், பயிரிடுதல், தரப்படுத்துதல், பதப்படுத்துதல், மதிப்புக் கூட்டுதல் மற்றும் GAP ஆகியவற்றில் வழங்குகிறது. பயிற்சிகள் 1–5 நாட்கள் நடைபெறும்; மாத்தறை மையத்திலும் நடமாடும் பயிற்சி அலகு மூலமும் கிடைக்கும்; தற்போதைய அட்டவணை மற்றும் பதிவுக்கு NCRTC-ஐ தொடர்புகொள்ளவும்.",
+    source_name: NCRTC_SOURCE_NAME,
+    evergreen: true,
+  };
+  const result = await pool.query(
+    `INSERT INTO gov_agri_news
+       (title, source_url, raw_content, ai_summaries, published_date)
+     SELECT $1, $2, $3, $4::jsonb, CURRENT_DATE
+      WHERE NOT EXISTS (
+        SELECT 1
+          FROM gov_agri_news
+         WHERE source_url = $2
+           AND ai_summaries ->> 'evergreen' = 'true'
+      )
+     RETURNING news_id, title`,
+    [
+      "NCRTC Cinnamon Training Programmes",
+      NCRTC_URL,
+      pageContent.slice(0, 100000),
+      JSON.stringify(summaries),
+    ],
+  );
+  if (result.rows[0])
+    console.log("Saved NCRTC training page:", result.rows[0]);
+  else console.log("Already imported NCRTC training page.");
+}
+
 async function syncCdaNews() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw Error("Set GEMINI_API_KEY in server/.env.");
@@ -216,11 +292,18 @@ async function syncCdaNews() {
     }
   }
 
+  try {
+    await syncNcrtcTrainingPage();
+  } catch (error) {
+    console.error("Could not import NCRTC training page:", error.message);
+    failures.push(NCRTC_URL);
+  }
+
   console.log(
-    `CDA sync complete: ${imported} imported, ${skipped} already present, ${failures.length} failed.`,
+    `Government sync complete: ${imported} CDA posters imported, ${skipped} already present, ${failures.length} failed.`,
   );
   if (failures.length)
-    throw Error("One or more CDA posters could not be imported.");
+    throw Error("One or more government sources could not be imported.");
 }
 
 syncCdaNews()

@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "sync:cda": "node syncCdaNews.js"
+    "sync:cda": "node syncCdaNews.js",
+    "sync:gov-news": "node syncCdaNews.js"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

@@ -83,7 +83,8 @@ function getNewsDetails(summary) {
 }
 function NewsItem({ article, language }) {
   const [lang, setLang] = useState(language);
-  const details = getNewsDetails(article.EN || "");
+  const isEvergreen = article.ai_summaries?.evergreen === true;
+  const details = isEvergreen ? [] : getNewsDetails(article.EN || "");
   const isWebUrl = /^https?:\/\//i.test(article.source_url || "");
   const isPlaceholderUrl = /\.example(?:\/|$)/i.test(article.source_url || "");
   const sourceUrl =
@@ -91,13 +92,18 @@ function NewsItem({ article, language }) {
   const sourceLabel =
     article.ai_summaries?.source_name === "Coconut Development Authority (CDA)"
       ? "View original CDA portal"
-      : "View original source";
+      : article.ai_summaries?.source_name ===
+          "National Cinnamon Research and Training Center (NCRTC)"
+        ? "View NCRTC training programs"
+        : "View original source";
   return (
     <article className="story">
-      <small>
-        <CalendarDays size={13} />
-        {article.date}
-      </small>
+      {!isEvergreen && (
+        <small>
+          <CalendarDays size={13} />
+          {article.date}
+        </small>
+      )}
       <h3>{article.title}</h3>
       <div className="news-langs">
         {["EN", "SI", "TA"].map((l) => (
@@ -151,6 +157,11 @@ export default function Home({ lang, roleLabels }) {
   const [chosen, setCenter] = useState("Dambulla");
   const center = centers.includes(chosen) ? chosen : centers[0] || "";
   const rows = prices.filter((r) => r.economic_center === center);
+  const publishedNews = news.filter(
+    (article) =>
+      !/^(?:Test|Demo) bulletin(?:\s|$)/i.test(article.title || "") &&
+      !/\.example(?:\/|$)/i.test(article.source_url || ""),
+  );
   const t = copy[lang];
   return (
     <div className="home">
@@ -281,7 +292,7 @@ export default function Home({ lang, roleLabels }) {
               </p>
             </div>
           </div>
-          {!news.length && (
+          {!publishedNews.length && (
             <p>
               {loading
                 ? "Loading bulletins…"
@@ -290,7 +301,7 @@ export default function Home({ lang, roleLabels }) {
                   : "No published bulletins yet."}
             </p>
           )}
-          {news.map((n) => (
+          {publishedNews.map((n) => (
             <NewsItem key={n.news_id + lang} article={n} language={lang} />
           ))}
         </section>
