@@ -45,10 +45,36 @@ const copy = {
 };
 const cropImages = {
   cabbage: "/images/market-products/cabbage.jpg",
+  "cabbage (nuwara eliya)": "/images/market-products/cabbage.jpg",
   carrot: "/images/market-products/carrot.jpg",
   "green beans": "/images/market-products/green-beans.jpg",
   pumpkin: "/images/market-products/pumpkin.jpg",
   tomato: "/images/market-products/tomato.jpg",
+  beetroot: "/images/market-products/beetroot.jpg",
+  "beetroot (nuwara eliya)": "/images/market-products/beetroot.jpg",
+  knolkhol: "/images/market-products/knolkhol.jpg",
+  radish: "/images/market-products/radish.jpg",
+  leeks: "/images/market-products/leeks.jpg",
+  "ladies fingers": "/images/market-products/okra.jpg",
+  brinjals: "/images/market-products/brinjal.jpg",
+  capsicum: "/images/market-products/capsicum.jpg",
+  cucumber: "/images/market-products/cucumber.jpg",
+  "bitter gourd": "/images/market-products/bitter-gourd.jpg",
+  "snake gourd": "/images/market-products/snake-gourd.jpg",
+  drumstick: "/images/market-products/drumstick.jpg",
+  luffa: "/images/market-products/luffa.jpg",
+  "long beans": "/images/market-products/long-beans.jpg",
+  "ash plantains": "/images/market-products/ash-plantain.jpg",
+  "green chillies": "/images/market-products/green-chillies.jpg",
+  lime: "/images/market-products/lime.jpg",
+  "sweet potato": "/images/market-products/sweet-potato.jpg",
+  manioc: "/images/market-products/cassava.jpg",
+  eggplant: "/images/market-products/brinjal.jpg",
+  "potato (imported)": "/images/market-products/potato.jpg",
+  "potato (welimada)": "/images/market-products/potato.jpg",
+  "potato (nuwaraeliya)": "/images/market-products/potato.jpg",
+  "big onion (imported)": "/images/market-products/onion.jpg",
+  "big onion (local)": "/images/market-products/onion.jpg",
 };
 const monthPattern =
   "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
@@ -314,14 +340,14 @@ export default function Home({ lang, roleLabels }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => {
+              {rows.map((r) => {
                 const min = +r.min_price_lkr,
                   max = +r.max_price_lkr;
                 const cropImage =
                   cropImages[r.crop_type?.trim().toLowerCase()] ||
                   "/images/farmer-harvest.jpg";
                 return (
-                  <tr key={i}>
+                  <tr key={r.crop_type}>
                     <td>
                       <div className="commodity-product">
                         <img
@@ -342,6 +368,21 @@ export default function Home({ lang, roleLabels }) {
               })}
             </tbody>
           </table>
+          <p className="market-source">
+            Only vegetables with a reported price for this center are listed.{" "}
+            Source:{" "}
+            <a
+              href={
+                rows[0]?.source_url || "https://www.harti.gov.lk/daily-price.php"
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {rows[0]?.price_date
+                ? `HARTI daily bulletin (${formatNewsDate(rows[0].price_date)})`
+                : "HARTI daily price reports"}
+            </a>
+          </p>
           {!rows.length && (
             <p>
               {loading

@@ -48,7 +48,7 @@ publicGet(
   async () =>
     (
       await pool.query(
-        "SELECT * FROM market_prices m WHERE price_date=(SELECT max(price_date) FROM market_prices WHERE economic_center=m.economic_center) ORDER BY economic_center,crop_type",
+        "SELECT price_id,economic_center,crop_type,min_price_lkr,max_price_lkr,price_date::text AS price_date,source_url FROM market_prices m WHERE price_date=(SELECT max(price_date) FROM market_prices WHERE economic_center=m.economic_center) ORDER BY economic_center,crop_type",
       )
     ).rows,
 );
