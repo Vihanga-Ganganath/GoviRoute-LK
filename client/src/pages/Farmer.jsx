@@ -32,18 +32,20 @@ import {
   contributionPayouts,
 } from "../services/platform";
 import { crops, positions, hubs, hubCatalog, nearestHub } from "../services/geography";
-const tabs = [
-  "Register Harvest",
-  "My Listings & Export Contributions",
-  "Agri-Resource Sharing Hub",
-];
-const options = (list) => list.map((x) => <option key={x}>{x}</option>);
+import { useLanguage } from "../translations/LanguageContext";
+
+const tabKeys = ["register", "listings", "resources"];
 function Register({ run, onSaved }) {
   const { actor, harvests } = usePlatform();
+  const { t, translateCrop, translateDistrict, translateHub } = useLanguage();
   const homeDistrict = positions[actor?.district] ? actor.district : "Matale";
   const [channel, setChannel] = useState("Local Marketplace"),
     [district, setDistrict] = useState(homeDistrict);
   const local = channel === "Local Marketplace";
+  const channelItems = [
+    { value: "Local Marketplace", label: t("channels.Local Marketplace") },
+    { value: "Export Hub", label: t("channels.Export Hub") },
+  ];
   function submit(e) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget));
@@ -59,17 +61,17 @@ function Register({ run, onSaved }) {
             : positions[d.district],
           channel,
         }),
-      "Harvest submitted for QA verification.",
+      t("farmer.register.submittedMessage"),
       onSaved,
     );
   }
   return (
     <section className={local ? "harvest-register-layout" : "harvest-register-layout hub-split"}>
   <div className="panel form-panel harvest-register-form">
-      <h2>Register Harvest</h2>
-      <p>Choose where to send your harvest for verification.</p>
+      <h2>{t("farmer.register.title")}</h2>
+      <p>{t("farmer.register.subtitle")}</p>
       <Tabs
-        items={["Local Marketplace", "Export Hub"]}
+        items={channelItems}
         value={channel}
         onChange={(v) => {
           setChannel(v);
@@ -77,10 +79,16 @@ function Register({ run, onSaved }) {
         }}
       />
       <form onSubmit={submit} className="form-grid" key={channel}>
-        <Field label="Crop">
-          <select name="crop">{options(local ? crops : crops.slice(4))}</select>
+        <Field label={t("farmer.register.crop")}>
+          <select name="crop">
+            {(local ? crops : crops.slice(4)).map((c) => (
+              <option key={c} value={c}>
+                {translateCrop(c)}
+              </option>
+            ))}
+          </select>
         </Field>
-        <Field label="Harvest weight (kg)">
+        <Field label={t("farmer.register.weight")}>
           <input
             required
             type="number"
@@ -90,7 +98,7 @@ function Register({ run, onSaved }) {
             name="kg"
           />
         </Field>
-        <Field label={local ? "District" : "Export hub"}>
+        <Field label={local ? t("farmer.register.district") : t("farmer.register.exportHub")}>
           <select
             name="district"
             value={district}
@@ -98,20 +106,23 @@ function Register({ run, onSaved }) {
           >
             {Object.keys(local ? positions : hubs).map((d) => (
               <option key={d} value={d}>
-                {local ? d : hubs[d]}
+                {local ? translateDistrict(d) : translateHub(hubs[d])}
               </option>
             ))}
           </select>
         </Field>
         {local && (
           <>
-            <Field label="Price (LKR/kg)">
+            <Field label={t("farmer.register.price")}>
               <input name="price" required type="number" min=".01" step=".01" />
             </Field>
-            {["Latitude", "Longitude"].map((label, i) => (
-              <Field label={label} key={label + district}>
+            {[
+              ["Latitude", t("farmer.register.latitude")],
+              ["Longitude", t("farmer.register.longitude")],
+            ].map(([nameKey, label], i) => (
+              <Field label={label} key={nameKey + district}>
                 <input
-                  name={label.toLowerCase()}
+                  name={nameKey.toLowerCase()}
                   required
                   type="number"
                   step="any"
@@ -125,11 +136,13 @@ function Register({ run, onSaved }) {
         )}
         {local && <div className="full form-hint">
           <MapPin size={16} />
-          Nearest consolidation hub · {hubs[nearestHub(district)]}
+          {t("farmer.register.nearestHubHint", {
+            hub: translateHub(hubs[nearestHub(district)]),
+          })}
         </div>}
         <div className="full">
           <button className="btn" disabled={!actor}>
-            Submit for QA
+            {t("farmer.register.submitForQa")}
           </button>
         </div>
            </form>
@@ -139,20 +152,17 @@ function Register({ run, onSaved }) {
     {local ? <aside className="harvest-journey">
       <div className="harvest-journey-content">
         <span className="harvest-journey-eyebrow">
-          FROM FARM TO MARKET
+          {t("farmer.register.journeyEyebrow")}
         </span>
 
-        <h2>Harvest Journey</h2>
+        <h2>{t("farmer.register.journeyTitle")}</h2>
 
-        <p>
-          Every harvest begins with dedication.
-          Every journey creates opportunity.
-        </p>
+        <p>{t("farmer.register.journeyText")}</p>
 
         <div className="harvest-journey-steps">
-          <span>01 — Register</span>
-          <span>02 — Verify</span>
-          <span>03 — Connect</span>
+          <span>{t("farmer.register.step1")}</span>
+          <span>{t("farmer.register.step2")}</span>
+          <span>{t("farmer.register.step3")}</span>
         </div>
       </div>
     </aside> : <HubMap record={hubCatalog.find(h => h.town === district)} farms={harvests.filter(h => h.farmer_id === actor?.user_id)} directions />}
@@ -160,6 +170,7 @@ function Register({ run, onSaved }) {
   );
 }
 function Listings({ harvests, lots, actor, run }) {
+  const { t, translateCrop, translateChannel, translateStatus } = useLanguage();
   // Retrieve harvests belonging to the current farmer
   const myHarvests = harvests.filter(
     (h) => actor && h.farmer_id === actor.user_id
@@ -175,20 +186,20 @@ function Listings({ harvests, lots, actor, run }) {
     0
   );
 
+  const journeySteps = t("farmer.listings.steps");
+
   return (
     <section className="panel harvest-portfolio">
 
       {/* Portfolio introduction */}
       <div className="portfolio-header">
         <span className="portfolio-eyebrow">
-          GOVIROUTE / HARVEST PORTFOLIO
+          {t("farmer.listings.eyebrow")}
         </span>
 
-        <h2>Your harvest. Your progress.</h2>
+        <h2>{t("farmer.listings.title")}</h2>
 
-        <p>
-          Track your harvests from the farm to the marketplace.
-        </p>
+        <p>{t("farmer.listings.subtitle")}</p>
       </div>
 
       {/* Portfolio summary cards */}
@@ -198,7 +209,7 @@ function Listings({ harvests, lots, actor, run }) {
           <div className="portfolio-stat-icon">
             <Wheat size={24} />
           </div>
-          <span>Total listings</span>
+          <span>{t("farmer.listings.totalListings")}</span>
           <strong>
             {String(myHarvests.length).padStart(2, "0")}
           </strong>
@@ -208,7 +219,7 @@ function Listings({ harvests, lots, actor, run }) {
           <div className="portfolio-stat-icon">
             <PackageCheck size={24} />
           </div>
-          <span>Export contributions</span>
+          <span>{t("farmer.listings.exportContributions")}</span>
           <strong>
             {String(exportContributions).padStart(2, "0")}
           </strong>
@@ -218,8 +229,10 @@ function Listings({ harvests, lots, actor, run }) {
           <div className="portfolio-stat-icon">
             <Scale size={24} />
           </div>
-          <span>Total weight</span>
-          <strong>{totalWeight.toLocaleString()} kg</strong>
+          <span>{t("farmer.listings.totalWeight")}</span>
+          <strong>
+            {totalWeight.toLocaleString()} {t("common.kg")}
+          </strong>
         </article>
 
       </div>
@@ -227,12 +240,12 @@ function Listings({ harvests, lots, actor, run }) {
       {/* Harvest activity heading */}
       <div className="portfolio-activity-header">
         <div>
-          <h3>Harvest activity</h3>
-          <p>Manage and monitor your harvest contributions.</p>
+          <h3>{t("farmer.listings.activityTitle")}</h3>
+          <p>{t("farmer.listings.activitySubtitle")}</p>
         </div>
 
         <span className="portfolio-count">
-          {myHarvests.length} listings
+          {t("farmer.listings.listingsCount", { count: myHarvests.length })}
         </span>
       </div>
 
@@ -267,17 +280,19 @@ function Listings({ harvests, lots, actor, run }) {
                 </div>
 
                 <div className="portfolio-crop-info">
-                  <h3>{h.crop}</h3>
+                  <h3>{translateCrop(h.crop)}</h3>
 
                   <p>
                     <Globe2 size={15} />
-                    {destination}
+                    {translateChannel(destination)}
                   </p>
                 </div>
 
                 <div className="portfolio-card-status">
-                  <Badge>{{ BOOKED: "Booked by agent", AVAILABLE: "Available", PENDING_QA: "Pending QA", POOLED: "Pooled in Export Hub", SOLD: "Sold" }[h.status] || h.status}</Badge>
-                  <strong>{h.kg} kg</strong>
+                  <Badge status={h.status}>{translateStatus(h.status)}</Badge>
+                  <strong>
+                    {h.kg} {t("common.kg")}
+                  </strong>
                 </div>
 
               </div>
@@ -286,14 +301,14 @@ function Listings({ harvests, lots, actor, run }) {
               <div className="portfolio-journey">
 
                 <span className="portfolio-section-label">
-                  HARVEST JOURNEY
+                  {t("farmer.listings.journeyLabel")}
                 </span>
 
                 <div className="portfolio-steps">
-                  {["Registered", "Processing", "Final stage"].map(
+                  {journeySteps.map(
                     (label, i) => (
                       <div
-                        key={label}
+                        key={i}
                         className={`portfolio-step ${
                           i <= stage ? "complete" : ""
                         }`}
@@ -318,21 +333,27 @@ function Listings({ harvests, lots, actor, run }) {
               <div className="portfolio-payout">
 
                 <span className="portfolio-section-label">
-                  {h.channel === "Local Marketplace" ? "LOCAL MARKETPLACE PAYOUT" : "POOL SHARE / PAYOUT"}
+                  {h.channel === "Local Marketplace"
+                    ? t("farmer.listings.localPayoutLabel")
+                    : t("farmer.listings.poolPayoutLabel")}
                 </span>
 
                 {h.channel === "Local Marketplace" ? (
-                  h.allocated_payout_lkr != null ? <p><strong>{money(h.allocated_payout_lkr)}</strong> · Payout allocated</p>
-                    : h.status === "AVAILABLE" && !h.price ? (
+                  h.allocated_payout_lkr != null ? (
+                    <p>
+                      <strong>{money(h.allocated_payout_lkr)}</strong> ·{" "}
+                      {t("farmer.listings.payoutAllocated")}
+                    </p>
+                  ) : h.status === "AVAILABLE" && !h.price ? (
                       <form onSubmit={e => {
                         e.preventDefault();
                         const price = new FormData(e.currentTarget).get("price");
-                        run(() => platform.priceListing(h.id, price), "Listing price saved.");
+                        run(() => platform.priceListing(h.id, price), t("farmer.listings.priceSaved"));
                       }}>
-                        <Field label="Price per kg (LKR)"><input name="price" type="number" min="0.01" max="99999999.99" step="0.01" required /></Field>
-                        <button className="btn">Set price for booking</button>
+                        <Field label={t("farmer.listings.pricePerKg")}><input name="price" type="number" min="0.01" max="99999999.99" step="0.01" required /></Field>
+                        <button className="btn">{t("farmer.listings.setPriceBtn")}</button>
                       </form>
-                    ) : <p>Awaiting agent booking</p>
+                    ) : <p>{t("farmer.listings.awaitingBooking")}</p>
                 ) : h.status === "POOLED"
                   ? lots
                       .filter((l) =>
@@ -366,19 +387,23 @@ function Listings({ harvests, lots, actor, run }) {
           <strong>
             {(part.share * 100).toFixed(1)}%
           </strong>
-          <span>Pool share</span>
+          <span>{t("farmer.listings.poolShare")}</span>
         </div>
       </div>
 
       <div className="portfolio-share-info">
-        <span>Export contribution</span>
-        <h4>{l.crop} lot</h4>
+        <span>{t("farmer.listings.exportContribution")}</span>
+        <h4>
+          {t("farmer.listings.cropLot", {
+            crop: translateCrop(l.crop),
+          })}
+        </h4>
 
         <div className="portfolio-payout-status">
           <Clock size={15} />
           {l.sale
             ? money(part.amount)
-            : "Awaiting sale"}
+            : t("farmer.listings.awaitingSale")}
         </div>
       </div>
     </div>
@@ -406,8 +431,8 @@ function Listings({ harvests, lots, actor, run }) {
       {myHarvests.length === 0 && (
         <div className="portfolio-empty">
           <Wheat size={38} />
-          <h3>No harvest listings yet</h3>
-          <p>Your registered harvests will appear here.</p>
+          <h3>{t("farmer.listings.emptyTitle")}</h3>
+          <p>{t("farmer.listings.emptySubtitle")}</p>
         </div>
       )}
 
@@ -416,6 +441,15 @@ function Listings({ harvests, lots, actor, run }) {
 }
 
 function Resources({ state, run }) {
+  const {
+    t,
+    locale,
+    translateDistrict,
+    translateResourceType,
+    translateUnit,
+    translateStatus,
+    translateMessage,
+  } = useLanguage();
   const [activeTab, setActiveTab] = useState("marketplace");
   // Manage the resource availability calendar
  const [availabilityModal, setAvailabilityModal] = useState(null);
@@ -591,7 +625,9 @@ const filteredBookings = myBookings.filter((b) => {
       else await platform.reserve(modal.id, d.start, d.end, hours);
       run(
         () => {},
-        modal === "new" ? "Resource listed." : "Resource booking confirmed.",
+        modal === "new"
+          ? t("farmer.resources.formModal.listedMsg")
+          : t("farmer.resources.formModal.bookedMsg"),
       );
       setModal(null);
     } catch (err) {
@@ -625,7 +661,7 @@ async function handleEditResource(e) {
     });
 
     // Display a success message and close the modal
-    run(() => {}, "Resource updated successfully.");
+    run(() => {}, t("farmer.resources.editModal.successMsg"));
     setEditResourceModal(null);
 
   } catch (err) {
@@ -653,7 +689,7 @@ async function handleDeleteResource() {
   try {
     await platform.deleteResource(deleteResourceModal.id);
 
-    run(() => {}, "Resource deleted successfully.");
+    run(() => {}, t("farmer.resources.deleteModal.successMsg"));
 
     setDeleteResourceModal(null);
   } catch (err) {
@@ -672,11 +708,11 @@ async function handleDeleteResource() {
     run(
       () => {},
       r.is_available
-        ? "Resource marked as unavailable."
-        : "Resource marked as available."
+        ? t("farmer.resources.myResources.markedUnavailable")
+        : t("farmer.resources.myResources.markedAvailable")
     );
   } catch (err) {
-    window.alert(err.message);
+    window.alert(translateMessage(err.message));
   }
 }
   async function handleCancelBooking() {
@@ -688,7 +724,7 @@ async function handleDeleteResource() {
   try {
     await platform.cancelBooking(cancelBookingModal.booking_id);
 
-    run(() => {}, "Booking cancelled successfully.");
+    run(() => {}, t("farmer.resources.cancelModal.successMsg"));
 
     setCancelBookingModal(null);
   } catch (err) {
@@ -774,8 +810,8 @@ function getCalendarDayStatus(date) {
     </div>
 
     <div className="resource-heading-text">
-      <h2>Agri-Resource Sharing Hub</h2>
-      <p>Share resources. Grow together.</p>
+      <h2>{t("farmer.resources.title")}</h2>
+      <p>{t("farmer.resources.subtitle")}</p>
     </div>
   </div>
 
@@ -785,7 +821,7 @@ function getCalendarDayStatus(date) {
     onClick={() => open("new")}
   >
     <Plus size={19} />
-    List a resource
+    {t("farmer.resources.listResourceBtn")}
   </button>
 </div>
 
@@ -797,7 +833,7 @@ function getCalendarDayStatus(date) {
     onClick={() => setActiveTab("marketplace")}
   >
     <Store size={20} />
-    <span>Marketplace</span>
+    <span>{t("farmer.resources.tabs.marketplace")}</span>
   </button>
 
   <button
@@ -806,7 +842,7 @@ function getCalendarDayStatus(date) {
     onClick={() => setActiveTab("bookings")}
   >
     <CalendarDays size={20} />
-    <span>My Bookings</span>
+    <span>{t("farmer.resources.tabs.bookings")}</span>
   </button>
 
   <button
@@ -815,7 +851,7 @@ function getCalendarDayStatus(date) {
     onClick={() => setActiveTab("myResources")}
   >
     <Layers size={20} />
-    <span>My Listed Resources</span>
+    <span>{t("farmer.resources.tabs.myResources")}</span>
   </button>
 
   <button
@@ -824,7 +860,7 @@ function getCalendarDayStatus(date) {
     onClick={() => setActiveTab("incoming")}
   >
     <CalendarCheck size={20} />
-    <span>Incoming Bookings</span>
+    <span>{t("farmer.resources.tabs.incoming")}</span>
   </button>
 </div>
      {activeTab === "marketplace" && (
@@ -834,25 +870,35 @@ function getCalendarDayStatus(date) {
     <Search size={20} className="resource-search-icon" />
     <input
       type="search"
-      placeholder="Search resources..."
-      aria-label="Search resources"
+      placeholder={t("farmer.resources.searchPlaceholder")}
+      aria-label={t("farmer.resources.searchAriaLabel")}
       value={search}
       onChange={(e) => setSearch(e.target.value)}
     />
   </div>
         <select
-          aria-label="Resource district"
+          aria-label={t("farmer.resources.districtAriaLabel")}
           value={district}
           onChange={(e) => setDistrict(e.target.value)}
         >
-          {options(["All districts", ...Object.keys(positions)])}
+          <option value="All districts">{t("common.allDistricts")}</option>
+          {Object.keys(positions).map((d) => (
+            <option key={d} value={d}>
+              {translateDistrict(d)}
+            </option>
+          ))}
         </select>
         <select
-          aria-label="Resource type"
+          aria-label={t("farmer.resources.typeAriaLabel")}
           value={type}
           onChange={(e) => setType(e.target.value)}
         >
-          {options(["All types", "Equipment", "Labour"])}
+          <option value="All types">{t("common.allTypes")}</option>
+          {["Equipment", "Labour"].map((rt) => (
+            <option key={rt} value={rt}>
+              {translateResourceType(rt)}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -864,7 +910,7 @@ function getCalendarDayStatus(date) {
     const ownerName =
       state.users.find(
         (u) => u.user_id === r.owner_id
-      )?.full_name || "Resource owner";
+      )?.full_name || t("farmer.resources.defaultOwner");
 
     // Retrieve non-cancelled resource bookings
     const resourceBookings = state.bookings.filter(
@@ -901,22 +947,22 @@ function getCalendarDayStatus(date) {
           >
             <i />
             {r.is_available
-              ? "Available"
-              : "Unavailable"}
+              ? t("farmer.resources.available")
+              : t("farmer.resources.unavailable")}
           </span>
         </div>
 
         {/* Resource identity and location */}
         <div className="marketplace-card-info">
           <span className="marketplace-category">
-            {r.type}
+            {translateResourceType(r.type)}
           </span>
 
           <h3>{r.name}</h3>
 
           <p className="marketplace-location">
             <MapPin size={15} />
-            {r.district}
+            {translateDistrict(r.district)}
           </p>
         </div>
 
@@ -927,18 +973,18 @@ function getCalendarDayStatus(date) {
           </div>
 
           <div>
-            <span>Listed by</span>
+            <span>{t("farmer.resources.listedBy")}</span>
             <strong>{ownerName}</strong>
           </div>
         </div>
 
         {/* Resource rental price */}
         <div className="marketplace-price">
-          <span>Rental rate</span>
+          <span>{t("farmer.resources.rentalRate")}</span>
 
           <div>
             <strong>{money(r.rate)}</strong>
-            <small> / {r.unit}</small>
+            <small> / {translateUnit(r.unit)}</small>
           </div>
         </div>
          
@@ -949,7 +995,7 @@ function getCalendarDayStatus(date) {
   onClick={() => openAvailability(r)}
 >
   <CalendarDays size={18} />
-  <span>View availability</span>
+  <span>{t("farmer.resources.viewAvailability")}</span>
   <ArrowUpRight size={16} />
 </button>
 
@@ -960,7 +1006,7 @@ function getCalendarDayStatus(date) {
           onClick={() => open(r)}
           disabled={!r.is_available}
         >
-          <span>Book resource</span>
+          <span>{t("farmer.resources.bookResource")}</span>
           <span aria-hidden="true">→</span>
         </button>
 
@@ -969,7 +1015,7 @@ function getCalendarDayStatus(date) {
     );
   })}
 </div>
-      {!resources.length && <p>No resources match these filters.</p>}
+      {!resources.length && <p>{t("farmer.resources.noMatchingResources")}</p>}
         </>
 )}
 {/* Resource availability calendar modal */}
@@ -982,28 +1028,28 @@ function getCalendarDayStatus(date) {
       className="availability-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Resource availability"
+      aria-label={t("farmer.resources.calendar.ariaLabel")}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Calendar header */}
       <div className="availability-header">
         <div>
           <span className="availability-subtitle">
-            RESOURCE AVAILABILITY
+            {t("farmer.resources.calendar.subtitle")}
           </span>
 
           <h2>{availabilityModal.name}</h2>
 
           <p>
             {money(availabilityModal.rate)} /{" "}
-            {availabilityModal.unit}
+            {translateUnit(availabilityModal.unit)}
           </p>
         </div>
 
         <button
           type="button"
           className="availability-close"
-          aria-label="Close calendar"
+          aria-label={t("farmer.resources.calendar.closeAriaLabel")}
           onClick={() => setAvailabilityModal(null)}
         >
           ×
@@ -1014,14 +1060,14 @@ function getCalendarDayStatus(date) {
       <div className="availability-navigation">
         <button
           type="button"
-          aria-label="Previous month"
+          aria-label={t("farmer.resources.calendar.prevMonthAriaLabel")}
           onClick={() => changeCalendarMonth(-1)}
         >
           ‹
         </button>
 
         <h3>
-          {calendarMonth.toLocaleDateString("en-GB", {
+          {calendarMonth.toLocaleDateString(locale, {
             month: "long",
             year: "numeric",
           })}
@@ -1029,7 +1075,7 @@ function getCalendarDayStatus(date) {
 
         <button
           type="button"
-          aria-label="Next month"
+          aria-label={t("farmer.resources.calendar.nextMonthAriaLabel")}
           onClick={() => changeCalendarMonth(1)}
         >
           ›
@@ -1038,11 +1084,11 @@ function getCalendarDayStatus(date) {
 
       {/* Calendar weekdays */}
       <div className="availability-calendar-grid">
-        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
-          (day) => (
+        {t("farmer.resources.calendar.weekdays").map(
+          (day, idx) => (
             <div
               className="availability-weekday"
-              key={day}
+              key={idx}
             >
               {day}
             </div>
@@ -1082,12 +1128,12 @@ const isToday =
             <div
               key={formatCalendarDate(date)}
               className={`availability-day ${status} ${isToday ? "today" : ""}`}
-              title={`${formatCalendarDate(date)}: ${status}`}
+              title={`${formatCalendarDate(date)}: ${t(`farmer.resources.calendar.statuses.${status}`)}`}
             >
               {index + 1}
               {isToday && (
   <small className="availability-today-label">
-    Today
+    {t("farmer.resources.calendar.today")}
   </small>
 )}
             </div>
@@ -1099,22 +1145,22 @@ const isToday =
       <div className="availability-legend">
         <span>
           <i className="available" />
-          Available
+          {t("farmer.resources.calendar.statuses.available")}
         </span>
 
         <span>
           <i className="booked" />
-          Booked
+          {t("farmer.resources.calendar.statuses.booked")}
         </span>
 
         <span>
           <i className="past" />
-          Past dates
+          {t("farmer.resources.calendar.statuses.past")}
         </span>
 
         <span>
           <i className="unavailable" />
-          Unavailable
+          {t("farmer.resources.calendar.statuses.unavailable")}
         </span>
       </div>
 
@@ -1122,9 +1168,7 @@ const isToday =
       <div className="availability-note">
         <CalendarDays size={18} />
 
-        <p>
-          Check available dates before booking this resource.
-        </p>
+        <p>{t("farmer.resources.calendar.note")}</p>
       </div>
 
       {/* Close the calendar */}
@@ -1133,7 +1177,7 @@ const isToday =
         className="availability-done"
         onClick={() => setAvailabilityModal(null)}
       >
-        Done
+        {t("farmer.resources.calendar.done")}
       </button>
     </div>
   </div>
@@ -1141,35 +1185,35 @@ const isToday =
 
 {activeTab === "bookings" && (
   <div className="my-bookings">
-    <h3>My Resource Bookings</h3>
-    <p>View and manage your resource bookings.</p>
+    <h3>{t("farmer.resources.bookings.title")}</h3>
+    <p>{t("farmer.resources.bookings.subtitle")}</p>
 
 <div className="booking-summary">
   <div className="booking-summary-card">
     <CalendarDays size={24} />
-    <span>Total bookings</span>
+    <span>{t("farmer.resources.bookings.totalBookings")}</span>
     <strong>{totalBookings}</strong>
   </div>
 
   <div className="booking-summary-card">
     <Clock size={24} />
-    <span>Upcoming</span>
+    <span>{t("farmer.resources.bookings.upcoming")}</span>
     <strong>{upcomingBookings}</strong>
   </div>
 
   <div className="booking-summary-card">
     <CircleCheck size={24} />
-    <span>Completed</span>
+    <span>{t("farmer.resources.bookings.completed")}</span>
     <strong>{completedBookings}</strong>
   </div>
 </div>
 
 
     {myBookings.length === 0 && (
-      <p>You have no resource bookings yet.</p>
+      <p>{t("farmer.resources.bookings.empty")}</p>
     )}
     <div className="booking-toolbar">
-  <h3>Booking history</h3>
+  <h3>{t("farmer.resources.bookings.historyTitle")}</h3>
 
   <div className="booking-filters">
     <div className="resource-search">
@@ -1177,30 +1221,30 @@ const isToday =
 
       <input
         type="search"
-        placeholder="Search bookings..."
-        aria-label="Search bookings"
+        placeholder={t("farmer.resources.bookings.searchPlaceholder")}
+        aria-label={t("farmer.resources.bookings.searchAriaLabel")}
         value={bookingSearch}
         onChange={(e) => setBookingSearch(e.target.value)}
       />
     </div>
 
     <select
-      aria-label="Filter bookings"
+      aria-label={t("farmer.resources.bookings.filterAriaLabel")}
       value={bookingFilter}
       onChange={(e) => setBookingFilter(e.target.value)}
     >
-      <option value="all">All bookings</option>
-      <option value="upcoming">Upcoming</option>
-      <option value="ongoing">Ongoing</option>
-      <option value="completed">Completed</option>
-      <option value="cancelled">Cancelled</option>
+      <option value="all">{t("farmer.resources.bookings.filters.all")}</option>
+      <option value="upcoming">{t("farmer.resources.bookings.filters.upcoming")}</option>
+      <option value="ongoing">{t("farmer.resources.bookings.filters.ongoing")}</option>
+      <option value="completed">{t("farmer.resources.bookings.filters.completed")}</option>
+      <option value="cancelled">{t("farmer.resources.bookings.filters.cancelled")}</option>
     </select>
   </div>
 </div>
 
 {myBookings.length > 0 && filteredBookings.length === 0 && (
   <p className="booking-no-results">
-    No matching bookings found.
+    {t("farmer.resources.bookings.noMatches")}
   </p>
 )}
 
@@ -1224,24 +1268,25 @@ const isToday =
     </div>
 
     <div className="booking-info">
-      <h3>{resource?.name || "Resource"}</h3>
+      <h3>{resource?.name || t("farmer.resources.bookings.defaultResource")}</h3>
       <p>
         <MapPin size={14} />
-        {resource?.district} · {resource?.type}
+        {translateDistrict(resource?.district)} ·{" "}
+        {translateResourceType(resource?.type)}
       </p>
     </div>
 
     <span className={`booking-status ${(b.status || "unknown").toLowerCase()}`}>
-  {b.status || "Unknown"}
+  {translateStatus(b.status || "UNKNOWN")}
 </span>
   </div>
 
   <div className="booking-details">
     <div className="booking-dates">
       <div>
-        <span>Start date</span>
+        <span>{t("farmer.resources.bookings.startDate")}</span>
         <strong>
-          {new Date(b.start).toLocaleDateString("en-GB", {
+          {new Date(b.start).toLocaleDateString(locale, {
             day: "numeric",
             month: "short",
             year: "numeric",
@@ -1251,9 +1296,9 @@ const isToday =
       </div>
 
       <div>
-        <span>End date</span>
+        <span>{t("farmer.resources.bookings.endDate")}</span>
         <strong>
-          {new Date(b.end).toLocaleDateString("en-GB", {
+          {new Date(b.end).toLocaleDateString(locale, {
             day: "numeric",
             month: "short",
             year: "numeric",
@@ -1264,16 +1309,18 @@ const isToday =
     </div>
 
     <div className="booking-duration">
-      <span>Rental duration</span>
+      <span>{t("farmer.resources.bookings.rentalDuration")}</span>
       <strong>
-        {1 + (Date.parse(b.end) - Date.parse(b.start)) / 86400000} days
+        {t("common.daysCount", {
+          count: 1 + (Date.parse(b.end) - Date.parse(b.start)) / 86400000,
+        })}
       </strong>
     </div>
   </div>
 
  <div className="booking-footer">
   <div>
-    <span>Total booking cost</span>
+    <span>{t("farmer.resources.bookings.totalCost")}</span>
     <h3>{money(Number(b.cost))}</h3>
   </div>
 
@@ -1287,7 +1334,7 @@ const isToday =
   setCancelBookingModal(b);
 }}
       >
-        Cancel Booking
+        {t("farmer.resources.bookings.cancelBooking")}
       </button>
     )}
 </div>
@@ -1301,32 +1348,32 @@ const isToday =
 {/* Incoming bookings section */}
 {activeTab === "incoming" && (
   <div className="incoming-bookings">
-    <h3>Incoming Bookings</h3>
-    <p>View bookings received for your listed resources.</p>
+    <h3>{t("farmer.resources.incoming.title")}</h3>
+    <p>{t("farmer.resources.incoming.subtitle")}</p>
 
     {/* Incoming booking summary cards */}
 <div className="booking-summary">
   <div className="booking-summary-card">
     <CalendarDays size={24} />
-    <span>Total bookings</span>
+    <span>{t("farmer.resources.incoming.totalBookings")}</span>
     <strong>{totalIncomingBookings}</strong>
   </div>
 
   <div className="booking-summary-card">
     <Clock size={24} />
-    <span>Upcoming</span>
+    <span>{t("farmer.resources.incoming.upcoming")}</span>
     <strong>{upcomingIncomingBookings}</strong>
   </div>
 
   <div className="booking-summary-card">
     <CircleCheck size={24} />
-    <span>Completed</span>
+    <span>{t("farmer.resources.incoming.completed")}</span>
     <strong>{completedIncomingBookings}</strong>
   </div>
 </div>
 {/* Search and filter incoming bookings */}
 <div className="booking-toolbar">
-  <h3>Received bookings</h3>
+  <h3>{t("farmer.resources.incoming.receivedTitle")}</h3>
 
   <div className="booking-filters">
     <div className="resource-search">
@@ -1334,26 +1381,32 @@ const isToday =
 
       <input
         type="search"
-        placeholder="Search incoming bookings..."
-        aria-label="Search incoming bookings"
+        placeholder={t("farmer.resources.incoming.searchPlaceholder")}
+        aria-label={t("farmer.resources.incoming.searchAriaLabel")}
         value={incomingSearch}
         onChange={(e) => setIncomingSearch(e.target.value)}
       />
     </div>
 
     <select
-      aria-label="Filter incoming bookings"
+      aria-label={t("farmer.resources.incoming.filterAriaLabel")}
       value={incomingFilter}
       onChange={(e) => setIncomingFilter(e.target.value)}
     >
-      <option value="all">All bookings</option>
-      <option value="upcoming">Upcoming</option>
-      <option value="ongoing">Ongoing</option>
-      <option value="completed">Completed</option>
-      <option value="cancelled">Cancelled</option>
+      <option value="all">{t("farmer.resources.bookings.filters.all")}</option>
+      <option value="upcoming">{t("farmer.resources.bookings.filters.upcoming")}</option>
+      <option value="ongoing">{t("farmer.resources.bookings.filters.ongoing")}</option>
+      <option value="completed">{t("farmer.resources.bookings.filters.completed")}</option>
+      <option value="cancelled">{t("farmer.resources.bookings.filters.cancelled")}</option>
     </select>
   </div>
 </div>
+
+{incomingBookings.length > 0 && filteredIncomingBookings.length === 0 && (
+  <p className="booking-no-results">
+    {t("farmer.resources.incoming.noMatches")}
+  </p>
+)}
 
 {/* Display bookings received for owned resources */}
 <div className="incoming-booking-grid">
@@ -1379,35 +1432,36 @@ const isToday =
             <h4>{resource.name}</h4>
             <p>
               <MapPin size={14} />
-              {resource.district} · {resource.type}
+              {translateDistrict(resource.district)} ·{" "}
+              {translateResourceType(resource.type)}
             </p>
           </div>
 
-          <Badge>{b.status}</Badge>
+          <Badge status={b.status}>{translateStatus(b.status)}</Badge>
         </div>
 
         {/* Display the farmer who made the booking */}
         <div className="incoming-farmer">
           <Users size={20} />
           <div>
-            <span>Booked by</span>
-            <strong>{b.farmer_name || "Unknown farmer"}</strong>
+            <span>{t("farmer.resources.incoming.bookedBy")}</span>
+            <strong>{b.farmer_name || t("farmer.resources.incoming.unknownFarmer")}</strong>
           </div>
         </div>
 
         {/* Display booking dates and duration */}
         <div className="booking-details">
           <div className="booking-dates">
-            <span>Booking period</span>
+            <span>{t("farmer.resources.incoming.bookingPeriod")}</span>
             <strong>
-              {new Date(b.start).toLocaleDateString("en-GB", {
+              {new Date(b.start).toLocaleDateString(locale, {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
                 timeZone: "UTC",
               })}
               {" – "}
-              {new Date(b.end).toLocaleDateString("en-GB", {
+              {new Date(b.end).toLocaleDateString(locale, {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
@@ -1417,10 +1471,11 @@ const isToday =
           </div>
 
           <div className="booking-duration">
-            <span>Duration</span>
+            <span>{t("farmer.resources.incoming.duration")}</span>
             <strong>
-              {1 + (Date.parse(b.end) - Date.parse(b.start)) / 86400000}
-              {" day(s)"}
+              {t("common.dayCount", {
+                count: 1 + (Date.parse(b.end) - Date.parse(b.start)) / 86400000,
+              })}
             </strong>
           </div>
         </div>
@@ -1428,7 +1483,7 @@ const isToday =
         {/* Display the total rental amount */}
         <div className="booking-footer">
           <div>
-            <span>Total booking amount</span>
+            <span>{t("farmer.resources.incoming.totalAmount")}</span>
             <h3>{money(Number(b.cost))}</h3>
           </div>
         </div>
@@ -1441,42 +1496,40 @@ const isToday =
 {incomingBookings.length === 0 && (
   <div className="incoming-empty-state">
     <CalendarDays size={42} />
-    <h3>No incoming bookings yet</h3>
-    <p>
-      Bookings for your listed resources will appear here.
-    </p>
+    <h3>{t("farmer.resources.incoming.emptyTitle")}</h3>
+    <p>{t("farmer.resources.incoming.emptySubtitle")}</p>
   </div>
 )}
   </div>
 )}
 {activeTab === "myResources" && (
   <div className="my-listed-resources">
-    <h3>My Listed Resources</h3>
-    <p>View and manage your listed equipment and labour services.</p>
+    <h3>{t("farmer.resources.myResources.title")}</h3>
+    <p>{t("farmer.resources.myResources.subtitle")}</p>
 
     <div className="booking-summary">
       <div className="booking-summary-card">
         <Tractor size={24} />
-        <span>Total resources</span>
+        <span>{t("farmer.resources.myResources.totalResources")}</span>
         <strong>{totalResources}</strong>
       </div>
 
 
       <div className="booking-summary-card">
         <CircleCheck size={24} />
-        <span>Available</span>
+        <span>{t("farmer.resources.myResources.available")}</span>
         <strong>{availableResources}</strong>
       </div>
 
       <div className="booking-summary-card">
         <Clock size={24} />
-        <span>Unavailable</span>
+        <span>{t("farmer.resources.myResources.unavailable")}</span>
         <strong>{unavailableResources}</strong>
       </div>
     </div>
 
     {myResources.length === 0 && (
-      <p>You have not listed any resources yet.</p>
+      <p>{t("farmer.resources.myResources.empty")}</p>
     )}
 
     <div className="listed-resource-grid">
@@ -1495,7 +1548,8 @@ const isToday =
               <h3>{r.name}</h3>
               <p>
                 <MapPin size={14} />
-                {r.district} · {r.type}
+                {translateDistrict(r.district)} ·{" "}
+                {translateResourceType(r.type)}
               </p>
             </div>
 
@@ -1504,14 +1558,16 @@ const isToday =
                 r.is_available ? "confirmed" : "cancelled"
               }`}
             >
-              {r.is_available ? "Available" : "Unavailable"}
+              {r.is_available
+                ? t("farmer.resources.myResources.available")
+                : t("farmer.resources.myResources.unavailable")}
             </span>
           </div>
 
           <div className="booking-footer">
             <div>
-              <span>Rental rate</span>
-              <h3>{money(r.rate)} / {r.unit}</h3>
+              <span>{t("farmer.resources.rentalRate")}</span>
+              <h3>{money(r.rate)} / {translateUnit(r.unit)}</h3>
             </div>
           </div>
           <div className="listed-resource-actions">
@@ -1520,7 +1576,7 @@ const isToday =
   className="edit-resource-btn"
   onClick={() => openEditResource(r)}
 >
-  Edit Resource
+  {t("farmer.resources.myResources.editBtn")}
 </button>
 
   <button
@@ -1531,8 +1587,8 @@ const isToday =
   }`}
 >
   {r.is_available
-    ? "Mark Unavailable"
-    : "Mark Available"}
+    ? t("farmer.resources.myResources.markUnavailable")
+    : t("farmer.resources.myResources.markAvailable")}
 </button>
 
 {/* Open the resource deletion confirmation modal */}
@@ -1541,7 +1597,7 @@ const isToday =
   className="delete-resource-btn"
   onClick={() => openDeleteResource(r)}
 >
-  Delete Resource
+  {t("farmer.resources.myResources.deleteBtn")}
 </button>
 </div>
         </article>
@@ -1552,7 +1608,7 @@ const isToday =
 {/* Delete resource confirmation modal */}
 {deleteResourceModal && (
   <Modal
-    title="Delete Resource"
+    title={t("farmer.resources.deleteModal.title")}
     onClose={() => {
       if (!isDeletingResource) {
         setDeleteResourceModal(null);
@@ -1560,29 +1616,29 @@ const isToday =
     }}
   >
     <div className="stack">
-      <p>
-        Are you sure you want to permanently delete this resource?
-      </p>
+      <p>{t("farmer.resources.deleteModal.confirmQuestion")}</p>
 
       <div className="delete-resource-info">
         <strong>{deleteResourceModal.name}</strong>
 
         <p>
-          {deleteResourceModal.district} · {deleteResourceModal.type}
+          {translateDistrict(deleteResourceModal.district)} ·{" "}
+          {translateResourceType(deleteResourceModal.type)}
         </p>
 
         <strong>
-          {money(deleteResourceModal.rate)} / {deleteResourceModal.unit}
+          {money(deleteResourceModal.rate)} /{" "}
+          {translateUnit(deleteResourceModal.unit)}
         </strong>
       </div>
 
       <p style={{ color: "#b91c1c" }}>
-        This action cannot be undone.
+        {t("farmer.resources.deleteModal.cannotUndo")}
       </p>
 
       {deleteResourceError && (
         <p role="alert" style={{ color: "#b91c1c" }}>
-          {deleteResourceError}
+          {translateMessage(deleteResourceError)}
         </p>
       )}
 
@@ -1593,7 +1649,7 @@ const isToday =
           disabled={isDeletingResource}
           onClick={() => setDeleteResourceModal(null)}
         >
-          Keep Resource
+          {t("farmer.resources.deleteModal.keepBtn")}
         </button>
 
         <button
@@ -1602,7 +1658,9 @@ const isToday =
           disabled={isDeletingResource}
           onClick={handleDeleteResource}
         >
-          {isDeletingResource ? "Deleting..." : "Confirm Delete"}
+          {isDeletingResource
+            ? t("farmer.resources.deleteModal.deletingBtn")
+            : t("farmer.resources.deleteModal.confirmBtn")}
         </button>
       </div>
     </div>
@@ -1610,7 +1668,7 @@ const isToday =
 )}
 {cancelBookingModal && (
   <Modal
-    title="Cancel Booking"
+    title={t("farmer.resources.cancelModal.title")}
     onClose={() => {
       if (!isCancelling) setCancelBookingModal(null);
     }}
@@ -1620,19 +1678,15 @@ const isToday =
         <CalendarDays size={32} />
       </div>
 
-      <h3>Are you sure?</h3>
+      <h3>{t("farmer.resources.cancelModal.heading")}</h3>
 
-      <p>
-        Are you sure you want to cancel this booking?
-        Your reserved dates will become available
-        to other farmers.
-      </p>
+      <p>{t("farmer.resources.cancelModal.description")}</p>
 
       <div className="cancel-booking-summary">
         <strong>
           {state.resources.find(
             (r) => r.id === cancelBookingModal.resourceId
-          )?.name || "Resource booking"}
+          )?.name || t("farmer.resources.cancelModal.fallbackTitle")}
         </strong>
 
         <span>
@@ -1643,7 +1697,7 @@ const isToday =
       </div>
 
       {cancelError && (
-        <p className="cancel-error">{cancelError}</p>
+        <p className="cancel-error">{translateMessage(cancelError)}</p>
       )}
 
       <div className="cancel-modal-actions">
@@ -1653,7 +1707,7 @@ const isToday =
           disabled={isCancelling}
           onClick={() => setCancelBookingModal(null)}
         >
-          Keep Booking
+          {t("farmer.resources.cancelModal.keepBtn")}
         </button>
 
         <button
@@ -1662,7 +1716,9 @@ const isToday =
           disabled={isCancelling}
           onClick={handleCancelBooking}
         >
-          {isCancelling ? "Cancelling..." : "Yes, Cancel"}
+          {isCancelling
+            ? t("farmer.resources.cancelModal.cancellingBtn")
+            : t("farmer.resources.cancelModal.confirmBtn")}
         </button>
       </div>
     </div>
@@ -1671,7 +1727,7 @@ const isToday =
 {/* Edit Resource Modal */}
 {editResourceModal && (
   <Modal
-    title="Edit Resource"
+    title={t("farmer.resources.editModal.title")}
     onClose={() => {
       if (!isUpdatingResource) setEditResourceModal(null);
     }}
@@ -1681,11 +1737,11 @@ const isToday =
   className="stack edit-resource-form"
  >
       <p className="muted">
-        Update your resource details and rental information.
+        {t("farmer.resources.editModal.subtitle")}
       </p>
 
       {/* Pre-fill the existing resource details */}
-      <Field label="Resource name">
+      <Field label={t("farmer.resources.editModal.nameLabel")}>
         <input
           name="name"
           defaultValue={editResourceModal.name}
@@ -1694,27 +1750,35 @@ const isToday =
         />
       </Field>
 
-      <Field label="Resource type">
+      <Field label={t("farmer.resources.editModal.typeLabel")}>
         <select
           name="type"
           defaultValue={editResourceModal.type}
         >
-          {options(["Equipment", "Labour"])}
+          {["Equipment", "Labour"].map((rt) => (
+            <option key={rt} value={rt}>
+              {translateResourceType(rt)}
+            </option>
+          ))}
         </select>
       </Field>
 
-      <Field label="District">
+      <Field label={t("farmer.resources.editModal.districtLabel")}>
         <select
           name="district"
           defaultValue={editResourceModal.district}
         >
-          {options(Object.keys(positions))}
+          {Object.keys(positions).map((d) => (
+            <option key={d} value={d}>
+              {translateDistrict(d)}
+            </option>
+          ))}
         </select>
       </Field>
 
       {/* Display rental rate and rate unit side by side */}
 <div className="edit-resource-rate-row">
-  <Field label="Rate (LKR)">
+  <Field label={t("farmer.resources.editModal.rateLabel")}>
     <input
       type="number"
       name="rate"
@@ -1726,12 +1790,16 @@ const isToday =
     />
   </Field>
 
-  <Field label="Rate unit">
+  <Field label={t("farmer.resources.editModal.unitLabel")}>
     <select
       name="unit"
       defaultValue={editResourceModal.unit}
     >
-      {options(["day", "hour"])}
+      {["day", "hour"].map((u) => (
+        <option key={u} value={u}>
+          {translateUnit(u)}
+        </option>
+      ))}
     </select>
   </Field>
 </div>
@@ -1747,7 +1815,7 @@ const isToday =
           disabled={isUpdatingResource}
           onClick={() => setEditResourceModal(null)}
         >
-          Cancel
+          {t("common.cancel")}
         </button>
 
         <button
@@ -1756,8 +1824,8 @@ const isToday =
           disabled={isUpdatingResource}
         >
           {isUpdatingResource
-            ? "Saving Changes..."
-            : "Save Changes"}
+            ? t("farmer.resources.editModal.savingBtn")
+            : t("farmer.resources.editModal.saveBtn")}
         </button>
       </div>
     </form>
@@ -1765,38 +1833,56 @@ const isToday =
 )}
       {modal && (
         <Modal
-          title={modal === "new" ? "List a new resource" : "Book " + modal.name}
+          title={
+            modal === "new"
+              ? t("farmer.resources.formModal.newTitle")
+              : t("farmer.resources.formModal.bookTitle", { name: modal.name })
+          }
           onClose={() => setModal(null)}
         >
           <form onSubmit={submit} className="stack">
             {modal === "new" ? (
               <>
-                <Field label="Resource name">
+                <Field label={t("farmer.resources.formModal.nameLabel")}>
                   <input name="name" required pattern=".*\S.*" />
                 </Field>
-                <Field label="Resource type">
+                <Field label={t("farmer.resources.formModal.typeLabel")}>
                   <select name="type">
-                    {options(["Equipment", "Labour"])}
+                    {["Equipment", "Labour"].map((rt) => (
+                      <option key={rt} value={rt}>
+                        {translateResourceType(rt)}
+                      </option>
+                    ))}
                   </select>
                 </Field>
-                <Field label="District">
+                <Field label={t("farmer.resources.formModal.districtLabel")}>
                   <select name="district" defaultValue={state.actor?.district}>
-                    {options(Object.keys(positions))}
+                    {Object.keys(positions).map((d) => (
+                      <option key={d} value={d}>
+                        {translateDistrict(d)}
+                      </option>
+                    ))}
                   </select>
                 </Field>
-                <Field label="Rate (LKR)">
+                <Field label={t("farmer.resources.formModal.rateLabel")}>
                   <input type="number" name="rate" min="1" required />
                 </Field>
-                <Field label="Rate unit">
-                  <select name="unit">{options(["day", "hour"])}</select>
+                <Field label={t("farmer.resources.formModal.unitLabel")}>
+                  <select name="unit">
+                    {["day", "hour"].map((u) => (
+                      <option key={u} value={u}>
+                        {translateUnit(u)}
+                      </option>
+                    ))}
+                  </select>
                 </Field>
               </>
             ) : (
               <>
                 <p>
-                  {money(modal.rate)} / {modal.unit}
+                  {money(modal.rate)} / {translateUnit(modal.unit)}
                 </p>
-                <Field label="Start date">
+                <Field label={t("farmer.resources.formModal.startDateLabel")}>
                   <input
                     type="date"
                     name="start"
@@ -1806,7 +1892,7 @@ const isToday =
                     onChange={(e) => setStart(e.target.value)}
                   />
                 </Field>
-                <Field label="End date">
+                <Field label={t("farmer.resources.formModal.endDateLabel")}>
                   <input
                     type="date"
                     name="end"
@@ -1819,7 +1905,7 @@ const isToday =
               </>
             )}
             {modal !== "new" && modal.unit === "hour" && (
-              <Field label="Hours per day">
+              <Field label={t("farmer.resources.formModal.hoursPerDayLabel")}>
                 <input
                   type="number"
                   min="1"
@@ -1833,8 +1919,9 @@ const isToday =
             {modal !== "new" && start && end >= start && (
               <div className="calculator">
                 <small>
-                  Booking total ·{" "}
-                  {1 + (Date.parse(end) - Date.parse(start)) / 86400000} days
+                  {t("farmer.resources.formModal.bookingTotalDays", {
+                    count: 1 + (Date.parse(end) - Date.parse(start)) / 86400000,
+                  })}
                 </small>
                 <strong>
                   {money(
@@ -1847,7 +1934,9 @@ const isToday =
             )}
             <Notice>{error}</Notice>
             <button className="btn">
-              {modal === "new" ? "Publish resource" : "Confirm booking"}
+              {modal === "new"
+                ? t("farmer.resources.formModal.publishBtn")
+                : t("farmer.resources.formModal.confirmBookingBtn")}
             </button>
           </form>
         </Modal>
@@ -1857,19 +1946,20 @@ const isToday =
 
 }
 export default function Farmer() {
-  const [tab, setTab] = useState(tabs[0]),
+  const [tab, setTab] = useState(tabKeys[0]),
     state = usePlatform(),
     [msg, run] = useAction();
+  const { t } = useLanguage();
   return (
     <>
       <Heading
-  title="Farmer Portal"
-  subtitle="Manage your harvests, export contributions, and farm resources."
+  title={t("portals.farmer")}
+  subtitle={t("farmer.subtitle")}
   className="farmer-hero"
 />
      {/* Farmer portal navigation */}
-<nav className="farmer-navigation" aria-label="Farmer portal navigation">
-  {tabs.map((item, index) => {
+<nav className="farmer-navigation" aria-label={t("farmer.navAriaLabel")}>
+  {tabKeys.map((item, index) => {
     const Icon = [Wheat, Package, Tractor][index];
 
     return (
@@ -1881,15 +1971,15 @@ export default function Farmer() {
         onClick={() => setTab(item)}
       >
         <Icon size={21} />
-        <span>{item}</span>
+        <span>{t(`farmer.tabs.${item}`)}</span>
       </button>
     );
   })}
 </nav>
       <Notice>{msg}</Notice>
-      {tab === tabs[0] ? (
-        <Register run={run} onSaved={() => setTab(tabs[1])} />
-      ) : tab === tabs[1] ? (
+      {tab === tabKeys[0] ? (
+        <Register run={run} onSaved={() => setTab(tabKeys[1])} />
+      ) : tab === tabKeys[1] ? (
         <Listings {...state} run={run} />
       ) : (
         <Resources state={state} run={run} />

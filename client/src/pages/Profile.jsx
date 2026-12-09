@@ -10,30 +10,37 @@ import {
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { portalFor } from "../services/session";
+import { useLanguage } from "../translations/LanguageContext";
 
 export default function Profile() {
   const { user, checking, error, retry } = useAuth();
+
+  // Access the global translation function
+  const { t, translateDistrict, translateMessage } = useLanguage();
 
   // Check the authenticated session
   if (checking) {
     return (
       <p className="api-state">
-        Checking your session…
+        {t("common.checkingSession")}
       </p>
     );
   }
 
+  // Handle authentication errors
   if (error) {
     return (
       <div className="api-state" role="alert">
-        {error}
+        {translateMessage(error)}
+
         <button className="btn" onClick={retry}>
-          Retry
+          {t("common.retry")}
         </button>
       </div>
     );
   }
 
+  // Redirect unauthenticated users to the login page
   if (!user) {
     return <Navigate to="/login" replace />;
   }
@@ -47,33 +54,34 @@ export default function Profile() {
     .join("")
     .toUpperCase();
 
-  // Format account role names
-  const roleNames = {
-    FARMER: "Farmer",
-    QA_OFFICER: "QA Officer",
-    AGENT: "Local Agent",
-    EXPORTER: "Exporter",
-    FOREIGN_BUYER: "Foreign Buyer",
-  };
+  // Translate the account role
+  const roleKey = `roles.${user.role}`;
+  const translatedRole = t(roleKey);
 
-  const roleName = roleNames[user.role] || user.role;
+  const roleName =
+    translatedRole === roleKey
+      ? user.role
+      : translatedRole;
 
   // Personal information fields
   const personalDetails = [
     {
+      id: "fullName",
       icon: User,
-      label: "Full name",
+      label: t("profile.fullName"),
       value: user.full_name,
     },
     {
+      id: "email",
       icon: Mail,
-      label: "Email address",
+      label: t("profile.email"),
       value: user.email,
     },
     {
+      id: "district",
       icon: MapPin,
-      label: "District",
-      value: user.district,
+      label: t("profile.district"),
+      value: translateDistrict(user.district),
     },
   ];
 
@@ -86,15 +94,14 @@ export default function Profile() {
         className="profile-back-link"
       >
         <ArrowLeft size={18} />
-        Back to Dashboard
+        {t("common.backToDashboard")}
       </Link>
 
       {/* Profile page heading */}
       <div className="profile-page-heading">
-        <h1>My Profile</h1>
-        <p>
-          View your personal and account information.
-        </p>
+        <h1>{t("profile.title")}</h1>
+
+        <p>{t("profile.subtitle")}</p>
       </div>
 
       {/* Profile identity card */}
@@ -105,26 +112,30 @@ export default function Profile() {
 
         <div className="profile-identity-details">
           <h2>{user.full_name}</h2>
-          <p>{roleName} Account</p>
+
+          <p>
+            {roleName} {t("common.account")}
+          </p>
 
           <span className="profile-authenticated">
             <ShieldCheck size={16} />
-            Authenticated account
+            {t("profile.authenticated")}
           </span>
         </div>
       </section>
 
       {/* Personal information */}
       <section className="profile-information-card">
-        <h2>Personal Information</h2>
-        <p>Your registered personal details.</p>
+        <h2>{t("profile.personalInformation")}</h2>
+
+        <p>{t("profile.personalSubtitle")}</p>
 
         <div className="profile-details-grid">
           {personalDetails.map(
-            ({ icon: Icon, label, value }) => (
+            ({ id, icon: Icon, label, value }) => (
               <div
                 className="profile-detail-item"
-                key={label}
+                key={id}
               >
                 <div className="profile-detail-icon">
                   <Icon size={20} />
@@ -132,8 +143,9 @@ export default function Profile() {
 
                 <div>
                   <span>{label}</span>
+
                   <strong>
-                    {value || "Not provided"}
+                    {value || t("profile.notProvided")}
                   </strong>
                 </div>
               </div>
@@ -144,32 +156,39 @@ export default function Profile() {
 
       {/* Account information */}
       <section className="profile-information-card">
-        <h2>Account Information</h2>
-        <p>Details associated with your account.</p>
+        <h2>{t("profile.accountInformation")}</h2>
+
+        <p>{t("profile.accountSubtitle")}</p>
 
         <div className="profile-details-grid">
+
+          {/* User ID */}
           <div className="profile-detail-item">
             <div className="profile-detail-icon">
               <Fingerprint size={20} />
             </div>
 
             <div>
-              <span>User ID</span>
+              <span>{t("profile.userId")}</span>
+
               <strong>{user.id}</strong>
             </div>
           </div>
 
+          {/* Account role */}
           <div className="profile-detail-item">
             <div className="profile-detail-icon">
               <ShieldCheck size={20} />
             </div>
 
             <div>
-              <span>Account role</span>
+              <span>{t("profile.accountRole")}</span>
+
               <strong>{roleName}</strong>
             </div>
           </div>
 
+          {/* Average rating */}
           {user.avg_rating != null && (
             <div className="profile-detail-item">
               <div className="profile-detail-icon">
@@ -177,7 +196,8 @@ export default function Profile() {
               </div>
 
               <div>
-                <span>Average rating</span>
+                <span>{t("profile.averageRating")}</span>
+
                 <strong>{user.avg_rating}</strong>
               </div>
             </div>

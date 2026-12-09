@@ -2,8 +2,11 @@ import Login from "./pages/Login";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import { AuthProvider } from "./auth/AuthContext";
 import { useAuth } from "./auth/useAuth";
-import { portalFor } from "./services/session";
-import { useEffect, useState } from "react";
+import {
+  LanguageProvider,
+  useLanguage,
+} from "./translations/LanguageContext";
+import { useEffect } from "react";
 import {
   BrowserRouter,
   Link,
@@ -31,39 +34,10 @@ import "./workspace.css";
 import "./portal.css";
 import { usePlatform, load, dismiss } from "./services/platform";
 
-const labels = {
-  EN: [
-    "Public Home",
-    "Farmer",
-    "QA Officer",
-    "Local Agent",
-    "Exporter / Foreign Buyer",
-  ],
-  SI: [
-    "මුල් පිටුව",
-    "ගොවියා",
-    "තත්ත්ව නිලධාරී",
-    "දේශීය නියෝජිත",
-    "අපනයනකරු / විදේශ ගැනුම්කරු",
-  ],
-  TA: [
-    "முகப்பு",
-    "விவசாயி",
-    "தர அலுவலர்",
-    "உள்ளூர் முகவர்",
-    "ஏற்றுமதியாளர் / வெளிநாட்டு வாங்குபவர்",
-  ],
-};
 function Layout() {
   const navigate = useNavigate(),
     { pathname } = useLocation();
-  const [lang, setLang] = useState(() => {
-    const value = localStorage.getItem("govi.language");
-    return labels[value] ? value : "EN";
-  });
-  useEffect(() => {
-    localStorage.setItem("govi.language", lang);
-  }, [lang]);
+  const { lang, setLang, t, translateMessage } = useLanguage();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -82,7 +56,7 @@ function Layout() {
   return (
     <>
       <header className="mast">
-        <nav className="container mast-inner" aria-label="Global navigation">
+        <nav className="container mast-inner" aria-label={t("nav.globalNavigation")}>
           <Link className="brand" to="/">
             <span className="brand-mark">
               <Sprout />
@@ -96,7 +70,7 @@ function Layout() {
       <Link
   to="/profile"
   className="header-user-profile"
-  title="View your profile"
+  title={t("nav.viewProfile")}
 >
         <div className="header-user-avatar">
           {(user.full_name || "User")
@@ -112,8 +86,8 @@ function Layout() {
           <strong>{user.full_name}</strong>
 
           <span>
-            {user.role.replace(/_/g, " ").toLowerCase()} account
-          </span>
+  {t(`roles.${user.role}`)} {t("common.account")}
+</span>
         </div>
       </Link>
 
@@ -127,14 +101,14 @@ function Layout() {
         }}
       >
         <LogOut size={17} />
-        <span>Logout</span>
+        <span>{t("common.logout")}</span>
       </button>
     </>
   ) : (
     !checking && (
       <Link to="/login" className="header-signin-btn">
         <LogIn size={17} />
-        <span>Sign in</span>
+       <span>{t("common.signIn")}</span>
         <ArrowRight size={15} />
       </Link>
     )
@@ -143,7 +117,7 @@ function Layout() {
   {/* Header language selector */}
   <span className="nav-rule" />
 
-  <div className="header-language-switcher">
+  <div className="header-language-switcher" role="group" aria-label={t("nav.selectLanguage")}>
     <Globe2 size={19} className="header-language-icon" />
 
     <div className="header-language-options">
@@ -168,26 +142,26 @@ function Layout() {
             role="status"
             className={"action-toast " + (data.toast.error ? "error" : "")}
           >
-            {data.toast.text}
-            <button onClick={dismiss} aria-label="Dismiss notification">
+            {translateMessage(data.toast.text)}
+            <button onClick={dismiss} aria-label={t("common.dismissNotification")}>
               ×
             </button>
           </div>
         )}
         {data.error && (
           <div role="alert" className="api-state">
-            {data.error}
+            {translateMessage(data.error)}
             <button
               className="btn secondary"
               onClick={() => load(pathname, false, user)}
             >
-              Retry connection
+              {t("common.retryConnection")}
             </button>
           </div>
         )}
         {(data.loading || data.path !== pathname) && (
           <p className="api-state" role="status">
-            Loading workspace…
+          {t("common.loading")}
           </p>
         )}
         {
@@ -201,10 +175,7 @@ function Layout() {
             }
           >
             <Routes>
-              <Route
-                path="/"
-                element={<Home lang={lang} roleLabels={labels[lang]} />}
-              />
+              <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/profile" element={<Profile />} />
               <Route
@@ -244,8 +215,8 @@ function Layout() {
                 path="*"
                 element={
                   <section className="panel">
-                    <h1>Page not found</h1>
-                    <Link to="/">Return to Public Home</Link>
+                    <h1>{t("notFound.title")}</h1>
+                    <Link to="/">{t("notFound.backHome")}</Link>
                   </section>
                 }
               />
@@ -257,9 +228,9 @@ function Layout() {
         <span>
           <Sprout size={16} /> GoviRoute LK
         </span>
-        <span>Agri-logistics network</span>
+        <span>{t("footer.tagline")}</span>
         <Link to="/trace">
-          <ScanLine size={15} /> Traceability passport
+          <ScanLine size={15} /> {t("footer.traceabilityPassport")}
         </Link>
       </footer>
     </>
@@ -269,7 +240,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Layout />
+        <LanguageProvider>
+          <Layout />
+        </LanguageProvider>
       </AuthProvider>
     </BrowserRouter>
   );
