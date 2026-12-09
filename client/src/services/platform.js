@@ -133,6 +133,7 @@ export async function load(
       news: news.map((n) => ({
         ...n,
         date: n.published_date,
+        checkedDate: n.checked_date,
         ...Object.fromEntries(
           ["EN", "SI", "TA"].map((l) => [
             l,

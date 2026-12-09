@@ -1,10 +1,11 @@
 {
-  "name": "goviroute-cda-news-sync",
+  "name": "goviroute-gov-news-sync",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "sync:cda": "node syncCdaNews.js",
-    "sync:gov-news": "node syncCdaNews.js"
+    "sync:cda": "node syncGovNews.js",
+    "sync:gov-news": "node syncGovNews.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

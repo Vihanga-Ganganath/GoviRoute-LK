@@ -417,7 +417,7 @@ footer a {
   font-size: 13px;
 }
 .intel {
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 24px;
   align-items: start;
 }
@@ -502,12 +502,31 @@ tr:last-child td {
 .story:last-of-type {
   padding-bottom: 0;
 }
+.story-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.story-meta small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.story-meta .story-department {
+  color: #000;
+  font-weight: 650;
+}
 .story small {
   gap: 5px;
 }
 .story h3 {
   font-size: 16px;
   margin: 6px 0;
+  color: var(--forest);
 }
 .story p {
   font-size: 13px;
@@ -842,9 +861,6 @@ dialog::backdrop {
 @media (max-width: 960px) {
   .portal-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .intel {
-    grid-template-columns: 1fr 1fr;
   }
   .panel-head h2 {
     font-size: 17px;

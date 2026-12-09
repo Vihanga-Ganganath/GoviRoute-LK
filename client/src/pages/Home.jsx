@@ -50,6 +50,16 @@ const copy = {
 const icons = [Cherry, Carrot, Bean, Leaf];
 const monthPattern =
   "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+function formatNewsDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+  if (!match) return value;
+  const date = new Date(+match[1], +match[2] - 1, +match[3]);
+  return new Intl.DateTimeFormat("en-LK", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
 function getNewsDetails(summary) {
   const dateValuePattern =
     "(?:" +
@@ -75,16 +85,54 @@ function getNewsDetails(summary) {
   const venue = summary
     .match(/\bat\s+(?:(?:the|its)\s+)?(.+?)(?=\s+\b(?:on|from|during)\b|[,.;]|$)/i)?.[1]
     ?.trim();
-  const cost = summary.match(/\b(?:Rs\.?|LKR)\s*[\d,]+(?:\.\d{1,2})?/i)?.[0];
+  const cost = summary.match(
+    /\bfree(?:\s+of\s+charge)?\b|\b(?:Rs\.?|LKR)\s*[\d,]+(?:\.\d{1,2})?/i,
+  )?.[0];
+  const quantity = "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten)";
+  const duration =
+    summary.match(
+      new RegExp(
+        "\\b" +
+          quantity +
+          "\\s*(?:to|[-–])\\s*" +
+          quantity +
+          "\\s+(?:days?|weeks?|months?)\\b",
+        "i",
+      ),
+    )?.[0] ||
+    summary.match(
+      new RegExp("\\b" + quantity + "[- ](?:days?|weeks?|months?)\\b", "i"),
+    )?.[0];
 
   if (venue) details.push({ label: "Venue", value: venue });
   if (cost) details.push({ label: "Cost", value: cost });
+  if (duration) details.push({ label: "Duration", value: duration });
   return details;
 }
 function NewsItem({ article, language }) {
   const [lang, setLang] = useState(language);
   const isEvergreen = article.ai_summaries?.evergreen === true;
-  const details = isEvergreen ? [] : getNewsDetails(article.EN || "");
+  const newsHighlights = article.ai_summaries?.highlights;
+  const structuredDetails = Array.isArray(newsHighlights) ? newsHighlights : [];
+  const fallbackTypes = {
+    Date: "event_date",
+    Deadline: "deadline",
+    Venue: "venue",
+    Cost: "cost",
+    Duration: "duration",
+  };
+  const existingTypes = new Set(structuredDetails.map((detail) => detail.type));
+  const details = [
+    ...structuredDetails,
+    ...getNewsDetails(article.EN || "")
+      .map((detail) => ({ ...detail, type: fallbackTypes[detail.label] }))
+      .filter((detail) => !existingTypes.has(detail.type)),
+  ].map((detail) => {
+    const localized = detail[lang] || detail.EN;
+    return localized
+      ? { ...detail, label: localized.label, value: localized.value }
+      : detail;
+  });
   const isWebUrl = /^https?:\/\//i.test(article.source_url || "");
   const isPlaceholderUrl = /\.example(?:\/|$)/i.test(article.source_url || "");
   const sourceUrl =
@@ -96,15 +144,26 @@ function NewsItem({ article, language }) {
           "National Cinnamon Research and Training Center (NCRTC)"
         ? "View NCRTC training programs"
         : "View original source";
+  const sourceName = article.ai_summaries?.source_name;
+  const dateIsUpdated = isEvergreen;
+  const displayDate = isEvergreen
+    ? article.checkedDate || article.date
+    : article.date;
   return (
     <article className="story">
-      {!isEvergreen && (
-        <small>
-          <CalendarDays size={13} />
-          {article.date}
-        </small>
-      )}
       <h3>{article.title}</h3>
+      {(displayDate || sourceName) && (
+        <div className="story-meta">
+          {sourceName && <small className="story-department">{sourceName}</small>}
+          {displayDate && (
+            <small>
+              <CalendarDays size={13} />
+              {dateIsUpdated ? "Updated" : "Published"}:{" "}
+              {formatNewsDate(displayDate)}
+            </small>
+          )}
+        </div>
+      )}
       <div className="news-langs">
         {["EN", "SI", "TA"].map((l) => (
           <button
@@ -120,14 +179,16 @@ function NewsItem({ article, language }) {
       <p lang={lang.toLowerCase()}>{article[lang]}</p>
       {details.length > 0 && (
         <div className="story-details" aria-label="Key event details">
-          {details.map(({ label, value }) => (
+          {details.map(({ label, value, type }, index) => (
             <span
               className={
-                label === "Date"
+                type === "event_date" ||
+                /^event date$/i.test(label) ||
+                /^date$/i.test(label)
                   ? "story-detail story-detail-date"
                   : "story-detail"
               }
-              key={label}
+              key={type + "-" + label + "-" + index}
             >
               <strong>{label}</strong>
               {value}
