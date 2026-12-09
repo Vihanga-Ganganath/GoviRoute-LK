@@ -454,22 +454,24 @@ footer a {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.produce {
-  height: 28px;
-  width: 28px;
-  border-radius: 7px;
-  margin-right: 9px;
-  vertical-align: middle;
+.prices td:first-child {
+  padding-block: 0;
 }
-.produce0,
-.produce1 {
-  color: var(--amber);
-  background: var(--wheat);
+.commodity-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
 }
-.produce2,
-.produce3 {
-  background: var(--mint);
-  color: var(--forest);
+.produce-image {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+}
+.commodity-name {
+  color: var(--ink);
+  font-weight: 700;
 }
 table {
   width: 100%;

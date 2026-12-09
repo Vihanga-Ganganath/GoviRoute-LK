@@ -13,10 +13,6 @@ import {
   Globe2,
   CalendarDays,
   ChevronDown,
-  Leaf,
-  Carrot,
-  Cherry,
-  Bean,
   Layers,
 } from "lucide-react";
 import { portals } from "../services/portals";
@@ -47,7 +43,13 @@ const copy = {
     "பயனர் தளங்கள்",
   ],
 };
-const icons = [Cherry, Carrot, Bean, Leaf];
+const cropImages = {
+  cabbage: "/images/market-products/cabbage.jpg",
+  carrot: "/images/market-products/carrot.jpg",
+  "green beans": "/images/market-products/green-beans.jpg",
+  pumpkin: "/images/market-products/pumpkin.jpg",
+  tomato: "/images/market-products/tomato.jpg",
+};
 const monthPattern =
   "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
 function formatNewsDate(value) {
@@ -315,14 +317,23 @@ export default function Home({ lang, roleLabels }) {
               {rows.map((r, i) => {
                 const min = +r.min_price_lkr,
                   max = +r.max_price_lkr;
-                const Icon = icons[i % icons.length];
+                const cropImage =
+                  cropImages[r.crop_type?.trim().toLowerCase()] ||
+                  "/images/farmer-harvest.jpg";
                 return (
                   <tr key={i}>
                     <td>
-                      <span className={"produce produce" + i}>
-                        <Icon size={16} />
-                      </span>
-                      {r.crop_type}
+                      <div className="commodity-product">
+                        <img
+                          className="produce-image"
+                          src={cropImage}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <strong className="commodity-name">{r.crop_type}</strong>
+                      </div>
                     </td>
                     <td>{min.toFixed(2)}</td>
                     <td>{max.toFixed(2)}</td>
