@@ -419,6 +419,13 @@ function Listings({ harvests, lots, actor }) {
 
 function Resources({ state, run }) {
   const [activeTab, setActiveTab] = useState("marketplace");
+  // Manage the resource availability calendar
+ const [availabilityModal, setAvailabilityModal] = useState(null);
+
+// Manage the currently displayed calendar month
+const [calendarMonth, setCalendarMonth] = useState(
+  () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+);
   const [cancelBookingModal, setCancelBookingModal] = useState(null);
   const [editResourceModal, setEditResourceModal] = useState(null);// Manage the edit resource modal and submission state
   const [editResourceError, setEditResourceError] = useState("");
@@ -689,10 +696,68 @@ async function handleDeleteResource() {
   } catch (err) {
     setCancelError(err.message);
   } finally {
-    setIsCancelling(false);
-
+  setIsCancelling(false);
 }
+}
+
+// Open the availability calendar for the selected resource
+function openAvailability(resource) {
+  const now = new Date();
+
+  setCalendarMonth(
+    new Date(now.getFullYear(), now.getMonth(), 1)
+  );
+
+  setAvailabilityModal(resource);
+}
+// Navigate between calendar months
+function changeCalendarMonth(direction) {
+  setCalendarMonth((previous) =>
+    new Date(
+      previous.getFullYear(),
+      previous.getMonth() + direction,
+      1
+    )
+  );
+}
+
+// Format a calendar date without UTC conversion
+function formatCalendarDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// Determine the availability status of a calendar date
+function getCalendarDayStatus(date) {
+  const dateString = formatCalendarDate(date);
+
+  const currentDate = new Date().toLocaleDateString(
+    "en-CA",
+    { timeZone: "Asia/Colombo" }
+  );
+
+  if (dateString < currentDate) {
+    return "past";
   }
+
+  if (!availabilityModal?.is_available) {
+    return "unavailable";
+  }
+
+  const isBooked = state.bookings.some(
+    (b) =>
+      b.resourceId === availabilityModal.id &&
+      b.status !== "CANCELLED" &&
+      dateString >= b.start &&
+      dateString <= b.end
+  );
+
+  return isBooked ? "booked" : "available";
+}
+  
   function open(value) {
     setStart("");
     setEnd("");
@@ -787,44 +852,286 @@ async function handleDeleteResource() {
       </div>
 
 
-      <div className="card-grid">
-        {resources.map((r) => (
-          <article className="item" key={r.id}>
-            {r.type === "Equipment" ? <Tractor /> : <Users />}
-            <h3>{r.name}</h3>
-            <p>
-              <MapPin size={14} />
-              {r.district} · {r.type}
-            </p>
-            <p>
-              Listed by{" "}
-              {state.users.find((u) => u.user_id === r.owner_id)?.full_name ||
-                "Resource owner"}
-            </p>
-            <strong>
-              {money(r.rate)} / {r.unit}
-            </strong>
-            <button
-              onClick={() => open(r)}
-              disabled={!r.is_available}
-              className="btn secondary"
-            >
-              Book resource
-            </button>
-            {state.bookings
-              .filter(
-            (b) => b.resourceId === r.id && b.status !== "CANCELLED"
-            )
-              .map((b) => (
-                <small key={b.start}>
-                  Booked {b.start} to {b.end}
-                </small>
-              ))}
-          </article>
-        ))}
-      </div>
+      {/* Display resources using marketplace cards */}
+<div className="marketplace-grid">
+  {resources.map((r) => {
+    // Retrieve the resource owner
+    const ownerName =
+      state.users.find(
+        (u) => u.user_id === r.owner_id
+      )?.full_name || "Resource owner";
+
+    // Retrieve non-cancelled resource bookings
+    const resourceBookings = state.bookings.filter(
+      (b) =>
+        b.resourceId === r.id &&
+        b.status !== "CANCELLED"
+    );
+
+    const isEquipment = r.type === "Equipment";
+
+    return (
+      <article
+        className={`marketplace-card ${
+          isEquipment ? "equipment" : "labour"
+        }`}
+        key={r.id}
+      >
+        {/* Resource category and availability */}
+        <div className="marketplace-card-top">
+          <div className="marketplace-card-icon">
+            {isEquipment ? (
+              <Tractor size={26} />
+            ) : (
+              <Users size={26} />
+            )}
+          </div>
+
+          <span
+            className={`marketplace-status ${
+              r.is_available
+                ? "available"
+                : "unavailable"
+            }`}
+          >
+            <i />
+            {r.is_available
+              ? "Available"
+              : "Unavailable"}
+          </span>
+        </div>
+
+        {/* Resource identity and location */}
+        <div className="marketplace-card-info">
+          <span className="marketplace-category">
+            {r.type}
+          </span>
+
+          <h3>{r.name}</h3>
+
+          <p className="marketplace-location">
+            <MapPin size={15} />
+            {r.district}
+          </p>
+        </div>
+
+        {/* Resource owner information */}
+        <div className="marketplace-owner">
+          <div className="marketplace-owner-avatar">
+            {ownerName.charAt(0).toUpperCase()}
+          </div>
+
+          <div>
+            <span>Listed by</span>
+            <strong>{ownerName}</strong>
+          </div>
+        </div>
+
+        {/* Resource rental price */}
+        <div className="marketplace-price">
+          <span>Rental rate</span>
+
+          <div>
+            <strong>{money(r.rate)}</strong>
+            <small> / {r.unit}</small>
+          </div>
+        </div>
+         
+         {/* Open the resource availability calendar */}
+<button
+  type="button"
+  className="marketplace-availability-btn"
+  onClick={() => openAvailability(r)}
+>
+  <CalendarDays size={18} />
+  <span>View availability</span>
+  <ArrowUpRight size={16} />
+</button>
+
+        {/* Preserve the existing booking action */}
+        <button
+          type="button"
+          className="marketplace-book-btn"
+          onClick={() => open(r)}
+          disabled={!r.is_available}
+        >
+          <span>Book resource</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        
+      </article>
+    );
+  })}
+</div>
       {!resources.length && <p>No resources match these filters.</p>}
         </>
+)}
+{/* Resource availability calendar modal */}
+{availabilityModal && (
+  <div
+    className="availability-overlay"
+    onClick={() => setAvailabilityModal(null)}
+  >
+    <div
+      className="availability-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Resource availability"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Calendar header */}
+      <div className="availability-header">
+        <div>
+          <span className="availability-subtitle">
+            RESOURCE AVAILABILITY
+          </span>
+
+          <h2>{availabilityModal.name}</h2>
+
+          <p>
+            {money(availabilityModal.rate)} /{" "}
+            {availabilityModal.unit}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="availability-close"
+          aria-label="Close calendar"
+          onClick={() => setAvailabilityModal(null)}
+        >
+          ×
+        </button>
+      </div>
+
+      {/* Calendar month navigation */}
+      <div className="availability-navigation">
+        <button
+          type="button"
+          aria-label="Previous month"
+          onClick={() => changeCalendarMonth(-1)}
+        >
+          ‹
+        </button>
+
+        <h3>
+          {calendarMonth.toLocaleDateString("en-GB", {
+            month: "long",
+            year: "numeric",
+          })}
+        </h3>
+
+        <button
+          type="button"
+          aria-label="Next month"
+          onClick={() => changeCalendarMonth(1)}
+        >
+          ›
+        </button>
+      </div>
+
+      {/* Calendar weekdays */}
+      <div className="availability-calendar-grid">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+          (day) => (
+            <div
+              className="availability-weekday"
+              key={day}
+            >
+              {day}
+            </div>
+          )
+        )}
+
+        {/* Empty cells before the first day */}
+        {Array.from({
+          length: (calendarMonth.getDay() + 6) % 7,
+        }).map((_, index) => (
+          <div key={`empty-${index}`} />
+        ))}
+
+        {/* Generate calendar dates */}
+        {Array.from({
+          length: new Date(
+            calendarMonth.getFullYear(),
+            calendarMonth.getMonth() + 1,
+            0
+          ).getDate(),
+        }).map((_, index) => {
+          const date = new Date(
+            calendarMonth.getFullYear(),
+            calendarMonth.getMonth(),
+            index + 1
+          );
+
+          const status = getCalendarDayStatus(date);
+          // Check whether the calendar date is today
+const isToday =
+  formatCalendarDate(date) ===
+  new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Colombo",
+  });
+
+          return (
+            <div
+              key={formatCalendarDate(date)}
+              className={`availability-day ${status} ${isToday ? "today" : ""}`}
+              title={`${formatCalendarDate(date)}: ${status}`}
+            >
+              {index + 1}
+              {isToday && (
+  <small className="availability-today-label">
+    Today
+  </small>
+)}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Calendar status legend */}
+      <div className="availability-legend">
+        <span>
+          <i className="available" />
+          Available
+        </span>
+
+        <span>
+          <i className="booked" />
+          Booked
+        </span>
+
+        <span>
+          <i className="past" />
+          Past dates
+        </span>
+
+        <span>
+          <i className="unavailable" />
+          Unavailable
+        </span>
+      </div>
+
+      {/* Calendar information */}
+      <div className="availability-note">
+        <CalendarDays size={18} />
+
+        <p>
+          Check available dates before booking this resource.
+        </p>
+      </div>
+
+      {/* Close the calendar */}
+      <button
+        type="button"
+        className="availability-done"
+        onClick={() => setAvailabilityModal(null)}
+      >
+        Done
+      </button>
+    </div>
+  </div>
 )}
 
 {activeTab === "bookings" && (
@@ -891,6 +1198,7 @@ async function handleDeleteResource() {
     No matching bookings found.
   </p>
 )}
+
 
     <div className="card-grid">
       {filteredBookings.map((b) => {
@@ -1541,6 +1849,7 @@ async function handleDeleteResource() {
       )}
     </section>
   );
+
 }
 export default function Farmer() {
   const [tab, setTab] = useState(tabs[0]),

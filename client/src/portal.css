@@ -2637,3 +2637,610 @@
     text-align: center;
   }
 }
+/* Marketplace responsive card layout */
+.marketplace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 22px;
+  margin-top: 24px;
+  align-items: stretch;
+}
+
+/* Marketplace card base design */
+.marketplace-card {
+  --card-accent: #196b45;
+  --card-soft: #edf6ef;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e1e7e2;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(20, 55, 35, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Equipment and labour colour themes */
+.marketplace-card.equipment {
+  --card-accent: #196b45;
+  --card-soft: #edf6ef;
+}
+
+.marketplace-card.labour {
+  --card-accent: #9a702d;
+  --card-soft: #faf3e5;
+}
+
+/* Decorative category accent */
+.marketplace-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--card-accent);
+}
+
+/* Subtle card hover animation */
+.marketplace-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(20, 55, 35, 0.10);
+}
+/* Card header layout */
+.marketplace-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Resource category icon */
+.marketplace-card-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--card-soft);
+  color: var(--card-accent);
+  flex-shrink: 0;
+}
+
+/* Resource availability indicator */
+.marketplace-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.marketplace-status.available {
+  background: #e8f5eb;
+  color: #237749;
+}
+
+.marketplace-status.unavailable {
+  background: #fcebea;
+  color: #b83b3b;
+}
+
+.marketplace-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Resource identity */
+.marketplace-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 100px;
+}
+
+.marketplace-category {
+  color: var(--card-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.marketplace-card-info h3 {
+  margin: 0;
+  color: #18392d;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.marketplace-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: #718078;
+}
+/* Resource owner information */
+.marketplace-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #e9ede9;
+}
+
+.marketplace-owner-avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--card-soft);
+  color: var(--card-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.marketplace-owner > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.marketplace-owner span {
+  font-size: 11px;
+  color: #849087;
+}
+
+.marketplace-owner strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #344c40;
+  overflow-wrap: anywhere;
+}
+
+/* Highlight the rental rate */
+.marketplace-price {
+  padding: 16px;
+  margin-top: auto;
+  border-radius: 12px;
+  background: var(--card-soft);
+}
+
+.marketplace-price > span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--card-accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.marketplace-price strong {
+  font-size: 24px;
+  font-weight: 750;
+  color: var(--card-accent);
+  letter-spacing: -0.6px;
+}
+
+.marketplace-price small {
+  font-size: 12px;
+  color: #748078;
+}
+/* Primary marketplace booking action */
+.marketplace-book-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #196b45;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.marketplace-book-btn:hover:not(:disabled) {
+  background: #104d32;
+}
+
+.marketplace-book-btn span:last-child {
+  font-size: 20px;
+  transition: transform 0.2s ease;
+}
+
+.marketplace-book-btn:hover:not(:disabled) span:last-child {
+  transform: translateX(3px);
+}
+
+.marketplace-book-btn:disabled {
+  background: #e5e9e6;
+  color: #8a968e;
+  cursor: not-allowed;
+}
+
+.marketplace-book-btn:focus-visible {
+  outline: 3px solid #86b99c;
+  outline-offset: 3px;
+}
+
+/* Compact booking date information */
+.marketplace-booked-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f6f8f6;
+  border: 1px solid #e8ece8;
+}
+
+.marketplace-booked-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #607468;
+}
+
+.marketplace-booked-dates small {
+  font-size: 11px;
+  color: #718078;
+}
+
+/* Mobile marketplace layout */
+@media (max-width: 600px) {
+  .marketplace-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .marketplace-card {
+    padding: 18px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .marketplace-card,
+  .marketplace-book-btn,
+  .marketplace-book-btn span:last-child {
+    transition: none;
+  }
+
+  .marketplace-card:hover {
+    transform: none;
+  }
+}
+/* Resource availability button */
+.marketplace-availability-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 13px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #196b45;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.marketplace-availability-btn span {
+  flex: 1;
+  text-align: left;
+}
+
+.marketplace-availability-btn svg {
+  flex-shrink: 0;
+}
+
+.marketplace-availability-btn:hover {
+  background: #edf6ef;
+  border-color: #196b45;
+}
+/* Resource availability modal overlay */
+.availability-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 35, 25, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+/* Calendar modal container */
+.availability-modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e1e7e2;
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(15, 35, 25, 0.18);
+  box-sizing: border-box;
+}
+
+/* Modal header */
+.availability-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5ebe6;
+}
+
+.availability-subtitle {
+  color: #196b45;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.availability-header h2 {
+  margin: 8px 0 5px;
+  color: #18392d;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.availability-header p {
+  margin: 0;
+  color: #718078;
+  font-size: 13px;
+}
+
+/* Close icon button */
+.availability-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid #e1e7e2;
+  border-radius: 10px;
+  background: #f5f7f5;
+  color: #52675a;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.availability-close:hover {
+  background: #e8eee9;
+}
+
+/* Month navigation */
+.availability-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0 18px;
+}
+
+.availability-navigation h3 {
+  margin: 0;
+  color: #18392d;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.availability-navigation button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #dce7df;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #196b45;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.availability-navigation button:hover {
+  background: #edf6ef;
+  border-color: #196b45;
+}
+
+/* Seven-column calendar layout */
+.availability-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.availability-weekday {
+  padding-bottom: 8px;
+  color: #718078;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Individual calendar date */
+.availability-day {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Available dates */
+.availability-day.available,
+.availability-legend i.available {
+  background: #e8f5eb;
+  color: #196b45;
+}
+
+/* Booked dates */
+.availability-day.booked,
+.availability-legend i.booked {
+  background: #fce4e4;
+  color: #b64040;
+}
+
+/* Past dates */
+.availability-day.past,
+.availability-legend i.past {
+  background: #f1f2f1;
+  color: #929992;
+}
+
+/* Unavailable dates */
+.availability-day.unavailable,
+.availability-legend i.unavailable {
+  background: #faf0db;
+  color: #986b28;
+}
+
+/* Calendar status legend */
+.availability-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.availability-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #607468;
+  font-size: 11px;
+}
+
+.availability-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Calendar information note */
+.availability-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #e3ebe4;
+  border-radius: 10px;
+  background: #f3f7f3;
+  color: #196b45;
+}
+
+.availability-note svg {
+  flex-shrink: 0;
+}
+
+.availability-note p {
+  margin: 0;
+  color: #607468;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Done button */
+.availability-done {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #196b45;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.availability-done:hover {
+  background: #104d32;
+}
+
+/* Responsive calendar modal */
+@media (max-width: 480px) {
+  .availability-overlay {
+    padding: 12px;
+  }
+
+  .availability-modal {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .availability-calendar-grid {
+    gap: 4px;
+  }
+
+  .availability-day {
+    min-height: 34px;
+  }
+
+  .availability-header h2 {
+    font-size: 19px;
+  }
+}
+/* Highlight the current calendar date */
+.availability-day.today {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  outline: 2px solid #196b45;
+  outline-offset: -2px;
+}
+
+/* Highlight today when the resource is available */
+.availability-day.today.available {
+  background: #196b45;
+  color: #ffffff;
+}
+
+/* Today label */
+.availability-today-label {
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  color: inherit;
+}
