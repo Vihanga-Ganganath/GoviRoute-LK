@@ -12,7 +12,14 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { Sprout, Globe2, ScanLine, LogIn, ArrowRight } from "lucide-react";
+import {
+  Sprout,
+  Globe2,
+  ScanLine,
+  LogIn,
+  ArrowRight,
+  LogOut,
+} from "lucide-react";
 import Home from "./pages/Home";
 import Farmer from "./pages/Farmer";
 import Quality from "./pages/Quality";
@@ -81,51 +88,75 @@ function Layout() {
             </span>
             GoviRoute <b>LK</b>
           </Link>
-          <div className="nav-tools">
-            {user ? (
-              <>
-                <Link to={portalFor[user.role] || "/"} className="account-name">
-                  {user.full_name}
-                </Link>
-                <span className="badge">{user.role}</span>
-                <button
-                  className="btn secondary"
-                  onClick={() => {
-                    logout();
-                    navigate("/", { replace: true });
-                  }}
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              !checking && (
-                <Link to="/login" className="header-signin-btn">
-  <LogIn size={17} />
-  <span>Sign in</span>
-  <ArrowRight size={15} />
-</Link>
-              )
-            )}
-            {/* Header language selector */}
-<span className="nav-rule" />
+         <div className="nav-tools">
+  {user ? (
+    <>
+      {/* Display the authenticated user's profile */}
+      <Link
+        to={portalFor[user.role] || "/"}
+        className="header-user-profile"
+      >
+        <div className="header-user-avatar">
+          {(user.full_name || "User")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((name) => name.charAt(0))
+            .join("")
+            .toUpperCase()}
+        </div>
 
-<div className="header-language-switcher">
-  <Globe2 size={19} className="header-language-icon" />
+        <div className="header-user-details">
+          <strong>{user.full_name}</strong>
 
-  <div className="header-language-options">
-    {["EN", "SI", "TA"].map((l) => (
+          <span>
+            {user.role.replace(/_/g, " ").toLowerCase()} account
+          </span>
+        </div>
+      </Link>
+
+      {/* Logout action */}
       <button
         type="button"
-        key={l}
-        aria-pressed={lang === l}
-        onClick={() => setLang(l)}
+        className="header-logout-btn"
+        onClick={() => {
+          logout();
+          navigate("/", { replace: true });
+        }}
       >
-        {l}
+        <LogOut size={17} />
+        <span>Logout</span>
       </button>
-    ))}
+    </>
+  ) : (
+    !checking && (
+      <Link to="/login" className="header-signin-btn">
+        <LogIn size={17} />
+        <span>Sign in</span>
+        <ArrowRight size={15} />
+      </Link>
+    )
+  )}
+
+  {/* Header language selector */}
+  <span className="nav-rule" />
+
+  <div className="header-language-switcher">
+    <Globe2 size={19} className="header-language-icon" />
+
+    <div className="header-language-options">
+      {["EN", "SI", "TA"].map((l) => (
+        <button
+          type="button"
+          key={l}
+          aria-pressed={lang === l}
+          onClick={() => setLang(l)}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
   </div>
-</div>
 </div>
         </nav>
       </header>

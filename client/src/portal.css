@@ -1526,3 +1526,1114 @@
     padding: 8px 6px;
   }
 }
+/* Farmer dashboard summary layout */
+.farmer-hero + .metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 24px 0 30px;
+}
+
+/* Farmer dashboard metric cards */
+.farmer-hero + .metric-grid article {
+  position: relative;
+  padding: 24px;
+  min-height: 155px;
+  background: linear-gradient(135deg, #ffffff, #f2f8f3);
+  border: 1px solid #dce8df;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(20, 70, 40, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Add a subtle hover effect */
+.farmer-hero + .metric-grid article:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(20, 70, 40, 0.10);
+}
+
+/* Metric labels */
+.farmer-hero + .metric-grid article > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #627568;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Metric icon containers */
+.farmer-hero + .metric-grid article svg {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #e0f1e5;
+  color: #196b45;
+  flex-shrink: 0;
+}
+
+/* Metric values */
+.farmer-hero + .metric-grid article strong {
+  display: block;
+  margin-top: 18px;
+  font-size: 34px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  color: #143d2b;
+}
+
+/* Pending QA card accent */
+.farmer-hero + .metric-grid article:nth-child(2) svg {
+  background: #fff1d6;
+  color: #b47b20;
+}
+
+/* Allocated payout card accent */
+.farmer-hero + .metric-grid article:nth-child(3) svg {
+  background: #e3eef8;
+  color: #326b9c;
+}
+
+/* Responsive farmer dashboard metrics */
+@media (max-width: 700px) {
+  .farmer-hero + .metric-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .farmer-hero + .metric-grid article {
+    min-height: 130px;
+    padding: 20px;
+  }
+}
+/* Farmer portal navigation container */
+.farmer-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #dce8df;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(20, 70, 40, 0.04);
+}
+
+/* Farmer navigation buttons */
+.farmer-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 14px 18px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #52685a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.farmer-nav-btn svg {
+  flex-shrink: 0;
+  color: #196b45;
+}
+
+/* Navigation hover state */
+.farmer-nav-btn:hover {
+  background: #edf6ef;
+  color: #196b45;
+}
+
+/* Active navigation state */
+.farmer-nav-btn.active {
+  background: linear-gradient(135deg, #217b50, #14583b);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(25, 107, 69, 0.18);
+}
+
+.farmer-nav-btn.active svg {
+  color: #ffffff;
+}
+
+/* Keyboard navigation focus */
+.farmer-nav-btn:focus-visible {
+  outline: 2px solid #196b45;
+  outline-offset: 3px;
+}
+
+/* Responsive farmer navigation */
+@media (max-width: 768px) {
+  .farmer-navigation {
+    grid-template-columns: 1fr;
+  }
+
+  .farmer-nav-btn {
+    justify-content: flex-start;
+    min-height: 48px;
+  }
+}
+/* Harvest registration layout */
+.harvest-register-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 24px;
+}
+
+/* Expand the registration form within the layout */
+.harvest-register-form {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Cinematic harvest journey panel */
+.harvest-journey {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 480px;
+  padding: 32px;
+  border-radius: 20px;
+  overflow: hidden;
+
+  background-color: #34382e;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(20, 24, 18, 0.05) 15%,
+      rgba(20, 24, 18, 0.25) 45%,
+      rgba(20, 24, 18, 0.90) 100%
+    ),
+    url("/images/farmer-harvest.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-sizing: border-box;
+}
+
+/* Harvest journey typography */
+.harvest-journey-content {
+  position: relative;
+  width: 100%;
+  color: #fff8e7;
+}
+
+.harvest-journey-eyebrow {
+  color: #e8c78c;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.harvest-journey h2 {
+  margin: 14px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 3vw, 46px);
+  font-weight: 500;
+  line-height: 1.15;
+  color: #fff8e7;
+}
+
+.harvest-journey p {
+  max-width: 340px;
+  color: #e8e3d8;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Minimal harvest journey stages */
+.harvest-journey-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.harvest-journey-steps span {
+  color: #f0dfbd;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Responsive harvest registration layout */
+@media (max-width: 1000px) {
+  .harvest-register-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .harvest-journey {
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 600px) {
+  .harvest-journey {
+    padding: 24px;
+    min-height: 380px;
+  }
+}
+/* Signature resource marketplace header */
+.resource-hub-header {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 36px 40px;
+  border-radius: 18px;
+  background: linear-gradient(
+    115deg,
+    #17382e,
+    #29483a
+  );
+  margin-bottom: 26px;
+}
+
+/* Resource marketplace introduction */
+.resource-hub-intro {
+  position: relative;
+  z-index: 1;
+  max-width: 650px;
+}
+
+.resource-hub-eyebrow {
+  display: block;
+  color: #d9c397;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  margin-bottom: 16px;
+}
+
+.resource-hub-header h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -1px;
+  color: #fff8e9;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+.resource-hub-header p {
+  color: #d4dfd7;
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 480px;
+  margin-bottom: 24px;
+}
+
+/* Premium resource listing button */
+.resource-list-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #e8d7b1;
+  color: #17382e;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.resource-list-btn:hover {
+  background: #f4e5c5;
+  transform: translateY(-2px);
+}
+
+/* Decorative concentric field pattern */
+.resource-hub-pattern {
+  position: absolute;
+  right: -65px;
+  bottom: -160px;
+  width: 460px;
+  height: 460px;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.resource-hub-pattern span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #c8b486;
+  border-radius: 50%;
+}
+
+.resource-hub-pattern span:nth-child(2) {
+  inset: 28px;
+}
+
+.resource-hub-pattern span:nth-child(3) {
+  inset: 56px;
+}
+
+.resource-hub-pattern span:nth-child(4) {
+  inset: 84px;
+}
+
+.resource-hub-pattern span:nth-child(5) {
+  inset: 112px;
+}
+
+.resource-hub-pattern span:nth-child(6) {
+  inset: 140px;
+}
+
+/* Responsive resource marketplace header */
+@media (max-width: 700px) {
+  .resource-hub-header {
+    padding: 26px;
+  }
+
+  .resource-hub-pattern {
+    opacity: 0.15;
+    right: -220px;
+  }
+}
+/* Compact resource marketplace header */
+.resource-compact-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 0 24px;
+  border-bottom: 1px solid #e5e9e5;
+  margin-bottom: 16px;
+}
+
+/* Resource heading and icon alignment */
+.resource-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.resource-heading-icon {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf5ef;
+  color: #196b45;
+  border-radius: 14px;
+}
+
+.resource-heading-text h2 {
+  margin: 0 0 5px;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: #17382b;
+}
+
+.resource-heading-text p {
+  margin: 0;
+  font-size: 14px;
+  color: #718078;
+}
+
+/* Primary resource listing button */
+.resource-compact-list-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #196b45;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.resource-compact-list-btn:hover {
+  background: #125638;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(25, 107, 69, 0.15);
+}
+
+/* Responsive resource header */
+@media (max-width: 700px) {
+  .resource-compact-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .resource-heading-text h2 {
+    font-size: 21px;
+  }
+
+  .resource-compact-list-btn {
+    width: 100%;
+  }
+}
+/* Shared navigation alignment */
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Authenticated user profile */
+.header-user-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.header-user-profile:hover {
+  background: #f0f5f1;
+}
+
+/* User initials avatar */
+.header-user-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e5efe7;
+  border: 1px solid #d4e4d9;
+  color: #196b45;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* User name and account role */
+.header-user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header-user-details strong {
+  color: #18372a;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.header-user-details span {
+  color: #78867e;
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: capitalize;
+}
+
+/* Minimal logout button */
+.header-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid #e0e5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #52635a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.header-logout-btn:hover {
+  background: #fff5f5;
+  border-color: #efcccc;
+  color: #b91c1c;
+}
+
+/* Compact language selector */
+.header-language-switcher {
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: #f5f7f5;
+  border: 1px solid #e5eae6;
+}
+
+/* Responsive navigation controls */
+@media (max-width: 768px) {
+  .nav-tools {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .header-user-details {
+    display: none;
+  }
+
+  .header-user-profile {
+    padding: 4px;
+  }
+
+  .header-logout-btn {
+    padding: 10px;
+  }
+
+  .header-logout-btn span {
+    display: none;
+  }
+}
+/* Harvest portfolio layout */
+.harvest-portfolio {
+  padding: 32px;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+/* Portfolio introduction */
+.portfolio-header {
+  margin-bottom: 28px;
+}
+
+.portfolio-eyebrow {
+  display: block;
+  color: #a4874e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  margin-bottom: 12px;
+}
+
+.harvest-portfolio .portfolio-header h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 500;
+  letter-spacing: -1.5px;
+  color: #18392e;
+  margin: 0 0 10px;
+}
+
+.portfolio-header p {
+  color: #78817b;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Portfolio summary cards */
+.portfolio-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.portfolio-stat {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid;
+  border-radius: 16px;
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.portfolio-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px #00000008;
+}
+
+/* Decorative outline for summary cards */
+.portfolio-stat::after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  right: -45px;
+  bottom: -65px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.12;
+  box-shadow: 0 0 0 18px currentColor;
+  pointer-events: none;
+}
+
+.portfolio-stat-green {
+  background: #edf5ef;
+  border-color: #dce9df;
+  color: #286447;
+}
+
+.portfolio-stat-gold {
+  background: #faf2e2;
+  border-color: #eee1c7;
+  color: #947038;
+}
+
+.portfolio-stat-blue {
+  background: #edf3f9;
+  border-color: #dce7f1;
+  color: #3d6b91;
+}
+
+.portfolio-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #ffffffa6;
+}
+
+.portfolio-stat > span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.portfolio-stat strong {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+/* Harvest activity section */
+.portfolio-activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.portfolio-activity-header h3 {
+  font-size: 21px;
+  color: #193c30;
+  margin: 0 0 6px;
+}
+
+.portfolio-activity-header p {
+  font-size: 13px;
+  color: #78817b;
+  margin: 0;
+}
+
+.portfolio-count {
+  padding: 8px 14px;
+  border: 1px solid #e4e8e4;
+  border-radius: 20px;
+  background: #f7f8f6;
+  color: #65736b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Responsive harvest card grid */
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.portfolio-card {
+  min-width: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e0e6e0;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px #18392e05;
+  transition: border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.portfolio-card:hover {
+  border-color: #a7c2b1;
+  box-shadow: 0 8px 25px #18392e0c;
+}
+
+/* Harvest card identity */
+.portfolio-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.portfolio-crop-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  background: #f5eddd;
+  color: #98743e;
+}
+
+.portfolio-crop-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.portfolio-crop-info h3 {
+  margin: 0 0 7px;
+  color: #18392e;
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-crop-info p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #78817b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.portfolio-card-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.portfolio-card-status strong {
+  color: #18392e;
+  font-size: 22px;
+  white-space: nowrap;
+}
+/* Harvest journey section */
+.portfolio-journey {
+  padding: 24px 0;
+}
+
+.portfolio-section-label {
+  display: block;
+  color: #899188;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 20px;
+}
+
+/* Journey progress steps */
+.portfolio-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.portfolio-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: #939b95;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.portfolio-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: #e3e8e3;
+}
+
+.portfolio-step.complete:has(+ .complete)::after {
+  background: #367c58;
+}
+
+.portfolio-step-circle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #dce3dc;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+.portfolio-step.complete {
+  color: #286447;
+  font-weight: 600;
+}
+
+.portfolio-step.complete .portfolio-step-circle {
+  background: #286447;
+  border-color: #286447;
+  color: #ffffff;
+}
+/* Contribution and payout information */
+.portfolio-payout {
+  padding: 20px;
+  border: 1px solid #eee7d9;
+  border-radius: 13px;
+  background: #faf8f2;
+}
+
+.portfolio-payout .portfolio-section-label {
+  color: #9a855c;
+  margin-bottom: 14px;
+}
+
+.portfolio-payout-item + .portfolio-payout-item {
+  margin-top: 18px;
+}
+
+.portfolio-share-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #71634c;
+}
+
+.portfolio-share-row strong {
+  color: #927039;
+  font-size: 17px;
+}
+
+.portfolio-share-track {
+  height: 7px;
+  border-radius: 20px;
+  background: #eae3d5;
+  overflow: hidden;
+}
+
+.portfolio-share-track > div {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    #b08a48,
+    #d3b578
+  );
+}
+
+.portfolio-payout-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  color: #8c7b5d;
+  font-size: 12px;
+}
+
+/* Hub map and directions */
+.portfolio-map {
+  margin-top: 18px;
+}
+
+.portfolio-map summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 15px;
+  border: 1px solid #e0e8e0;
+  border-radius: 10px;
+  background: #f7faf7;
+  color: #286447;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.2s ease;
+}
+
+.portfolio-map summary::-webkit-details-marker {
+  display: none;
+}
+
+.portfolio-map summary:hover {
+  background: #edf5ee;
+}
+
+.portfolio-map summary svg:last-child {
+  margin-left: auto;
+}
+
+.portfolio-map[open] summary {
+  margin-bottom: 15px;
+}
+
+/* Empty harvest portfolio */
+.portfolio-empty {
+  padding: 55px 20px;
+  text-align: center;
+  border: 1px dashed #d6e2d8;
+  border-radius: 16px;
+  background: #f8faf7;
+  color: #6f8c76;
+}
+
+.portfolio-empty h3 {
+  margin: 15px 0 8px;
+  color: #234b38;
+}
+
+.portfolio-empty p {
+  color: #78817b;
+  font-size: 14px;
+}
+/* Tablet layout */
+@media (max-width: 1000px) {
+  .portfolio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+  .harvest-portfolio {
+    padding: 18px;
+  }
+
+  .portfolio-summary {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .portfolio-stat {
+    padding: 18px;
+  }
+
+  .portfolio-card {
+    padding: 16px;
+  }
+
+  .portfolio-card-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .portfolio-crop-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .portfolio-card-status strong {
+    font-size: 18px;
+  }
+
+  .portfolio-activity-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .portfolio-step {
+    font-size: 10px;
+  }
+
+  .portfolio-payout {
+    padding: 15px;
+  }
+}
+/* Compact export contribution panel */
+.harvest-portfolio .portfolio-payout {
+  background: #faf8f2;
+  border: 1px solid #eae4d5;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+/* Arrange the contribution ring and payout details */
+.portfolio-share-visual {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 16px;
+}
+
+/* Dynamic circular contribution indicator */
+.portfolio-share-ring {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 9px;
+  background: conic-gradient(
+    #b39559 var(--share),
+    #e9e3d6 0
+  );
+}
+
+/* Inner content of the contribution ring */
+.portfolio-ring-center {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.portfolio-ring-center strong {
+  font-size: 23px;
+  color: #806735;
+}
+
+.portfolio-ring-center span {
+  font-size: 11px;
+  color: #93866c;
+}
+
+/* Export contribution information */
+.portfolio-share-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.portfolio-share-info > span {
+  font-size: 12px;
+  color: #93866c;
+}
+
+.portfolio-share-info h4 {
+  margin: 6px 0 12px;
+  font-size: 19px;
+  color: #263e32;
+}
+
+/* Responsive contribution layout */
+@media (max-width: 480px) {
+  .portfolio-share-visual {
+    flex-direction: column;
+    text-align: center;
+  }
+}

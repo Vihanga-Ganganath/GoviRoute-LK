@@ -1,7 +1,18 @@
 import HubMap from "../components/HubMap";
 import { useAction } from "../services/useAction";
 import { useState } from "react";
-import { Tractor, Users, Plus,Search, MapPin,CalendarDays,Clock,CircleCheck, } from "lucide-react";
+import {
+  Tractor,
+  Users,
+  Plus,
+  Search,
+  MapPin,
+  CalendarDays,
+  Clock,
+  CircleCheck,
+  Package,
+  Wheat, PackageCheck, Scale, Globe2, ArrowUpRight
+} from "lucide-react";
 import {
   Heading,
   Tabs,
@@ -49,7 +60,8 @@ function Register({ run, onSaved }) {
     );
   }
   return (
-    <section className="panel form-panel">
+    <section className="harvest-register-layout">
+  <div className="panel form-panel harvest-register-form">
       <h2>Register Harvest</h2>
       <p>Choose where to send your harvest for verification.</p>
       <Tabs
@@ -116,98 +128,295 @@ function Register({ run, onSaved }) {
             Submit for QA
           </button>
         </div>
-      </form>
-    </section>
+           </form>
+    </div>
+
+    {/* Visual introduction to the harvest journey */}
+    <aside className="harvest-journey">
+      <div className="harvest-journey-content">
+        <span className="harvest-journey-eyebrow">
+          FROM FARM TO MARKET
+        </span>
+
+        <h2>Harvest Journey</h2>
+
+        <p>
+          Every harvest begins with dedication.
+          Every journey creates opportunity.
+        </p>
+
+        <div className="harvest-journey-steps">
+          <span>01 — Register</span>
+          <span>02 — Verify</span>
+          <span>03 — Connect</span>
+        </div>
+      </div>
+    </aside>
+  </section>
   );
 }
 function Listings({ harvests, lots, actor }) {
+  // Retrieve harvests belonging to the current farmer
+  const myHarvests = harvests.filter(
+    (h) => actor && h.farmer_id === actor.user_id
+  );
+
+  // Calculate portfolio summary metrics
+  const exportContributions = myHarvests.filter(
+    (h) => h.channel === "Export Hub" && h.grade !== "B"
+  ).length;
+
+  const totalWeight = myHarvests.reduce(
+    (total, h) => total + Number(h.kg || 0),
+    0
+  );
+
   return (
-    <section className="panel">
-      <h2>My Listings & Export Contributions</h2>
-      <p>{actor?.full_name}</p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              {[
-                "Harvest",
-                "Destination",
-                "Weight",
-                "Status",
-                "Pool share / payout",
-              ].map((v) => (
-                <th key={v}>{v}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {harvests
-              .filter((h) => h.farmer_id === actor?.user_id)
-              .map((h) => (
-                <tr key={h.id}>
-                  <td>{h.crop}</td>
-                  <td>
-                    {h.channel === "Export Hub" && h.grade === "B"
-                      ? "Local Distribution"
-                      : h.channel}
-                    {h.channel === "Export Hub" && h.grade !== "B" && <details className="hub-location-detail"><summary>Hub map &amp; directions</summary><HubMap record={h} farms={harvests.filter(f => f.farmer_id === actor?.user_id)} directions /></details>}
-                  </td>
-                  <td>{h.kg} kg</td>
-                  <td>
-                    <div
-                      className="harvest-steps"
-                      aria-label={"Stage: " + h.status}
-                    >
-                      {[0, 1, 2].map((i) => (
-                        <i
-                          key={i}
-                          className={
-                            i <=
-                            (h.status === "PENDING_QA"
-                              ? 0
-                              : h.status === "AVAILABLE" ||
-                                  (h.status === "POOLED" &&
-                                    h.payout_status === "PENDING_SALE")
-                                ? 1
-                                : 2)
-                              ? "complete"
-                              : ""
-                          }
-                        />
-                      ))}
-                    </div>
-                    <Badge>{h.status}</Badge>
-                  </td>
-                  <td>
-                    {h.status === "POOLED"
-                      ? lots
-                          .filter((l) =>
-                            l.contributions.some((c) => c.harvestId === h.id),
-                          )
-                          .map((l) => {
-                            const part = contributionPayouts(
-                              l,
-                              l.sale || 0,
-                              l.fee || 0,
-                            ).find((r) => r.harvestId === h.id);
-                            return (
-                              <div key={l.id}>
-                                {(part.share * 100).toFixed(1)}% of {l.crop} lot
-                                ·{" "}
-                                {l.sale ? money(part.amount) : "Awaiting sale"}
-                              </div>
-                            );
-                          })
-                      : "—"}
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+    <section className="panel harvest-portfolio">
+
+      {/* Portfolio introduction */}
+      <div className="portfolio-header">
+        <span className="portfolio-eyebrow">
+          GOVIROUTE / HARVEST PORTFOLIO
+        </span>
+
+        <h2>Your harvest. Your progress.</h2>
+
+        <p>
+          Track your harvests from the farm to the marketplace.
+        </p>
       </div>
+
+      {/* Portfolio summary cards */}
+      <div className="portfolio-summary">
+
+        <article className="portfolio-stat portfolio-stat-green">
+          <div className="portfolio-stat-icon">
+            <Wheat size={24} />
+          </div>
+          <span>Total listings</span>
+          <strong>
+            {String(myHarvests.length).padStart(2, "0")}
+          </strong>
+        </article>
+
+        <article className="portfolio-stat portfolio-stat-gold">
+          <div className="portfolio-stat-icon">
+            <PackageCheck size={24} />
+          </div>
+          <span>Export contributions</span>
+          <strong>
+            {String(exportContributions).padStart(2, "0")}
+          </strong>
+        </article>
+
+        <article className="portfolio-stat portfolio-stat-blue">
+          <div className="portfolio-stat-icon">
+            <Scale size={24} />
+          </div>
+          <span>Total weight</span>
+          <strong>{totalWeight.toLocaleString()} kg</strong>
+        </article>
+
+      </div>
+
+      {/* Harvest activity heading */}
+      <div className="portfolio-activity-header">
+        <div>
+          <h3>Harvest activity</h3>
+          <p>Manage and monitor your harvest contributions.</p>
+        </div>
+
+        <span className="portfolio-count">
+          {myHarvests.length} listings
+        </span>
+      </div>
+
+      {/* Harvest portfolio cards */}
+      <div className="portfolio-grid">
+
+        {myHarvests.map((h) => {
+          // Preserve the existing harvest progress logic
+          const stage =
+            h.status === "PENDING_QA"
+              ? 0
+              : h.status === "AVAILABLE" ||
+                  (h.status === "POOLED" &&
+                    h.payout_status === "PENDING_SALE")
+                ? 1
+                : 2;
+
+          const destination =
+            h.channel === "Export Hub" && h.grade === "B"
+              ? "Local Distribution"
+              : h.channel;
+
+          return (
+            <article className="portfolio-card" key={h.id}>
+
+              {/* Harvest identity and current status */}
+              <div className="portfolio-card-header">
+
+                <div className="portfolio-crop-icon">
+                 <Wheat size={28} />
+                </div>
+
+                <div className="portfolio-crop-info">
+                  <h3>{h.crop}</h3>
+
+                  <p>
+                    <Globe2 size={15} />
+                    {destination}
+                  </p>
+                </div>
+
+                <div className="portfolio-card-status">
+                  <Badge>{h.status}</Badge>
+                  <strong>{h.kg} kg</strong>
+                </div>
+
+              </div>
+
+              {/* Visual harvest progress indicator */}
+              <div className="portfolio-journey">
+
+                <span className="portfolio-section-label">
+                  HARVEST JOURNEY
+                </span>
+
+                <div className="portfolio-steps">
+                  {["Registered", "Processing", "Final stage"].map(
+                    (label, i) => (
+                      <div
+                        key={label}
+                        className={`portfolio-step ${
+                          i <= stage ? "complete" : ""
+                        }`}
+                      >
+                        <div className="portfolio-step-circle">
+                          {i <= stage ? (
+                            <CircleCheck size={19} />
+                          ) : (
+                            <span>{i + 1}</span>
+                          )}
+                        </div>
+
+                        <span>{label}</span>
+                      </div>
+                    )
+                  )}
+                </div>
+
+              </div>
+
+              {/* Preserve existing contribution and payout calculations */}
+              <div className="portfolio-payout">
+
+                <span className="portfolio-section-label">
+                  POOL SHARE / PAYOUT
+                </span>
+
+                {h.status === "POOLED"
+                  ? lots
+                      .filter((l) =>
+                        l.contributions.some(
+                          (c) => c.harvestId === h.id
+                        )
+                      )
+                      .map((l) => {
+                        const part = contributionPayouts(
+                          l,
+                          l.sale || 0,
+                          l.fee || 0
+                        ).find((r) => r.harvestId === h.id);
+
+                        if (!part) return null;
+
+                       return (
+  <div className="portfolio-payout-item" key={l.id}>
+    {/* Display the farmer's contribution share */}
+    <div className="portfolio-share-visual">
+      <div
+        className="portfolio-share-ring"
+        style={{
+          "--share": `${Math.max(
+            0,
+            Math.min(100, part.share * 100)
+          )}%`,
+        }}
+      >
+        <div className="portfolio-ring-center">
+          <strong>
+            {(part.share * 100).toFixed(1)}%
+          </strong>
+          <span>Pool share</span>
+        </div>
+      </div>
+
+      <div className="portfolio-share-info">
+        <span>Export contribution</span>
+        <h4>{l.crop} lot</h4>
+
+        <div className="portfolio-payout-status">
+          <Clock size={15} />
+          {l.sale
+            ? money(part.amount)
+            : "Awaiting sale"}
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+);
+})
+: <p>—</p>}
+
+</div>
+
+
+
+
+
+              {/* Preserve existing hub map and directions */}
+              {h.channel === "Export Hub" && h.grade !== "B" && (
+                <details className="hub-location-detail portfolio-map">
+
+                  <summary>
+                    <MapPin size={17} />
+                    Hub map &amp; directions
+                    <ArrowUpRight size={16} />
+                  </summary>
+
+                  <HubMap
+                    record={h}
+                    farms={myHarvests}
+                    directions
+                  />
+
+                </details>
+              )}
+
+            </article>
+          );
+        })}
+
+      </div>
+
+      {/* Empty portfolio state */}
+      {myHarvests.length === 0 && (
+        <div className="portfolio-empty">
+          <Wheat size={38} />
+          <h3>No harvest listings yet</h3>
+          <p>Your registered harvests will appear here.</p>
+        </div>
+      )}
+
     </section>
   );
 }
+
 function Resources({ state, run }) {
   const [activeTab, setActiveTab] = useState("marketplace");
   const [cancelBookingModal, setCancelBookingModal] = useState(null);
@@ -229,7 +438,7 @@ function Resources({ state, run }) {
   (b) => state.actor && b.farmer_id === state.actor.user_id);
   const myResources = state.resources.filter(
   (r) => state.actor && r.owner_id === state.actor.user_id);
-  
+
 // Retrieve bookings made by other farmers for owned resources
 const incomingBookings = state.bookings.filter(
   (b) =>
@@ -464,7 +673,7 @@ async function handleDeleteResource() {
   } catch (err) {
     window.alert(err.message);
   }
-} 
+}
   async function handleCancelBooking() {
   if (!cancelBookingModal || isCancelling) return;
 
@@ -481,7 +690,7 @@ async function handleDeleteResource() {
     setCancelError(err.message);
   } finally {
     setIsCancelling(false);
-  
+
 }
   }
   function open(value) {
@@ -491,16 +700,32 @@ async function handleDeleteResource() {
     setError("");
     setModal(value);
   }
-  return (
-    <section className="panel">
-      <div className="row">
-        <h2>Agri-Resource Sharing Hub</h2>
-        <button className="btn" onClick={() => open("new")}>
-          <Plus size={16} />
-          List resource
-        </button>
-      </div>
-      
+ return (
+  <section className="panel resource-hub">
+
+    {/* Compact resource marketplace header */}
+<div className="resource-compact-header">
+  <div className="resource-heading-group">
+    <div className="resource-heading-icon">
+      <Tractor size={26} />
+    </div>
+
+    <div className="resource-heading-text">
+      <h2>Agri-Resource Sharing Hub</h2>
+      <p>Share resources. Grow together.</p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    className="resource-compact-list-btn"
+    onClick={() => open("new")}
+  >
+    <Plus size={19} />
+    List a resource
+  </button>
+</div>
+
 <div className="resource-tabs">
   <button
     className={activeTab === "marketplace" ? "active" : ""}
@@ -674,7 +899,7 @@ async function handleDeleteResource() {
         );
 
         return (
-          
+
 <article className="booking-card" key={b.booking_id}>
   <div className="booking-header">
     <div className="booking-icon">
@@ -1328,7 +1553,25 @@ export default function Farmer() {
   subtitle="Manage your harvests, export contributions, and farm resources."
   className="farmer-hero"
 />
-      <Tabs items={tabs} value={tab} onChange={setTab} />
+     {/* Farmer portal navigation */}
+<nav className="farmer-navigation" aria-label="Farmer portal navigation">
+  {tabs.map((item, index) => {
+    const Icon = [Wheat, Package, Tractor][index];
+
+    return (
+      <button
+        key={item}
+        type="button"
+        className={`farmer-nav-btn ${tab === item ? "active" : ""}`}
+        aria-pressed={tab === item}
+        onClick={() => setTab(item)}
+      >
+        <Icon size={21} />
+        <span>{item}</span>
+      </button>
+    );
+  })}
+</nav>
       <Notice>{msg}</Notice>
       {tab === tabs[0] ? (
         <Register run={run} onSaved={() => setTab(tabs[1])} />
