@@ -1,0 +1,12 @@
+{
+  "name": "goviroute-cda-news-sync",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync:cda": "node syncCdaNews.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "cheerio": "^1.1.2"
+  }
+}

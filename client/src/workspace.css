@@ -512,6 +512,46 @@ tr:last-child td {
 .story p {
   font-size: 13px;
 }
+.story-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 9px 0;
+}
+.story-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid #ead8b8;
+  border-radius: 999px;
+  background: var(--wheat);
+  color: var(--amber);
+  font-size: 11px;
+}
+.story-detail-date {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--white);
+  font-weight: 700;
+}
+.story-detail strong {
+  color: var(--ink);
+}
+.story-detail-date strong {
+  color: var(--lime);
+}
+.story-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 650;
+}
+.story-source:hover {
+  text-decoration: underline;
+}
 .news-langs {
   position: absolute;
   right: 0;

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
+  ExternalLink,
   ScanLine,
   MapPin,
   BarChart3,
@@ -47,8 +48,50 @@ const copy = {
   ],
 };
 const icons = [Cherry, Carrot, Bean, Leaf];
+const monthPattern =
+  "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+function getNewsDetails(summary) {
+  const dateValuePattern =
+    "(?:" +
+    monthPattern +
+    "\\s+\\d{1,2}(?:,\\s*\\d{4})?|\\d{1,2}\\s+" +
+    monthPattern +
+    "(?:\\s+\\d{4})?)";
+  const datePattern = new RegExp(
+    "\\b(before|by|until|on)\\s+(" + dateValuePattern + ")",
+    "gi",
+  );
+  const details = [];
+  for (const match of summary.matchAll(datePattern)) {
+    const label = /^(before|by|until)$/i.test(match[1]) ? "Deadline" : "Date";
+    if (!details.some((detail) => detail.label === label && detail.value === match[2]))
+      details.push({ label, value: match[2] });
+  }
+  if (!details.length) {
+    const date = summary.match(new RegExp(dateValuePattern, "i"))?.[0];
+    if (date) details.push({ label: "Date", value: date });
+  }
+
+  const venue = summary
+    .match(/\bat\s+(?:(?:the|its)\s+)?(.+?)(?=\s+\b(?:on|from|during)\b|[,.;]|$)/i)?.[1]
+    ?.trim();
+  const cost = summary.match(/\b(?:Rs\.?|LKR)\s*[\d,]+(?:\.\d{1,2})?/i)?.[0];
+
+  if (venue) details.push({ label: "Venue", value: venue });
+  if (cost) details.push({ label: "Cost", value: cost });
+  return details;
+}
 function NewsItem({ article, language }) {
   const [lang, setLang] = useState(language);
+  const details = getNewsDetails(article.EN || "");
+  const isWebUrl = /^https?:\/\//i.test(article.source_url || "");
+  const isPlaceholderUrl = /\.example(?:\/|$)/i.test(article.source_url || "");
+  const sourceUrl =
+    isWebUrl && !isPlaceholderUrl ? article.source_url : null;
+  const sourceLabel =
+    article.ai_summaries?.source_name === "Coconut Development Authority (CDA)"
+      ? "View original CDA portal"
+      : "View original source";
   return (
     <article className="story">
       <small>
@@ -69,6 +112,35 @@ function NewsItem({ article, language }) {
         ))}
       </div>
       <p lang={lang.toLowerCase()}>{article[lang]}</p>
+      {details.length > 0 && (
+        <div className="story-details" aria-label="Key event details">
+          {details.map(({ label, value }) => (
+            <span
+              className={
+                label === "Date"
+                  ? "story-detail story-detail-date"
+                  : "story-detail"
+              }
+              key={label}
+            >
+              <strong>{label}</strong>
+              {value}
+            </span>
+          ))}
+        </div>
+      )}
+      {sourceUrl && (
+        <a
+          className="story-source"
+          href={sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={"Open original source for " + article.title}
+        >
+          {sourceLabel}
+          <ExternalLink size={14} />
+        </a>
+      )}
     </article>
   );
 }
