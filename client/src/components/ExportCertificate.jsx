@@ -3,8 +3,17 @@ import { QRCodeSVG } from "qrcode.react";
 import { Printer, Stamp } from "lucide-react";
 import { Badge } from "./Workspace";
 import { ExportSettlement } from "./ExportSettlement";
+import { useLanguage } from "../translations/LanguageContext";
 
 export function ExportCertificate({ lot }) {
+  const {
+    t,
+    locale,
+    translateCrop,
+    translateDistrict,
+    translateHub,
+    translateStatus,
+  } = useLanguage();
   const sold = ["SOLD_TO_EXPORTER", "DIRECT_FOREIGN_EXPORT", "SOLD"].includes(
     lot.status,
   );
@@ -14,12 +23,13 @@ export function ExportCertificate({ lot }) {
   ).href;
   const date = (value) =>
     value
-      ? new Date(value).toLocaleString("en-GB", {
+      ? new Date(value).toLocaleString(locale, {
           dateStyle: "medium",
           timeStyle: "short",
           timeZone: "Asia/Colombo",
         })
-      : "Unrecorded";
+      : t("common.unrecorded");
+  const poolStatus = sold ? "SOLD" : lot.status;
   return (
     <article className="certificate passport-sheet">
       <header className="passport-head">
@@ -27,47 +37,48 @@ export function ExportCertificate({ lot }) {
           <span className="seal">
             <Stamp size={28} />
           </span>
-          <h2>Traceability Certificate</h2>
+          <h2>{t("certificate.title")}</h2>
           <p>
-            GoviRoute LK · {lot.crop} · {lot.district}
+            GoviRoute LK · {translateCrop(lot.crop)} · {translateDistrict(lot.district)}
           </p>
           <code>{lot.code}</code>
         </div>
         <a
           className="passport-qr"
           href={url}
-          aria-label="Open this lot’s QR passport"
+          aria-label={t("certificate.qrAriaLabel")}
         >
           <QRCodeSVG
             value={url}
             size={152}
             marginSize={4}
             level="M"
-            title="Scan to open lot passport"
+            title={t("certificate.qrTitle")}
           />
         </a>
       </header>
       <div className="passport-actions">
         <button className="btn secondary" onClick={() => window.print()}>
           <Printer size={16} />
-          Print / save PDF
+          {t("certificate.printBtn")}
         </button>
       </div>
       <section className="hub-split">
         <div>
-        <h3>Hub intake & consolidation</h3>
+        <h3>{t("certificate.hubIntakeTitle")}</h3>
         <dl className="custody-data">
           {[
-            ["Consolidation hub", lot.hub_name],
-            ["Lot opened", date(lot.created_at)],
+            [t("certificate.consolidationHub"), translateHub(lot.hub_name)],
+            [t("certificate.lotOpened"), date(lot.created_at)],
             [
-              "Verified pool",
+              t("certificate.verifiedPool"),
               Number(lot.current_weight_kg).toLocaleString() +
                 " / " +
                 Number(lot.target_weight_kg).toLocaleString() +
-                " kg",
+                " " +
+                t("common.kg"),
             ],
-            ["Pool status", sold ? "SOLD" : lot.status],
+            [t("certificate.poolStatus"), translateStatus(poolStatus)],
           ].map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
@@ -79,17 +90,17 @@ export function ExportCertificate({ lot }) {
         <HubMap record={lot} />
       </section>
       <section>
-        <h3>Farmer handover & QA inspections</h3>
+        <h3>{t("certificate.handoverTitle")}</h3>
         {lot.contributions.length ? (
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
                   {[
-                    "Farmer / submitted",
-                    "Verified weight",
-                    "Grade / moisture",
-                    "QA officer / verified",
+                    t("certificate.tableHeaders.farmerSubmitted"),
+                    t("certificate.tableHeaders.verifiedWeight"),
+                    t("certificate.tableHeaders.gradeMoisture"),
+                    t("certificate.tableHeaders.officerVerified"),
                   ].map((x) => (
                     <th key={x}>{x}</th>
                   ))}
@@ -102,17 +113,21 @@ export function ExportCertificate({ lot }) {
                       {c.farmer}
                       <small>{date(c.submitted_at)}</small>
                     </td>
-                    <td>{c.kg.toLocaleString()} kg</td>
                     <td>
-                      Grade {c.grade || lot.grade}
+                      {c.kg.toLocaleString()} {t("common.kg")}
+                    </td>
+                    <td>
+                      {t("common.gradeLabel", { grade: c.grade || lot.grade })}
                       <small>
                         {c.moisture_pct == null
-                          ? "Moisture unrecorded"
-                          : c.moisture_pct + "% moisture"}
+                          ? t("certificate.moistureUnrecorded")
+                          : t("certificate.moistureValue", {
+                              pct: c.moisture_pct,
+                            })}
                       </small>
                     </td>
                     <td>
-                      {c.officer || "Officer unrecorded"}
+                      {c.officer || t("certificate.officerUnrecorded")}
                       <small>{date(c.verified_at)}</small>
                     </td>
                   </tr>
@@ -121,26 +136,26 @@ export function ExportCertificate({ lot }) {
             </table>
           </div>
         ) : (
-          <p>Awaiting the first verified farmer contribution.</p>
+          <p>{t("certificate.awaitingContribution")}</p>
         )}
       </section>
       <section>
-        <h3>Buyer handover</h3>
+        <h3>{t("certificate.buyerHandoverTitle")}</h3>
         {sold ? (
           <dl className="custody-data">
             {[
-              ["Buyer", lot.buyer || "Unrecorded"],
+              [t("certificate.buyer"), lot.buyer || t("common.unrecorded")],
               [
-                "Export pathway",
+                t("certificate.exportPathway"),
                 lot.buyer_type === "FOREIGN_BUYER"
-                  ? "Path B · Direct foreign buyer"
-                  : "Path A · Licensed exporter",
+                  ? t("certificate.pathB")
+                  : t("certificate.pathA"),
               ],
               [
-                "Freight responsibility",
-                lot.shipping_responsibility || "Unrecorded",
+                t("certificate.freightResponsibility"),
+                lot.shipping_responsibility || t("common.unrecorded"),
               ],
-              ["Acquired", date(lot.sold_at)],
+              [t("certificate.acquired"), date(lot.sold_at)],
             ].map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
@@ -151,14 +166,14 @@ export function ExportCertificate({ lot }) {
         ) : (
           <p>
             {lot.status === "READY_FOR_SALE"
-              ? "Verified lot available for acquisition."
-              : "Collection in progress. Buyer assignment follows QA pooling."}
+              ? t("certificate.availableForAcquisition")
+              : t("certificate.collectionInProgress")}
           </p>
         )}
-        <Badge>{lot.status}</Badge>
+        <Badge status={lot.status}>{translateStatus(lot.status)}</Badge>
       </section>
       <ExportSettlement lot={lot} priced={sold} />
-      <small>All certificate times are shown in Sri Lanka time.</small>
+      <small>{t("certificate.timesNote")}</small>
     </article>
   );
 }

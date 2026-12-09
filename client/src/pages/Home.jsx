@@ -17,32 +17,8 @@ import {
 } from "lucide-react";
 import { portals } from "../services/portals";
 import { usePlatform } from "../services/platform";
-const copy = {
-  EN: [
-    "From farm to market.",
-    "Connected.",
-    "Sri Lanka’s public-private platform for harvests, quality assurance, and agricultural exports.",
-    "Explore portals",
-    "Verify QR code",
-    "Actor portals",
-  ],
-  SI: [
-    "ගොවිපළේ සිට වෙළඳපොළට.",
-    "එකට සම්බන්ධයි.",
-    "අස්වනු, තත්ත්ව සහතික සහ කෘෂි අපනයන සඳහා ශ්‍රී ලංකාවේ රාජ්‍ය හා පෞද්ගලික වේදිකාව.",
-    "ද්වාර බලන්න",
-    "QR කේතය පරීක්ෂා කරන්න",
-    "සේවා ද්වාර",
-  ],
-  TA: [
-    "பண்ணையிலிருந்து சந்தைக்கு.",
-    "ஒன்றிணைவோம்.",
-    "அறுவடை, தர உறுதி மற்றும் விவசாய ஏற்றுமதிக்கான இலங்கையின் பொது மற்றும் தனியார் தளம்.",
-    "தளங்களைப் பார்க்க",
-    "QR குறியீட்டை சரிபார்",
-    "பயனர் தளங்கள்",
-  ],
-};
+import { useLanguage } from "../translations/LanguageContext";
+
 const cropImages = {
   cabbage: "/images/market-products/cabbage.jpg",
   "cabbage (nuwara eliya)": "/images/market-products/cabbage.jpg",
@@ -76,13 +52,26 @@ const cropImages = {
   "big onion (imported)": "/images/market-products/onion.jpg",
   "big onion (local)": "/images/market-products/onion.jpg",
 };
+const portalRoleKeys = [
+  "FARMER",
+  "QA_OFFICER",
+  "AGENT",
+  "EXPORTER_OR_FOREIGN_BUYER",
+];
 const monthPattern =
   "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
-function formatNewsDate(value) {
+const newsDetailLabelKeys = {
+  event_date: "date",
+  deadline: "deadline",
+  venue: "venue",
+  cost: "cost",
+  duration: "duration",
+};
+function formatNewsDate(value, locale = "en-LK") {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
   if (!match) return value;
   const date = new Date(+match[1], +match[2] - 1, +match[3]);
-  return new Intl.DateTimeFormat("en-LK", {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -139,6 +128,7 @@ function getNewsDetails(summary) {
 }
 function NewsItem({ article, language }) {
   const [lang, setLang] = useState(language);
+  const { t, locale } = useLanguage();
   const isEvergreen = article.ai_summaries?.evergreen === true;
   const newsHighlights = article.ai_summaries?.highlights;
   const structuredDetails = Array.isArray(newsHighlights) ? newsHighlights : [];
@@ -167,11 +157,11 @@ function NewsItem({ article, language }) {
     isWebUrl && !isPlaceholderUrl ? article.source_url : null;
   const sourceLabel =
     article.ai_summaries?.source_name === "Coconut Development Authority (CDA)"
-      ? "View original CDA portal"
+      ? t("home.viewCdaPortal")
       : article.ai_summaries?.source_name ===
           "National Cinnamon Research and Training Center (NCRTC)"
-        ? "View NCRTC training programs"
-        : "View original source";
+        ? t("home.viewNcrtcTraining")
+        : t("home.viewOriginalSource");
   const sourceName = article.ai_summaries?.source_name;
   const dateIsUpdated = isEvergreen;
   const displayDate = isEvergreen
@@ -186,8 +176,8 @@ function NewsItem({ article, language }) {
           {displayDate && (
             <small>
               <CalendarDays size={13} />
-              {dateIsUpdated ? "Updated" : "Published"}:{" "}
-              {formatNewsDate(displayDate)}
+              {t(dateIsUpdated ? "home.updated" : "home.published")}:{" "}
+              {formatNewsDate(displayDate, locale)}
             </small>
           )}
         </div>
@@ -196,7 +186,7 @@ function NewsItem({ article, language }) {
         {["EN", "SI", "TA"].map((l) => (
           <button
             key={l}
-            aria-label={article.title + " summary in " + l}
+            aria-label={t("home.summaryInLang", { title: article.title, lang: l })}
             aria-pressed={lang === l}
             onClick={() => setLang(l)}
           >
@@ -206,7 +196,7 @@ function NewsItem({ article, language }) {
       </div>
       <p lang={lang.toLowerCase()}>{article[lang]}</p>
       {details.length > 0 && (
-        <div className="story-details" aria-label="Key event details">
+        <div className="story-details" aria-label={t("home.keyEventDetails")}>
           {details.map(({ label, value, type }, index) => (
             <span
               className={
@@ -218,7 +208,11 @@ function NewsItem({ article, language }) {
               }
               key={type + "-" + label + "-" + index}
             >
-              <strong>{label}</strong>
+              <strong>
+                {newsDetailLabelKeys[type]
+                  ? t(`home.newsDetails.${newsDetailLabelKeys[type]}`)
+                  : label}
+              </strong>
               {value}
             </span>
           ))}
@@ -230,7 +224,7 @@ function NewsItem({ article, language }) {
           href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={"Open original source for " + article.title}
+          aria-label={t("home.openOriginalSource", { title: article.title })}
         >
           {sourceLabel}
           <ExternalLink size={14} />
@@ -239,9 +233,10 @@ function NewsItem({ article, language }) {
     </article>
   );
 }
-export default function Home({ lang, roleLabels }) {
+export default function Home() {
   const { user } = useAuth();
   const { prices, news, loading, error } = usePlatform();
+  const { lang, locale, t, translateCrop, translateDistrict } = useLanguage();
   const centers = [...new Set(prices.map((r) => r.economic_center))];
   const [chosen, setCenter] = useState("Dambulla");
   const center = centers.includes(chosen) ? chosen : centers[0] || "";
@@ -251,38 +246,38 @@ export default function Home({ lang, roleLabels }) {
       !/^(?:Test|Demo) bulletin(?:\s|$)/i.test(article.title || "") &&
       !/\.example(?:\/|$)/i.test(article.source_url || ""),
   );
-  const t = copy[lang];
   return (
     <div className="home">
       <section className="hero">
         <div className="hero-copy" lang={lang.toLowerCase()}>
           <h1>
-            {t[0]}
+            {t("home.heroTitle1")}
             <br />
-            <em>{t[1]}</em>
+            <em>{t("home.heroTitle2")}</em>
           </h1>
-          <p>{t[2]}</p>
+          <p>{t("home.heroSubtitle")}</p>
           <div className="actions">
             <a href="#portals" className="btn light">
-              {t[3]}
+              {t("home.explorePortals")}
               <ArrowRight size={16} />
             </a>
             <Link to="/trace" className="btn glass">
               <ScanLine size={17} />
-              {t[4]}
+              {t("home.verifyQr")}
             </Link>
           </div>
         </div>
         <span className="hero-location">
           <MapPin size={14} />
-          Sri Lanka
+          {t("common.sriLanka")}
         </span>
       </section>
       <section id="portals">
         <div className="section-title">
-          <h2>{t[5]}</h2>
+          <h2>{t("home.actorPortals")}</h2>
           <span>
-            <Layers size={14} />4 workspaces
+            <Layers size={14} />
+            {t("home.workspacesCount", { count: portals.length })}
           </span>
         </div>
         <div className="portal-grid">
@@ -298,8 +293,8 @@ export default function Home({ lang, roleLabels }) {
                 </span>
                 <ArrowUpRight size={17} />
               </div>
-              <h3>{roleLabels[i + 1]}</h3>
-              <p>{p.description}</p>
+              <h3>{t(`roles.${portalRoleKeys[i]}`)}</h3>
+              <p>{t(`home.portalDescriptions.${p.path}`)}</p>
             </Link>
           ))}
         </div>
@@ -311,20 +306,22 @@ export default function Home({ lang, roleLabels }) {
               <BarChart3 size={21} />
             </div>
             <div>
-              <h2>Daily Economic Center Market Prices</h2>
-              <p>Wholesale price range in LKR per kilogram</p>
+              <h2>{t("home.marketPricesTitle")}</h2>
+              <p>{t("home.marketPricesSubtitle")}</p>
             </div>
           </div>
           <div className="market-controls">
             <label className="center-select">
               <MapPin size={15} />
               <select
-                aria-label="Economic center"
+                aria-label={t("home.economicCenterLabel")}
                 value={center}
                 onChange={(e) => setCenter(e.target.value)}
               >
                 {centers.map((c) => (
-                  <option key={c}>{c}</option>
+                  <option key={c} value={c}>
+                    {translateDistrict(c)}
+                  </option>
                 ))}
               </select>
               <ChevronDown size={13} />
@@ -334,9 +331,9 @@ export default function Home({ lang, roleLabels }) {
           <table className="prices">
             <thead>
               <tr>
-                <th>Commodity</th>
-                <th>Min LKR/kg</th>
-                <th>Max LKR/kg</th>
+                <th>{t("home.commodity")}</th>
+                <th>{t("home.minPrice")}</th>
+                <th>{t("home.maxPrice")}</th>
               </tr>
             </thead>
             <tbody>
@@ -358,7 +355,9 @@ export default function Home({ lang, roleLabels }) {
                           loading="lazy"
                           decoding="async"
                         />
-                        <strong className="commodity-name">{r.crop_type}</strong>
+                        <strong className="commodity-name">
+                          {translateCrop(r.crop_type)}
+                        </strong>
                       </div>
                     </td>
                     <td>{min.toFixed(2)}</td>
@@ -369,8 +368,7 @@ export default function Home({ lang, roleLabels }) {
             </tbody>
           </table>
           <p className="market-source">
-            Only vegetables with a reported price for this center are listed.{" "}
-            Source:{" "}
+            {t("home.reportedPricesOnly")} {t("home.sourceLabel")}{" "}
             <a
               href={
                 rows[0]?.source_url || "https://www.harti.gov.lk/daily-price.php"
@@ -379,17 +377,19 @@ export default function Home({ lang, roleLabels }) {
               rel="noopener noreferrer"
             >
               {rows[0]?.price_date
-                ? `HARTI daily bulletin (${formatNewsDate(rows[0].price_date)})`
-                : "HARTI daily price reports"}
+                ? t("home.hartiDailyBulletin", {
+                    date: formatNewsDate(rows[0].price_date, locale),
+                  })
+                : t("home.hartiDailyReports")}
             </a>
           </p>
           {!rows.length && (
             <p>
               {loading
-                ? "Loading prices…"
+                ? t("home.loadingPrices")
                 : error
-                  ? "Prices unavailable"
-                  : "No published prices yet."}
+                  ? t("home.pricesUnavailable")
+                  : t("home.noPrices")}
             </p>
           )}
         </section>
@@ -399,19 +399,20 @@ export default function Home({ lang, roleLabels }) {
               <Newspaper size={20} />
             </div>
             <div>
-              <h2>Gov Agri News</h2>
+              <h2>{t("home.newsTitle")}</h2>
               <p>
-                AI summarized <Globe2 size={12} /> Government bulletins
+                {t("home.newsSubtitlePrefix")} <Globe2 size={12} />{" "}
+                {t("home.newsSubtitleSuffix")}
               </p>
             </div>
           </div>
           {!publishedNews.length && (
             <p>
               {loading
-                ? "Loading bulletins…"
+                ? t("home.loadingNews")
                 : error
-                  ? "Bulletins unavailable"
-                  : "No published bulletins yet."}
+                  ? t("home.newsUnavailable")
+                  : t("home.noNews")}
             </p>
           )}
           {publishedNews.map((n) => (

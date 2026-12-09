@@ -13,9 +13,12 @@ import credentials from "../../../shared/sample-accounts.json";
 import { useAuth } from "../auth/useAuth";
 import { portalFor } from "../services/session";
 import { Field } from "../components/Workspace";
+import { useLanguage } from "../translations/LanguageContext";
+
 export default function Login() {
   const { login } = useAuth(),
     navigate = useNavigate();
+  const { t, translateMessage } = useLanguage();
   const [visible, setVisible] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -40,23 +43,20 @@ export default function Login() {
       {/* Agricultural hero content */}
       <section className="login-hero">
         <span className="login-eyebrow">
-          SRI LANKA'S AGRICULTURAL NETWORK
+          {t("login.eyebrow")}
         </span>
 
         <h1>
-          Rooted in Sri Lanka.
-          <span>Growing Beyond Borders.</span>
+          {t("login.heroTitle")}
+          <span>{t("login.heroHighlight")}</span>
         </h1>
 
-        <p>
-          Connecting the hands that grow with the
-          world that needs them.
-        </p>
+        <p>{t("login.heroSubtitle")}</p>
 
         <div className="login-highlights">
-          <span><Sprout size={22} /> Cultivate</span>
-          <span><Handshake size={22} /> Connect</span>
-          <span><Globe2 size={22} /> Export</span>
+          <span><Sprout size={22} /> {t("login.highlights.cultivate")}</span>
+          <span><Handshake size={22} /> {t("login.highlights.connect")}</span>
+          <span><Globe2 size={22} /> {t("login.highlights.export")}</span>
         </div>
       </section>
 
@@ -69,19 +69,19 @@ export default function Login() {
             <Sprout size={32} />
           </span>
 
-          <h2>Welcome back.</h2>
-          <p>Sign in to your GoviRoute account.</p>
+          <h2>{t("login.welcomeBack")}</h2>
+          <p>{t("login.signInSubtitle")}</p>
 
           <form
             className="stack"
             method="post"
             onSubmit={submit}
           >
-            <Field label="Email address">
+            <Field label={t("login.emailLabel")}>
               <input
                 type="email"
                 name="email"
-                placeholder="Enter your email address"
+                placeholder={t("login.emailPlaceholder")}
                 autoComplete="username"
                 maxLength={120}
                 required
@@ -90,7 +90,7 @@ export default function Login() {
 
             <div className="field">
               <label htmlFor="login-password">
-                Password
+                {t("login.passwordLabel")}
               </label>
 
               <div className="password-field">
@@ -98,7 +98,7 @@ export default function Login() {
                   id="login-password"
                   type={visible ? "text" : "password"}
                   name="password"
-                  placeholder="Enter your password"
+                  placeholder={t("login.passwordPlaceholder")}
                   autoComplete="current-password"
                   maxLength={1024}
                   required
@@ -107,7 +107,7 @@ export default function Login() {
                 <button
                   type="button"
                   aria-label={
-                    visible ? "Hide password" : "Show password"
+                    visible ? t("login.hidePassword") : t("login.showPassword")
                   }
                   aria-pressed={visible}
                   onClick={() => setVisible(!visible)}
@@ -123,7 +123,7 @@ export default function Login() {
 
             {error && (
               <p role="alert" className="login-error">
-                {error}
+                {translateMessage(error)}
               </p>
             )}
 
@@ -133,7 +133,7 @@ export default function Login() {
               disabled={busy}
             >
               <LogIn size={18} />
-              {busy ? "Signing in..." : "Sign in"}
+              {busy ? t("login.signingIn") : t("common.signIn")}
             </button>
           </form>
         </section>
@@ -144,11 +144,8 @@ export default function Login() {
             <FlaskConical size={28} />
 
             <div>
-              <h2>Sample Accounts (for testing)</h2>
-              <p>
-                Use these accounts to explore different
-                roles in the system.
-              </p>
+              <h2>{t("login.sampleAccountsTitle")}</h2>
+              <p>{t("login.sampleAccountsSubtitle")}</p>
             </div>
           </div>
 
@@ -156,16 +153,16 @@ export default function Login() {
             <table>
               <thead>
                 <tr>
-                  <th>Role</th>
-                  <th>Email</th>
-                  <th>Password</th>
+                  <th>{t("login.table.role")}</th>
+                  <th>{t("login.table.email")}</th>
+                  <th>{t("login.table.password")}</th>
                 </tr>
               </thead>
 
               <tbody>
                 {credentials.map((a) => (
                   <tr key={a.role}>
-                    <td>{a.role}</td>
+                    <td>{t(`roles.${a.role}`)}</td>
                     <td>{a.email}</td>
                     <td>
                       <code>{a.password}</code>

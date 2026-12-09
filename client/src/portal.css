@@ -3244,3 +3244,1152 @@
   line-height: 1;
   color: inherit;
 }
+/* My Bookings - Summary card refinements */
+
+.my-bookings .booking-summary {
+  gap: 18px;
+  margin-top: 24px;
+  margin-bottom: 28px;
+}
+
+.my-bookings .booking-summary-card {
+  padding: 20px 22px;
+  border: 1px solid #dce7df;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(25, 107, 69, 0.04);
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+/* Summary card icon styling */
+.my-bookings .booking-summary-card > svg {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: #eaf4ed;
+  color: #196b45;
+}
+
+/* Upcoming booking icon */
+.my-bookings .booking-summary-card:nth-child(2) > svg {
+  background: #faf2e2;
+  color: #a17b36;
+}
+
+/* Summary card labels */
+.my-bookings .booking-summary-card > span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #718078;
+}
+
+/* Summary card values */
+.my-bookings .booking-summary-card > strong {
+  font-size: 30px;
+  font-weight: 700;
+  color: #18392d;
+}
+
+/* Subtle hover effect */
+.my-bookings .booking-summary-card:hover {
+  border-color: #9fc5ad;
+  box-shadow: 0 6px 18px rgba(25, 107, 69, 0.08);
+}
+/* Compact booking summary card layout */
+
+.my-bookings .booking-summary-card {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 5px;
+  padding: 20px 22px;
+  min-height: 100px;
+}
+
+/* Position the icon on the left */
+.my-bookings .booking-summary-card > svg {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 54px;
+  height: 54px;
+  padding: 14px;
+  margin: 0;
+}
+
+/* Position the label on the right */
+.my-bookings .booking-summary-card > span {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Position the booking count below the label */
+.my-bookings .booking-summary-card > strong {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+/* My Bookings - Search and filter refinements */
+
+.my-bookings .booking-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Matching search and dropdown frames */
+.my-bookings .booking-filters .resource-search,
+.my-bookings .booking-filters select {
+  height: 46px;
+  min-height: 46px;
+  border: 1px solid #d5e2d8;
+  border-radius: 10px;
+  background: #ffffff;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+/* Search icon colour */
+.my-bookings .resource-search-icon {
+  color: #196b45;
+}
+
+/* Dropdown styling */
+.my-bookings .booking-filters select {
+  padding: 0 14px;
+  color: #344c40;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Hover effect */
+.my-bookings .booking-filters .resource-search:hover,
+.my-bookings .booking-filters select:hover {
+  border-color: #9fc5ad;
+}
+
+/* Green focus effect */
+.my-bookings .booking-filters .resource-search:focus-within,
+.my-bookings .booking-filters select:focus {
+  outline: none;
+  border-color: #196b45;
+  box-shadow: 0 0 0 3px rgba(25, 107, 69, 0.08);
+}
+/* My Bookings - Booking card refinements */
+
+.my-bookings .booking-card {
+  border: 1px solid #d5e2d8;
+  border-radius: 16px;
+  padding: 24px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(25, 107, 69, 0.04);
+  transition: border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+/* Subtle card hover effect */
+.my-bookings .booking-card:hover {
+  border-color: #9fc5ad;
+  box-shadow: 0 8px 24px rgba(25, 107, 69, 0.08);
+}
+
+/* Booking card header */
+.my-bookings .booking-header {
+  border-bottom: 1px solid #e3ebe5;
+  padding-bottom: 18px;
+}
+
+/* Resource icon */
+.my-bookings .booking-icon {
+  background: #eaf4ed;
+  border: 1px solid #dcebe0;
+  border-radius: 12px;
+  color: #196b45;
+}
+
+/* Resource name */
+.my-bookings .booking-info h3 {
+  color: #18392d;
+  font-weight: 650;
+}
+
+/* Rental date section */
+.my-bookings .booking-details {
+  background: #f5f8f5;
+  border: 1px solid #e0e9e1;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+/* Rental duration divider */
+.my-bookings .booking-duration {
+  border-top: 1px solid #dce7df;
+}
+
+/* Rounded booking status */
+.my-bookings .booking-status {
+  border-radius: 30px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Cancelled booking status */
+.my-bookings .booking-status.cancelled {
+  background: #fcebea;
+  color: #b83b3b;
+  border: 1px solid #f3d4d2;
+}
+
+/* Total booking cost */
+.my-bookings .booking-footer h3 {
+  color: #196b45;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+/* My Listed Resources - Compact summary cards */
+
+.my-listed-resources .booking-summary {
+  gap: 18px;
+  margin-top: 24px;
+  margin-bottom: 28px;
+}
+
+.my-listed-resources .booking-summary-card {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 5px;
+  padding: 20px 22px;
+  min-height: 100px;
+  background: #ffffff;
+  border: 1px solid #dce7df;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(25, 107, 69, 0.04);
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.my-listed-resources .booking-summary-card > svg {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 54px;
+  height: 54px;
+  padding: 14px;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: #eaf4ed;
+  color: #196b45;
+}
+
+/* Unavailable resources icon */
+.my-listed-resources .booking-summary-card:nth-child(3) > svg {
+  background: #faf2e2;
+  color: #a17b36;
+}
+
+.my-listed-resources .booking-summary-card > span {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #718078;
+}
+
+.my-listed-resources .booking-summary-card > strong {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #18392d;
+}
+
+.my-listed-resources .booking-summary-card:hover {
+  border-color: #9fc5ad;
+  box-shadow: 0 6px 18px rgba(25, 107, 69, 0.08);
+}
+/* My Listed Resources - Green card frame */
+
+.my-listed-resources .listed-resource-card {
+  border: 1.5px solid #83b598;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(25, 107, 69, 0.06);
+  transition: box-shadow 0.25s ease;
+}
+
+/* Subtle hover shadow */
+.my-listed-resources .listed-resource-card:hover {
+  border-color: #83b598;
+  box-shadow: 0 8px 22px rgba(25, 107, 69, 0.12);
+}
+/* Incoming Bookings - Compact summary cards */
+
+.incoming-bookings .booking-summary {
+  gap: 18px;
+  margin-top: 24px;
+  margin-bottom: 28px;
+}
+
+.incoming-bookings .booking-summary-card {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 5px;
+  padding: 20px 22px;
+  min-height: 100px;
+  border: 1px solid #dce7df;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(25, 107, 69, 0.04);
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.incoming-bookings .booking-summary-card > svg {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 54px;
+  height: 54px;
+  padding: 14px;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: #eaf4ed;
+  color: #196b45;
+}
+
+/* Upcoming booking icon */
+.incoming-bookings .booking-summary-card:nth-child(2) > svg {
+  background: #faf2e2;
+  color: #a17b36;
+}
+
+.incoming-bookings .booking-summary-card > span {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #718078;
+}
+
+.incoming-bookings .booking-summary-card > strong {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #18392d;
+}
+
+.incoming-bookings .booking-summary-card:hover {
+  border-color: #9fc5ad;
+  box-shadow: 0 6px 18px rgba(25, 107, 69, 0.08);
+}
+
+/* Search and filter frames */
+
+.incoming-bookings .booking-filters .resource-search,
+.incoming-bookings .booking-filters select {
+  height: 46px;
+  min-height: 46px;
+  border: 1px solid #d5e2d8;
+  border-radius: 10px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.incoming-bookings .resource-search-icon {
+  color: #196b45;
+}
+
+.incoming-bookings .booking-filters .resource-search:focus-within,
+.incoming-bookings .booking-filters select:focus {
+  outline: none;
+  border-color: #196b45;
+  box-shadow: 0 0 0 3px rgba(25, 107, 69, 0.08);
+}
+/* Incoming Bookings - Empty state refinements */
+
+.incoming-empty-state {
+  background: #f5f9f5;
+  border: 1.5px solid #83b598;
+  border-radius: 16px;
+  padding: 40px 24px;
+  box-shadow: 0 4px 14px rgba(25, 107, 69, 0.04);
+}
+
+.incoming-empty-state > svg {
+  width: 68px;
+  height: 68px;
+  padding: 17px;
+  box-sizing: border-box;
+  background: #e3f0e6;
+  border-radius: 18px;
+  color: #196b45;
+}
+
+.incoming-empty-state h3 {
+  color: #18392d;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.incoming-empty-state p {
+  color: #718078;
+  font-size: 14px;
+}
+/* Resource navigation tabs */
+
+.resource-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e1e7e2;
+  overflow-x: auto;
+}
+
+/* Navigation button */
+
+.resource-tabs > button {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 12px 22px;
+  min-height: 46px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #607468;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Navigation icons */
+
+.resource-tabs > button svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* Selected tab */
+
+.resource-tabs > button.active {
+  background: #e7f4ea;
+  border: 1px solid #83b598;
+  color: #196b45;
+  font-weight: 600;
+}
+
+/* Remove the old underline indicator */
+
+.resource-tabs > button::after {
+  display: none;
+}
+
+/* Hover effect */
+
+.resource-tabs > button:hover {
+  background: #f0f7f1;
+  border-color: #83b598;
+  color: #196b45;
+}
+
+/* Keyboard focus */
+
+.resource-tabs > button:focus-visible {
+  outline: 2px solid #196b45;
+  outline-offset: -3px;
+}
+/* QA Officer Portal banner */
+
+.page-head.qa-hero {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(12, 48, 32, 0.94) 0%,
+      rgba(12, 48, 32, 0.65) 40%,
+      rgba(12, 48, 32, 0.08) 100%
+    ),
+    url("/images/qa-banner.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 18px;
+}
+
+.page-head.qa-hero::before,
+.page-head.qa-hero::after {
+  display: none;
+}
+/* QA Portal compact summary cards */
+
+.qa-hero + .metric-grid {
+  gap: 18px;
+  margin-top: 18px;
+  margin-bottom: 26px;
+}
+
+.qa-hero + .metric-grid > article {
+  --metric-color: #196b45;
+  --metric-soft: #eaf4ed;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  min-height: 90px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid var(--metric-color);
+  border-top: 3px solid var(--metric-color);
+  border-radius: 14px;
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+/* Queued weight - Blue theme */
+
+.qa-hero + .metric-grid > article:nth-child(2) {
+  --metric-color: #356da1;
+  --metric-soft: #eaf1fa;
+}
+
+/* Verified by you - Amber theme */
+
+.qa-hero + .metric-grid > article:nth-child(3) {
+  --metric-color: #9a702d;
+  --metric-soft: #faf1df;
+}
+
+/* Metric labels */
+
+.qa-hero + .metric-grid > article > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #607468;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Metric icons */
+
+.qa-hero + .metric-grid > article svg {
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--metric-soft);
+  color: var(--metric-color);
+}
+
+/* Metric values */
+
+.qa-hero + .metric-grid > article > strong {
+  margin: 0;
+  color: #18392d;
+  font-size: 26px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Subtle hover effect */
+
+.qa-hero + .metric-grid > article:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(25, 107, 69, 0.09);
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+  .qa-hero + .metric-grid > article {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+/* ========================================
+   QA Verified Log - Professional Table
+======================================== */
+
+/* Main table panel */
+.qa-log {
+  margin-top: 26px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #cbded0;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(25, 107, 69, 0.04);
+}
+
+/* Section heading */
+.qa-log-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.qa-log-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #e8f3eb;
+  color: #196b45;
+  border-radius: 12px;
+}
+
+.qa-log-header h2 {
+  margin: 0 0 5px;
+  font-size: 22px;
+  color: #18392d;
+}
+
+.qa-log-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #718078;
+}
+
+/* Table frame */
+.qa-log .table-wrap {
+  border: 1px solid #dce7df;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+/* Table layout */
+.qa-log table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+/* Table header */
+.qa-log thead th {
+  padding: 16px 18px;
+  background: #eaf3ed;
+  color: #196b45;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid #d5e5da;
+}
+
+/* Table cells */
+.qa-log tbody td {
+  padding: 16px 18px;
+  font-size: 13px;
+  color: #52675a;
+  vertical-align: middle;
+  border-bottom: 1px solid #e5ebe6;
+}
+
+/* Alternate row backgrounds */
+.qa-log tbody tr:nth-child(even) {
+  background: #f8faf8;
+}
+
+/* Row hover effect */
+.qa-log tbody tr:hover {
+  background: #edf5ef;
+}
+
+.qa-log tbody tr {
+  transition: background 0.2s ease;
+}
+
+.qa-log tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Verification date and time */
+.qa-log-date {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qa-log-date strong {
+  color: #344c40;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.qa-log-date small {
+  color: #849087;
+  font-size: 11px;
+}
+
+/* Harvest name and weight */
+.qa-log td.qa-log-crop,
+.qa-log td.qa-log-weight {
+  color: #18392d;
+  font-weight: 600;
+}
+
+/* Quality grade badges */
+.qa-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f1f3f1;
+  color: #607468;
+}
+
+/* Grade A */
+.qa-grade-badge.grade-a {
+  background: #e4f3e8;
+  color: #196b45;
+  border: 1px solid #c5e2ce;
+}
+
+/* Grade B */
+.qa-grade-badge.grade-b {
+  background: #faf1df;
+  color: #9a702d;
+  border: 1px solid #ead8b5;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  .qa-log {
+    padding: 16px;
+  }
+
+  .qa-log-header h2 {
+    font-size: 18px;
+  }
+}
+/* ========================================
+   USER PROFILE PAGE
+======================================== */
+
+.user-profile-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px 0 50px;
+}
+
+/* Back to dashboard link */
+
+.profile-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #196b45;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 22px;
+  transition: color 0.2s ease;
+}
+
+.profile-back-link:hover {
+  color: #0d422a;
+  text-decoration: underline;
+}
+
+/* Profile page heading */
+
+.profile-page-heading {
+  margin-bottom: 26px;
+}
+
+.profile-page-heading h1 {
+  font-size: 36px;
+  font-weight: 750;
+  color: #173b2a;
+  margin: 0 0 8px;
+}
+
+.profile-page-heading p {
+  color: #718078;
+  font-size: 15px;
+  margin: 0;
+}
+
+/* Profile identity card */
+
+.profile-identity-card {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 32px;
+  margin-bottom: 24px;
+  border: 1px solid #b6d5c0;
+  border-radius: 18px;
+  background: linear-gradient(
+    120deg,
+    #e5f2e9 0%,
+    #f5faf6 65%,
+    #ffffff 100%
+  );
+  box-shadow: 0 4px 16px rgba(25, 107, 69, 0.05);
+}
+
+/* Profile avatar */
+
+.profile-avatar {
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #196b45, #349765);
+  color: #ffffff;
+  font-size: 34px;
+  font-weight: 700;
+  border: 5px solid #ffffff;
+  box-shadow: 0 4px 14px rgba(25, 107, 69, 0.18);
+}
+
+/* Profile identity details */
+
+.profile-identity-details {
+  min-width: 0;
+}
+
+.profile-identity-details h2 {
+  font-size: 26px;
+  color: #173b2a;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.profile-identity-details p {
+  font-size: 15px;
+  color: #65776c;
+  margin: 0 0 14px;
+}
+
+.profile-authenticated {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: #dcefe2;
+  color: #196b45;
+  border: 1px solid #c3dfcc;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Information cards */
+
+.profile-information-card {
+  padding: 26px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #dce5de;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(20, 60, 40, 0.04);
+}
+
+.profile-information-card h2 {
+  color: #173b2a;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.profile-information-card > p {
+  color: #748078;
+  font-size: 14px;
+  margin: 0 0 22px;
+}
+
+/* Information grid */
+
+.profile-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  min-height: 85px;
+  background: #f8faf8;
+  border: 1px solid #e1e9e2;
+  border-radius: 12px;
+  transition: border-color 0.2s ease,
+              background 0.2s ease;
+}
+
+.profile-detail-item:hover {
+  border-color: #9bc5aa;
+  background: #f2f8f3;
+}
+
+.profile-detail-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #e3f1e7;
+  color: #196b45;
+}
+
+.profile-detail-item > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.profile-detail-item span {
+  font-size: 12px;
+  color: #748078;
+  font-weight: 500;
+}
+
+.profile-detail-item strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #243d30;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive profile layout */
+
+@media (max-width: 768px) {
+  .user-profile-page {
+    padding: 20px 0 30px;
+  }
+
+  .profile-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-identity-card {
+    padding: 24px;
+    gap: 18px;
+  }
+
+  .profile-avatar {
+    width: 76px;
+    height: 76px;
+    font-size: 26px;
+  }
+
+  .profile-identity-details h2 {
+    font-size: 21px;
+  }
+
+  .profile-information-card {
+    padding: 20px;
+  }
+
+  .profile-page-heading h1 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-identity-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+/* ========================================
+   LOCAL AGENT PORTAL
+======================================== */
+
+/* Agent hero banner */
+
+.page-head.agent-hero {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 18px;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(13, 53, 37, 0.96) 0%,
+      rgba(13, 53, 37, 0.78) 40%,
+      rgba(13, 53, 37, 0.12) 100%
+    ),
+    url("/images/agent-banner.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Remove default decorative shapes */
+
+.page-head.agent-hero::before,
+.page-head.agent-hero::after {
+  display: none;
+}
+
+/* Compact summary cards */
+
+.agent-hero + .metric-grid {
+  gap: 16px;
+  margin-top: 18px;
+  margin-bottom: 24px;
+}
+
+.agent-hero + .metric-grid > article {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 90px;
+  padding: 18px 22px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(20, 60, 40, 0.04);
+}
+
+/* Summary card labels */
+
+.agent-hero + .metric-grid > article > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Summary card values */
+
+.agent-hero + .metric-grid > article > strong {
+  font-size: 26px;
+  line-height: 1.2;
+  white-space: nowrap;
+  margin: 0;
+}
+
+/* Summary card icons */
+
+.agent-hero + .metric-grid > article svg {
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+/* Available harvests - Green */
+
+.agent-hero + .metric-grid > article:nth-child(1) {
+  border: 1px solid #b6d8c2;
+  border-top: 3px solid #239653;
+}
+
+.agent-hero + .metric-grid > article:nth-child(1) svg {
+  background: #e5f3e9;
+  color: #23834d;
+}
+
+/* Available weight - Blue */
+
+.agent-hero + .metric-grid > article:nth-child(2) {
+  border: 1px solid #bfd4e9;
+  border-top: 3px solid #3979ba;
+}
+
+.agent-hero + .metric-grid > article:nth-child(2) svg {
+  background: #e8f1fc;
+  color: #3979ba;
+}
+
+/* Locked orders - Amber */
+
+.agent-hero + .metric-grid > article:nth-child(3) {
+  border: 1px solid #e5d2af;
+  border-top: 3px solid #b68029;
+}
+
+.agent-hero + .metric-grid > article:nth-child(3) svg {
+  background: #fcf1df;
+  color: #b68029;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+  .agent-hero + .metric-grid > article {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-head.agent-hero {
+    min-height: 220px;
+  }
+}

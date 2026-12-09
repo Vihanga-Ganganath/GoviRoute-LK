@@ -6,9 +6,12 @@ import { Link } from "react-router-dom";
 import { Ship, MapPin, ScanLine } from "lucide-react";
 import { Heading, Badge, Modal, Field, Notice } from "../components/Workspace";
 import { usePlatform, platform, weight, payout } from "../services/platform";
+import { useLanguage } from "../translations/LanguageContext";
 
 function Acquire({ lot, close, onSuccess }) {
   const { actor, busy } = usePlatform();
+  const { t, translateCrop, translateDistrict, translateMessage } =
+    useLanguage();
   const buyer =
     actor?.role === "FOREIGN_BUYER" ? "FOREIGN_BUYER" : "LICENSED_EXPORTER";
   const [sale, setSale] = useState(""),
@@ -31,33 +34,34 @@ function Acquire({ lot, close, onSuccess }) {
     }
   }
   return (
-    <Modal title="Acquire Export Lot" onClose={close}>
+    <Modal title={t("exporter.acquireModalTitle")} onClose={close}>
       <p>
-        {lot.crop} · {weight(lot).toLocaleString()} kg · {lot.district}
+        {translateCrop(lot.crop)} · {weight(lot).toLocaleString()}{" "}
+        {t("common.kg")} · {translateDistrict(lot.district)}
       </p>
       <form onSubmit={submit} className="stack">
         <p>
-          <strong>Buyer pathway</strong> ·{" "}
+          <strong>{t("exporter.buyerPathway")}</strong> ·{" "}
           {buyer === "FOREIGN_BUYER"
-            ? "Path B · Direct Foreign Buyer"
-            : "Path A · Licensed Exporter"}
+            ? t("exporter.pathB")
+            : t("exporter.pathA")}
         </p>
         <div className="buyer-guide">
           <strong>{actor?.full_name}</strong>
           <p>
             {buyer === "FOREIGN_BUYER"
-              ? "The foreign buyer acquires the lot directly and pays international freight separately. Enter only the farmer pool’s hub and logistics deduction below."
-              : "The licensed local exporter collects the verified lot from one hub, avoiding farm-to-farm collection."}
+              ? t("exporter.pathBDesc")
+              : t("exporter.pathADesc")}
           </p>
           <small>
-            Sale outcome ·{" "}
+            {t("exporter.saleOutcome")} ·{" "}
             {buyer === "FOREIGN_BUYER"
               ? "DIRECT_FOREIGN_EXPORT"
               : "SOLD_TO_EXPORTER"}
           </small>
         </div>
         <div className="form-grid">
-          <Field label="Sale amount (LKR)">
+          <Field label={t("exporter.saleAmountLabel")}>
             <input
               type="number"
               min=".01"
@@ -67,7 +71,7 @@ function Acquire({ lot, close, onSuccess }) {
               onChange={(e) => setSale(e.target.value)}
             />
           </Field>
-          <Field label="Hub / logistics fee (LKR)">
+          <Field label={t("exporter.hubFeeLabel")}>
             <input
               type="number"
               min="0"
@@ -85,9 +89,9 @@ function Acquire({ lot, close, onSuccess }) {
           fee={valid ? Number(fee) : 0}
           priced={valid}
         />
-        <Notice>{error}</Notice>
+        <Notice>{translateMessage(error)}</Notice>
         <button className="btn" disabled={!valid || busy || !actor}>
-          Confirm acquisition
+          {t("exporter.confirmAcquisition")}
         </button>
       </form>
     </Modal>
@@ -97,6 +101,7 @@ export default function Exporter() {
   const { lots } = usePlatform(),
     [lot, setLot] = useState(null),
     [msg, setMsg] = useState("");
+  const { t, translateCrop, translateHub, translateStatus } = useLanguage();
   const priority = ["black pepper", "cinnamon", "cloves", "nutmeg"];
   const rank = (l) => {
     const i = priority.indexOf(l.crop.toLowerCase());
@@ -105,37 +110,42 @@ export default function Exporter() {
   const orderedLots = [...lots].sort((a, b) => rank(a) - rank(b));
   return (
     <>
-      <Heading
-        title="Exporter / Foreign Buyer Portal"
-        subtitle="Follow Grade A contributions from hub collection to export-ready lots."
-      />
+      {/* Exporter portal banner */}
+<Heading
+  className="exporter-hero"
+  title={t("portals.exporter")}
+  subtitle={t("exporter.subtitle")}
+/>
       <Notice>{msg}</Notice>
       <section className="panel">
-        <h2>Export Hub Lots</h2>
+        <h2>{t("exporter.lotsTitle")}</h2>
         <div className="pool-board">
-          {!lots.length && <p>No export lots have been registered yet.</p>}
-          {orderedLots.map((l) => (
+          {!lots.length && <p>{t("exporter.noLots")}</p>}
+          {orderedLots.map((l) => {
+            const badgeStatus = [
+              "SOLD_TO_EXPORTER",
+              "DIRECT_FOREIGN_EXPORT",
+            ].includes(l.status)
+              ? "SOLD"
+              : l.status;
+            return (
             <article className="item hub-split" key={l.id}>
               <div className="lot-details">
               <div className="row">
                 <Ship />
-                <Badge>
-                  {["SOLD_TO_EXPORTER", "DIRECT_FOREIGN_EXPORT"].includes(
-                    l.status,
-                  )
-                    ? "SOLD"
-                    : l.status}
+                <Badge status={badgeStatus}>
+                  {translateStatus(badgeStatus)}
                 </Badge>
               </div>
-              <h3>{l.crop}</h3>
+              <h3>{translateCrop(l.crop)}</h3>
               <p>
                 <MapPin size={15} />
-                {l.hub_name}
+                {translateHub(l.hub_name)}
               </p>
               <div className="row">
                 <strong>
                   {weight(l).toLocaleString()} /{" "}
-                  {Number(l.target_weight_kg).toLocaleString()} kg
+                  {Number(l.target_weight_kg).toLocaleString()} {t("common.kg")}
                 </strong>
                 <span>
                   {((weight(l) * 100) / Number(l.target_weight_kg)).toFixed(1)}%
@@ -143,29 +153,31 @@ export default function Exporter() {
               </div>
               <progress value={weight(l)} max={+l.target_weight_kg} />
               <span className="lot-remainder">
-                {Math.max(
-                  0,
-                  Number((l.target_weight_kg - weight(l)).toFixed(2)),
-                ).toLocaleString()}{" "}
-                kg remaining to target
+                {t("exporter.remainingToTarget", {
+                  kg: Math.max(
+                    0,
+                    Number((l.target_weight_kg - weight(l)).toFixed(2)),
+                  ).toLocaleString(),
+                })}
               </span>
               <div className="contributor-list">
                 {payout(l, l.sale, l.fee).map((r) => (
                   <div key={r.farmer_id}>
                     <span>{r.farmer}</span>
                     <strong>
-                      {r.kg} kg · {(r.share * 100).toFixed(1)}%
+                      {r.kg} {t("common.kg")} · {(r.share * 100).toFixed(1)}%
                     </strong>
                   </div>
                 ))}
               </div>
               <p>
-                {new Set(l.contributions.map((c) => c.farmer_id)).size}{" "}
-                contributing farmers
+                {t("exporter.contributingFarmers", {
+                  count: new Set(l.contributions.map((c) => c.farmer_id)).size,
+                })}
               </p>
               {l.status === "READY_FOR_SALE" && (
                 <button className="btn" onClick={() => setLot(l)}>
-                  Acquire Export Lot
+                  {t("exporter.acquireLot")}
                 </button>
               )}
               {["SOLD_TO_EXPORTER", "DIRECT_FOREIGN_EXPORT"].includes(
@@ -173,10 +185,10 @@ export default function Exporter() {
               ) && (
                 <>
                   <small className="lot-outcome">
-                    {l.status} · {l.buyer}
+                    {translateStatus(l.status)} · {l.buyer}
                   </small>
                   <details>
-                    <summary>View sale and payout breakdown</summary>
+                    <summary>{t("exporter.viewBreakdown")}</summary>
                     <ExportSettlement lot={l} />
                   </details>
                 </>
@@ -186,13 +198,14 @@ export default function Exporter() {
                   className="text-link"
                   to={"/trace/" + encodeURIComponent(l.code)}
                 >
-                  <ScanLine size={15} /> View passport
+                  <ScanLine size={15} /> {t("exporter.viewPassport")}
                 </Link>
               )}
               </div>
               <HubMap record={l} directions />
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
       {lot && (
@@ -201,9 +214,7 @@ export default function Exporter() {
           close={() => setLot(null)}
           onSuccess={() => {
             setLot(null);
-            setMsg(
-              "Acquisition confirmed. Farmer payouts and the traceability passport have been updated.",
-            );
+            setMsg(t("exporter.acquisitionSuccess"));
           }}
         />
       )}
