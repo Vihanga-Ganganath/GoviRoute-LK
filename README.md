@@ -1,157 +1,246 @@
 # GoviRoute LK
 
-## Run the PostgreSQL platform
+**Team:** NodeFour
+**Project:** GoviRoute LK
+**Track:** Sustainability Hackathon
 
-The four role portals use the Express API on port 5000. Set `DATABASE_URL` in `server/.env` to your Supabase PostgreSQL URI. For an IPv4-only machine, copy the project’s Session pooler URI from Supabase Connect. The API reads the secret server-side. Email and password sign-in uses PostgreSQL accounts. Set a random server-only `JWT_SECRET` of at least 32 bytes in `server/.env` (generate one with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`). Sessions expire after eight hours.
+> A working prototype for connecting Sri Lankan farmers, agricultural quality officers, local agents, and export buyers through verified harvest listings, shared farm resources, and traceable export pools.
 
-For an existing database with the nine tables in `schema_agri.sql`, run the following from the repository root. The migrations add local inspection fields, a nullable password hash with case-insensitive unique login emails, and the HARTI market-bulletin source URL. On a fresh database, apply `schema_agri.sql` first.
+## 1. Project overview
 
-```sh
-npm ci --prefix server
-npm run migrate --prefix server
-npm start --prefix server
+GoviRoute LK is a role-based agricultural marketplace and export-coordination prototype. It combines local produce listings, QA review, equipment and labour sharing, export-lot pooling, public QR traceability, HARTI market prices, and government agricultural news in one web application.
+
+The current platform uses a PostgreSQL-backed Express API and a React client. Features described below are implemented in code, but external service availability and a deployed production instance are not implied.
+
+## 2. Problem statement
+
+Smallholder farmers can face fragmented routes to buyers, limited visibility into market information, difficulty accessing farm equipment and labour, and weak evidence of how produce is graded and consolidated. Buyers and quality officers also need a clearer way to review harvest details and provenance.
+
+These are the problems this prototype is designed to address; the project has not yet measured real-world adoption or economic outcomes.
+
+## 3. Proposed solution
+
+GoviRoute LK provides connected workflows for farmer harvest submission, QA grading, local agent orders, and export buyer acquisition. It adds shared-resource bookings, public export passports, HARTI market-price data, and an optional Gemini-powered government-news summarization job.
+
+## 4. Key features by user portal
+
+| Portal | Implemented prototype capabilities |
+|---|---|
+| **Farmer** | Submit harvests to the local marketplace or export hub; review harvest and contribution status; publish and manage equipment or labour resources; book resources and manage eligible bookings. |
+| **QA officer** | Review pending harvests, record verified weight and moisture, assign Grade A or B, route Grade A export contributions into pooling, and route Grade B contributions to local listings. |
+| **Local agent** | Browse and filter available local stock, inspect farm locations, place partial-weight orders, view orders, and complete or cancel confirmed orders. A legacy booked-listing and rating flow is also present. |
+| **Exporter / foreign buyer** | View export lots, acquire eligible ready lots through the account-matched buyer pathway, enter sale and logistics values, and review calculated farmer allocations. |
+| **Public home and traceability** | View published market prices and agricultural bulletins, and look up a public export passport by QR certificate code. |
+
+Portals are protected by role-based routes and API authorization. Login requires accounts already present in the database; the app does not currently provide public account registration.
+
+## 5. Resource sharing hub
+
+Farmers can publish equipment or labour with a district and hourly or daily rate, edit or mark their own resources unavailable, and book available resources for a date range. The API checks booking-date validity and prevents overlapping active bookings. Eligible future bookings can be cancelled.
+
+This is a booking prototype: it does not process rental payments or verify that a service was completed.
+
+## 6. Export pooling and QR traceability
+
+- QA-verified **Grade A** contributions are grouped by crop and consolidation hub. The current database-backed workflow uses a **1,000 kg default target**; reaching the target makes the lot available for acquisition.
+- **Grade B** export contributions are routed into local marketplace listings.
+- Acquisition supports a licensed-exporter pathway and a foreign-buyer pathway. The account role must match the selected buyer type.
+- The API calculates each contribution’s weight share and net payout after the entered hub/logistics fee, then checks that the allocations reconcile to the sale values.
+- A certificate code identifies each lot. The client renders it as a QR code linking to a public passport with lot, hub, QA, contribution, buyer, and calculated settlement details.
+
+Payouts are **calculated and recorded**, not transferred. No payment gateway or bank settlement is implemented.
+
+## 7. Google Gemini AI integration
+
+The separate `Events/syncGovNews.js` job uses Google’s `@google/genai` SDK and the `gemini-3.5-flash-lite` model to summarize agricultural information gathered from configured Sri Lankan government websites. It requests structured JSON, filters for agriculture-related and recent or evergreen items, and stores English, Sinhala, and Tamil summaries and selected highlights in PostgreSQL.
+
+This is a batch synchronization script, not an interactive AI feature in the portals. **Live Gemini synchronization is unverified:** a previous attempt failed because the configured API key was invalid. A valid key, network access, model availability, and database connection are needed before the job can run successfully. There is no scheduled GitHub Actions workflow for news synchronization.
+
+## 8. Multilingual support
+
+The client has English, Sinhala, and Tamil dictionaries and a persistent language selector. News summaries and highlights are stored in those three languages when the news sync succeeds. Some interface copy remains hard-coded or may fall back to English, so translation coverage is not yet complete.
+
+## 9. Technology stack
+
+- **Frontend:** React 19, Vite, React Router, Tailwind CSS, custom CSS
+- **Maps and visuals:** Leaflet, Google Maps links/embeds, `qrcode.react`, Lucide icons
+- **Backend:** Node.js, Express 5
+- **Database:** PostgreSQL with PostGIS and `pgcrypto`
+- **Authentication:** JWT bearer tokens and Node.js Scrypt password hashing
+- **Data sync:** HARTI HTML/PDF parsing with Cheerio and PDF.js; government-news parsing with Cheerio and Gemini
+- **Automation:** GitHub Actions daily HARTI price-sync workflow
+
+## 10. System architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser<br/>React + Vite"] -->|"REST / JSON (/api)"| API["Express API<br/>JWT + role checks"]
+    API -->|"Read / write"| DB[("PostgreSQL<br/>PostGIS")]
+    DB -->|"Portal data"| API
+    API --> Browser
+
+    HARTI["GitHub Actions<br/>daily HARTI price sync"] -->|"Import market prices"| DB
+    News["Manual Events news-sync job<br/>government sources + Gemini"] -->|"Store summaries"| DB
 ```
 
-In a second terminal, start the frontend.
+The Vite development server proxies `/api` requests to the local Express server. The HARTI workflow is configured to run daily and can also be started manually; actual runs depend on repository secrets and a prepared database. The news job is run manually.
 
-```sh
-npm ci --prefix client
-npm run dev --prefix client
-```
-
-For the published testing credentials on `/login`, run `npm run seed:auth --prefix server` against your demo database. Existing passwords are preserved.
-
-Use `npm run seed --prefix server` on a demo database to add example actors, harvests, lots, equipment, market prices and a sample bulletin. The sample market prices are from HARTI's [9 Dec 2026 daily bulletin](https://www.harti.gov.lk/assets/pdf/food_price/daily/eng/2026/December/Vegetable%20Pricenew%20ex1%282026.12.09%29.pdf). Daily HARTI price sync is configured in GitHub Actions for 20:30 Sri Lanka time, with a manual trigger. Add the PostgreSQL URI as the repository Actions secret `DATABASE_URL`; apply the schema and migrations before enabling it. Bookings, ratings and payouts are created by portal actions. `GET /api/health` checks database connectivity. Vite proxies `/api` to Express. To host the client separately, set `VITE_API_URL` at build time and `CLIENT_ORIGIN` on the server.
-
-## Full test dataset
-
-Run `npm run seed:test --prefix server` against a migrated test database. It inserts a separate set of stable fixture IDs in one transaction and prints inserted, fixture, and total row counts after commit. Repeating the command preserves edits made while testing. Completed examples populate every column; pending inspections and unsold lots leave future events empty.
-
-Sign in with one of the following addresses and the test password `GoviFixture2026!`. These accounts belong to the test dataset.
-
-| Portal | Test email |
-| --- | --- |
-| Farmer | mala@fixtures.goviroute.example |
-| QA officer | ishara@fixtures.goviroute.example |
-| Local agent | farhan@fixtures.goviroute.example |
-| Exporter | dilani@fixtures.goviroute.example |
-| Foreign buyer | mei@fixtures.goviroute.example |
-
-Try `/trace/GOVI-TEST-GALLE-CINNAMON-6` before and after acquiring the ready lot. The Kandy nutmeg lot starts at 950 kg with a 50 kg submission awaiting QA. The other five settled lots provide both buyer pathways and paid or calculated payouts.
-
-## Original export-hub prototype reference
-
-The following notes document the earlier standalone implementation. The PostgreSQL setup above is the entry point for the current platform.
-
-
-A modular, hackathon-ready implementation of the **Export Hub Model** for Sri Lankan agri-logistics (Black Pepper, Cinnamon, Cloves, Nutmeg). It connects smallholder farmers, regional Agriculture/QA officers, public consolidation hubs, and licensed exporters / foreign buyers with automated **1,000 kg pooling**, **QR traceability**, and **transparent payout splitting**.
-
----
-
-## 1. Core 4-Step Workflow
-
-1. **Step 1 — Farmer Crop Registration (`PENDING_QA`)**  
-   Smallholder farmers register storable crops (`crop_type`, `estimated_weight_kg`, `district`, `hub_name`). Submissions start as `PENDING_QA`.
-2. **Step 2 — QA Verification & Grading (`VERIFIED`)**  
-   A regional Agriculture / QA Officer inspects the harvest, records `actual_weight_kg`, moisture %, and assigns `Grade A` or `Grade B`:
-   - **Grade A** → Routed to the **Export Hub Consolidation Pool**.
-   - **Grade B** → Routed to **Local Distribution** via a pluggable integration adapter (`server/adapters/integrationHooks.js`).
-3. **Step 3 — Consolidation Hub & 1,000 kg Auto-Pooling (`READY_FOR_SALE`)**  
-   Verified Grade A stock of the same crop in a hub accumulates toward `EXPORT_LOT_TARGET_KG` (default `1000` kg). As soon as `current_weight_kg >= 1000`, the lot automatically transitions to `READY_FOR_SALE` and generates a unique `qr_code_token`.
-4. **Step 4 — Buyer Paths & Transparent Payout Split**  
-   A `READY_FOR_SALE` lot can be sold/assigned via two paths:
-   - **Path A: Licensed Exporter** (`SOLD_TO_EXPORTER`)
-   - **Path B: Direct Foreign Buyer** covering shipping/freight (`DIRECT_FOREIGN_EXPORT`)  
-   The system deducts `hub_and_logistics_fee_lkr` from `total_sale_amount_lkr` and computes each farmer's `weight_share_pct` and `farmer_payout_lkr` proportionally.
-5. **QR Traceability View (`/trace/:qrToken`)**  
-   Live traceability passport displaying hub info, QA officer verification, contributing farmers & weights, payout ledger, and buyer/export status.
-
----
-
-## 2. Project Structure & Integration Hooks
+## 11. Repository structure
 
 ```text
 GoviRoute-LK/
-├── schema_agri.sql                        # Full multi-module platform SQL schema
-├── server/
-│   ├── server.js                          # Express entry point (mounts /api/export-hub)
-│   ├── constants/exportHubEnums.js        # Shared status enums, hubs, crops, target kg
-│   ├── adapters/integrationHooks.js       # Pluggable hooks for teammates' modules
-│   ├── services/
-│   │   ├── exportHubStore.js              # Standalone JSON-backed store (zero-setup demo)
-│   │   └── exportHubService.js            # Core workflow, auto-pooling & payout split logic
-│   ├── routes/exportHubRoutes.js          # REST API endpoints
-│   └── db/
-│       ├── export_hub_schema.sql          # Standalone PostgreSQL schema for Export Hub
-│       ├── seed_export_hub.sql            # SQL seed data (farmers, QA, buyers)
-│       └── seed.js                        # CLI seed script for local demo store
-└── client/
-    └── src/
-        ├── App.jsx                        # Dashboard + /trace/:qrToken route
-        ├── services/exportHubApi.js       # Frontend API client
-        └── components/
-            ├── HarvestIntakeForm.jsx      # Step 1 UI
-            ├── QaVerificationPanel.jsx    # Step 2 UI
-            ├── ExportContainerCard.jsx    # Step 3 & 4 UI (1,000 kg pool + Buyer Paths + Payouts)
-            └── VerifyExportPage.jsx       # QR Traceability Passport UI
+├── client/                     # React portals, pages, translations, and styles
+├── server/                     # Express API, authentication, services, migrations, seeds
+├── Events/                     # HARTI and government-news sync jobs and tests
+├── shared/                     # District, hub, and sample-account data
+├── .github/workflows/          # HARTI market-price sync workflow
+└── schema_agri.sql             # Base PostgreSQL/PostGIS schema
 ```
 
-### Integrating with Other Team Modules
-- **Local Marketplace / Distribution:** Replace `routeGradeBToLocalMarketplace()` in `server/adapters/integrationHooks.js` with an HTTP call or shared DB insert into `crop_listings`.
-- **Auth / User Management:** Replace `resolveUserProfile()` in `server/adapters/integrationHooks.js` with your team's auth/user service lookup.
-- **Notifications / AI News:** Subscribe inside `emitExportHubEvent()` (`LOT_READY_FOR_SALE`, `LOT_SOLD_AND_PAYOUT_SPLIT`).
+The current server entry point is `server/server.js`, which mounts `server/routes/platformRoutes.js`. The separate `server/routes/exportHubRoutes.js` and JSON-backed `server/services/exportHubService.js` are earlier standalone prototype code and are **not mounted by the current API**.
 
----
+## 12. Installation and local setup
 
-## 3. Running Locally (Out of the Box)
+### Prerequisites
 
-### Option A: Zero-Setup Hackathon Demo (Built-in JSON Store)
+- Node.js 24 (the version used by the GitHub Actions workflow)
+- PostgreSQL with PostGIS and `pgcrypto` extensions available
+- `psql` for applying the schema
 
-1. **Seed sample Sri Lankan data** (Matale Black Pepper at 850/1000 kg, Galle Cinnamon at 1,050/1000 kg `READY_FOR_SALE`):
-   ```bash
-   cd server
-   npm install
-   npm run seed
-   npm start
-   ```
-   The backend runs on `http://localhost:5000`.
+### Install dependencies
 
-2. **Start the React + Vite frontend**:
-   ```bash
-   cd client
-   npm install
-   npm run dev
-   ```
-   Open `http://localhost:5173`.
+Run from the repository root:
 
-### Option B: PostgreSQL Migration & Seed
-```bash
-psql -U postgres -d goviroute_lk -f server/db/export_hub_schema.sql
-psql -U postgres -d goviroute_lk -f server/db/seed_export_hub.sql
+```sh
+npm ci --prefix server
+npm ci --prefix client
 ```
 
----
+Install the Events dependencies if you intend to run its tests or synchronization jobs:
 
-## 4. End-to-End Hackathon Demo Flow
+```sh
+npm ci --prefix Events
+```
 
-1. Open **3 & 4. Export Hub Lots**: Notice **Matale Black Pepper** is at **850 / 1,000 kg** (`COLLECTING`), and **Galle Cinnamon** is at **1,050 / 1,000 kg** (`READY_FOR_SALE` with QR code `GOVI-EXP-GAL-CINN-2026A1`).
-2. Go to **2. QA Inspection**: There is a pre-seeded `PENDING_QA` submission of **220 kg Black Pepper** in Matale. Click **Verify & Route (Grade A)**.
-   - Matale Black Pepper automatically crosses 1,000 kg (`1,070 kg`), flips to `READY_FOR_SALE`, and generates a live **QR Code**.
-3. Go to **1. Farmer Intake**: Register a new harvest (e.g. `100 kg Cloves`), then verify it as **Grade B** in Step 2 to demonstrate the **Local Distribution** routing hook.
-4. On any `READY_FOR_SALE` lot, click **Step 4: Assign Buyer & Calculate Payout Split**, choose **Licensed Exporter** or **Direct Foreign Buyer (Freight Covered)**, enter sale amount & hub fee, and inspect the exact per-farmer payout split.
-5. Click **Open Passport** on any QR badge (or visit `/trace/GOVI-EXP-GAL-CINN-2026A1`) to view the **QR Traceability Passport**.
+### Configure and prepare the database
 
----
+1. Create a PostgreSQL database and set the required variables in an untracked `server/.env` file (see [Environment variables](#13-environment-variable-requirements)).
+2. Apply the base schema to that database:
 
-## 5. REST API Reference (`/api/export-hub`)
+   ```sh
+   psql -d goviroute_lk -f schema_agri.sql
+   ```
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/meta` | Hubs, crops, farmers, QA officers, buyers, status enums |
-| `GET` | `/submissions` | List farmer crop submissions |
-| `POST` | `/submissions` | Step 1: Register crop (`PENDING_QA`) |
-| `PATCH` | `/submissions/:id/verify` | Step 2 & 3: QA verify, route Grade B local or pool Grade A |
-| `GET` | `/lots` | List Export Hub lots with contributions & payout splits |
-| `POST` | `/lots/:lotId/sell` | Step 4: Assign buyer (`LICENSED_EXPORTER` / `FOREIGN_BUYER`) & split payouts |
-| `GET` | `/trace/:qrToken` | QR Traceability Passport data |
-| `POST` | `/demo/reset` | Reset store to initial Sri Lankan seed data |
+   Replace `goviroute_lk` with your local database name. The database user needs permission to create or use the required extensions.
+
+3. Apply the application migrations:
+
+   ```sh
+   npm run migrate --prefix server
+   ```
+
+4. Optionally add demo records to a **disposable demo database**:
+
+   ```sh
+   npm run seed --prefix server
+   ```
+
+   This writes demo users and records to the configured database. Do not run it against a production database.
+
+### Start the application
+
+In one terminal, start the API:
+
+```sh
+npm start --prefix server
+```
+
+In another terminal, start the client:
+
+```sh
+npm run dev --prefix client
+```
+
+Open the Vite URL printed in the client terminal. The API listens on port `5000` by default; `GET /api/health` checks API/database connectivity. Demo login accounts are seeded by the demo setup; obtain their credentials securely from the team rather than committing them to this README or repository.
+
+### Data synchronization
+
+Market prices can be synchronized manually with:
+
+```sh
+npm run sync:market-prices --prefix Events
+```
+
+The GitHub Actions workflow also schedules this HARTI import daily at 15:00 UTC (20:30 Sri Lanka time). It requires the repository Actions secret `DATABASE_URL`, with the schema and migrations already applied.
+
+Government news synchronization is manual:
+
+```sh
+npm run sync:gov-news --prefix Events
+```
+
+It requires `GEMINI_API_KEY` and database access. A successful live run has not been verified.
+
+## 13. Environment variable requirements
+
+Create `server/.env` locally and keep it out of version control. Never paste secrets into source files, commits, screenshots, logs, or public issue reports.
+
+| Variable | Required? | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Yes for API, migrations, seeds, and sync jobs | PostgreSQL connection URI. Also configure it as a GitHub Actions secret for the scheduled HARTI workflow. |
+| `JWT_SECRET` | Yes for the API | Server-side signing secret; the server requires at least 32 bytes. Use a unique random value. |
+| `GEMINI_API_KEY` | Only for Gemini news synchronization | Server-side Google AI API key. It is not needed to use the core portals. |
+| `PORT` | No | API port; defaults to `5000`. |
+| `CLIENT_ORIGIN` | Only when hosting the client separately | Allowed client origin for server CORS. Localhost origins are allowed by the development default. |
+| `VITE_API_URL` | Only when the client uses a separately hosted API | Client build-time API base URL; defaults to `/api`. Do not put secrets in `VITE_*` variables because they are exposed to the browser. |
+
+The application loads local server configuration from `server/.env` (and falls back to a repository-root `.env`). Do not commit either file.
+
+## 14. Testing instructions
+
+Run the Events automated tests:
+
+```sh
+npm test --prefix Events
+```
+
+The Events suite passed **12 tests** during local testing. These cover synchronization parsing and validation logic; they do not prove that the live HARTI or Gemini services are currently reachable.
+
+Build and lint the client:
+
+```sh
+npm run build --prefix client
+npm run lint --prefix client
+```
+
+There is currently no server test suite configured: `server/package.json` has a placeholder test script that exits with an error.
+
+## 15. Sustainability impact
+
+The prototype is intended to support sustainability by making local supply more visible, enabling shared access to equipment and labour, and helping smallholder contributions aggregate into export-sized lots. QA records and QR passports are designed to improve provenance information, while market prices and agricultural bulletins can help users make more informed decisions.
+
+These are intended benefits, not measured outcomes. The project has not yet evaluated changes in farmer income, food loss, emissions, resource utilization, or market access.
+
+## 16. Current limitations and future improvements
+
+- No payment processing or actual farmer payout settlement.
+- Live Gemini news synchronization has not been verified; the previous attempt failed due to an invalid API key.
+- Government-news synchronization is manual and depends on third-party websites, model availability, and API quota.
+- The scheduled HARTI workflow requires valid Actions secrets and a prepared target database; its ongoing production operation is not asserted here.
+- Translation coverage is incomplete, and generated Sinhala/Tamil summaries should be reviewed by fluent speakers.
+- Login accounts must be provisioned; there is no public registration, password reset, or multi-factor authentication.
+- No production deployment, end-to-end user acceptance test, or measured sustainability evaluation is included.
+- Legacy standalone export-hub code remains in the repository and is not part of the current mounted API.
+
+Potential next steps include validating integrations in a managed environment, adding real payment and notification workflows, improving account recovery and security controls, completing localization, and measuring sustainability outcomes with pilot users.
+
+## 17. Demo video
+
+**Demo video:** [Add hackathon demo video link]
+
+## 18. Team members
+
+- [Add team member name] — [role]
+- [Add team member name] — [role]
+- [Add team member name] — [role]
+- [Add team member name] — [role]

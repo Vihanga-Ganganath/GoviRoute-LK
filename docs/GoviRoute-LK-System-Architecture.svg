@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500" role="img" aria-labelledby="title description">
+  <title id="title">GoviRoute LK — System Architecture</title>
+  <desc id="description">Landscape architecture diagram showing role-based web portals, the Node.js and Express API, PostgreSQL and PostGIS persistence, a Gemini-powered government news pipeline, and scheduled HARTI market-price synchronization.</desc>
+  <defs>
+    <marker id="arrow-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1L11 6L1 11Z" fill="#39734A"/>
+    </marker>
+    <marker id="arrow-violet" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1L11 6L1 11Z" fill="#8055B2"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1L11 6L1 11Z" fill="#B97A2C"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1L11 6L1 11Z" fill="#46739C"/>
+    </marker>
+    <marker id="arrow-blue-start" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M11 1L1 6L11 11Z" fill="#46739C"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #183527; }
+      .title { font-size: 49px; font-weight: 750; letter-spacing: -0.5px; }
+      .subtitle { font-size: 22px; fill: #5D7063; }
+      .eyebrow { font-size: 16px; font-weight: 750; letter-spacing: 1.5px; }
+      .section-title { font-size: 27px; font-weight: 750; }
+      .card-title { font-size: 23px; font-weight: 700; }
+      .body { font-size: 20px; fill: #40564A; }
+      .small { font-size: 17px; fill: #5D7063; }
+      .tiny { font-size: 15px; fill: #66776C; }
+      .white { fill: #FFFFFF; }
+      .green { fill: #1D5A36; }
+      .violet { fill: #573A7D; }
+      .amber { fill: #704717; }
+      .blue { fill: #294D6B; }
+      .panel { fill: #FFFFFF; stroke: #C9D9CD; stroke-width: 2; }
+      .soft-green { fill: #F4F9F5; stroke: #D7E5D9; stroke-width: 1.5; }
+      .soft-violet { fill: #F8F4FC; stroke: #D9CBEA; stroke-width: 1.5; }
+      .soft-amber { fill: #FFFAF1; stroke: #EBD5B1; stroke-width: 1.5; }
+      .flow { fill: none; stroke: #39734A; stroke-width: 4; marker-end: url(#arrow-green); }
+      .ai-flow { fill: none; stroke: #8055B2; stroke-width: 3.5; marker-end: url(#arrow-violet); }
+      .price-flow { fill: none; stroke: #B97A2C; stroke-width: 3.5; marker-end: url(#arrow-amber); }
+      .db-flow { fill: none; stroke: #46739C; stroke-width: 4; marker-start: url(#arrow-blue-start); marker-end: url(#arrow-blue); }
+    </style>
+  </defs>
+
+  <rect width="2400" height="1500" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="2400" height="12" fill="#2E7143"/>
+  <text x="60" y="78" class="title">GoviRoute LK</text>
+  <text x="61" y="117" class="subtitle">System architecture · NodeFour · Sustainability Hackathon</text>
+  <rect x="2040" y="46" width="300" height="48" rx="24" fill="#EAF4EC"/>
+  <circle cx="2070" cy="70" r="8" fill="#39734A"/>
+  <text x="2090" y="77" class="eyebrow green">IMPLEMENTED PROTOTYPE</text>
+
+  <!-- Main user request and application flow -->
+  <g aria-label="User roles">
+    <rect x="60" y="165" width="330" height="580" rx="22" class="panel"/>
+    <rect x="60" y="165" width="330" height="11" rx="5" fill="#5D946A"/>
+    <text x="88" y="220" class="eyebrow green">PEOPLE &amp; PORTALS</text>
+    <text x="88" y="258" class="section-title">User roles</text>
+
+    <rect x="86" y="286" width="278" height="82" rx="13" class="soft-green"/>
+    <circle cx="116" cy="327" r="18" fill="#D9EBDD"/>
+    <path d="M116 337v-20m-8 9 8-9 8 9m-17 10h18" fill="none" stroke="#39734A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="148" y="335" class="card-title">Farmer</text>
+
+    <rect x="86" y="384" width="278" height="82" rx="13" class="soft-green"/>
+    <circle cx="116" cy="425" r="18" fill="#D9EBDD"/>
+    <path d="m107 425 6 6 12-14" fill="none" stroke="#39734A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="148" y="420" class="card-title">Quality Assurance</text>
+    <text x="148" y="445" class="small">Officer</text>
+
+    <rect x="86" y="482" width="278" height="82" rx="13" class="soft-green"/>
+    <circle cx="116" cy="523" r="18" fill="#D9EBDD"/>
+    <path d="M106 530v-14h20v14m-23 0h26m-19-14v-5h12v5" fill="none" stroke="#39734A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="148" y="531" class="card-title">Local Agent</text>
+
+    <rect x="86" y="580" width="278" height="92" rx="13" class="soft-green"/>
+    <circle cx="116" cy="626" r="18" fill="#D9EBDD"/>
+    <path d="M106 630h20l-3-12h-14zm5-12v-6h10v6m-11 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4m12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4" fill="none" stroke="#39734A" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="148" y="621" class="card-title">Exporter /</text>
+    <text x="148" y="648" class="card-title">Foreign Buyer</text>
+
+    <text x="88" y="710" class="small">Role-protected portal access</text>
+  </g>
+
+  <g aria-label="Web frontend">
+    <rect x="440" y="165" width="420" height="580" rx="22" class="panel"/>
+    <rect x="440" y="165" width="420" height="11" rx="5" fill="#39734A"/>
+    <text x="468" y="220" class="eyebrow green">PRESENTATION LAYER</text>
+    <text x="468" y="258" class="section-title">Web client</text>
+    <rect x="468" y="285" width="364" height="92" rx="13" class="soft-green"/>
+    <text x="490" y="321" class="card-title">React + Vite</text>
+    <text x="490" y="351" class="body">Farmer · QA · Agent · Buyer portals</text>
+
+    <rect x="468" y="393" width="364" height="68" rx="13" fill="#F7FAF7" stroke="#E1EAE2"/>
+    <circle cx="496" cy="427" r="14" fill="#E0EEE2"/>
+    <text x="496" y="433" text-anchor="middle" font-size="17" font-weight="700" class="green">A</text>
+    <text x="522" y="423" class="card-title">Multilingual interface</text>
+    <text x="522" y="448" class="small">English · Sinhala · Tamil</text>
+
+    <rect x="468" y="477" width="364" height="68" rx="13" fill="#F7FAF7" stroke="#E1EAE2"/>
+    <circle cx="496" cy="511" r="14" fill="#E0EEE2"/>
+    <path d="M489 512c0-5 4-9 9-9s9 4 9 9-4 9-9 9-9-4-9-9zm9-9v9l6 3" fill="none" stroke="#39734A" stroke-width="1.8"/>
+    <text x="522" y="507" class="card-title">Leaflet maps</text>
+    <text x="522" y="532" class="small">Farm listings · hubs · directions</text>
+
+    <rect x="468" y="561" width="364" height="68" rx="13" fill="#F7FAF7" stroke="#E1EAE2"/>
+    <circle cx="496" cy="595" r="14" fill="#E0EEE2"/>
+    <path d="M489 589h14v14h-14zm3 0v-3h8v3m-7 4h6m-6 4h6" fill="none" stroke="#39734A" stroke-width="1.8"/>
+    <text x="522" y="591" class="card-title">QR traceability UI</text>
+    <text x="522" y="616" class="small">Passport lookup · printable certificate</text>
+
+    <rect x="468" y="647" width="364" height="58" rx="12" fill="#EAF4EC"/>
+    <text x="490" y="683" class="body green">Browser requests → /api</text>
+  </g>
+
+  <g aria-label="Backend API and business logic">
+    <rect x="910" y="165" width="700" height="580" rx="22" class="panel"/>
+    <rect x="910" y="165" width="700" height="11" rx="5" fill="#2F6942"/>
+    <text x="938" y="220" class="eyebrow green">APPLICATION LAYER</text>
+    <text x="938" y="258" class="section-title">Node.js + Express</text>
+
+    <rect x="938" y="282" width="644" height="82" rx="13" fill="#EDF5EF" stroke="#D3E2D6"/>
+    <text x="962" y="316" class="card-title">REST API · /api</text>
+    <text x="962" y="344" class="body">JSON endpoints · input validation · transactions</text>
+
+    <rect x="938" y="379" width="644" height="78" rx="13" fill="#F5F8F5" stroke="#DCE6DE"/>
+    <text x="962" y="411" class="card-title">JWT authentication + role authorization</text>
+    <text x="962" y="439" class="body">Bearer token verification · endpoint role checks</text>
+
+    <text x="938" y="493" class="eyebrow green">DOMAIN WORKFLOWS</text>
+    <rect x="938" y="512" width="310" height="88" rx="13" class="soft-green"/>
+    <text x="960" y="546" class="card-title">Harvest + QA</text>
+    <text x="960" y="575" class="small">Register · grade · moisture · verify</text>
+
+    <rect x="1262" y="512" width="320" height="88" rx="13" class="soft-green"/>
+    <text x="1284" y="546" class="card-title">Local trading</text>
+    <text x="1284" y="575" class="small">Listings · partial orders · stock updates</text>
+
+    <rect x="938" y="614" width="310" height="88" rx="13" class="soft-green"/>
+    <text x="960" y="648" class="card-title">Export pooling</text>
+    <text x="960" y="677" class="small">Grade A lots · buyer acquisition · payouts</text>
+
+    <rect x="1262" y="614" width="320" height="88" rx="13" class="soft-green"/>
+    <text x="1284" y="648" class="card-title">Resource bookings</text>
+    <text x="1284" y="677" class="small">Equipment · labour · availability · dates</text>
+  </g>
+
+  <g aria-label="PostgreSQL persistence">
+    <rect x="1660" y="165" width="680" height="580" rx="22" fill="#F5F9FC" stroke="#B8CBDA" stroke-width="2"/>
+    <rect x="1660" y="165" width="680" height="11" rx="5" fill="#46739C"/>
+    <text x="1688" y="220" class="eyebrow blue">PERSISTENT DATA</text>
+    <text x="1688" y="258" class="section-title blue">PostgreSQL + PostGIS</text>
+    <text x="1688" y="288" class="small">Shared relational store · geospatial locations</text>
+
+    <rect x="1688" y="314" width="624" height="62" rx="11" fill="#FFFFFF" stroke="#D4E0E9"/>
+    <text x="1710" y="352" class="body blue">users · role fields · login password hashes</text>
+
+    <rect x="1688" y="389" width="624" height="62" rx="11" fill="#FFFFFF" stroke="#D4E0E9"/>
+    <text x="1710" y="427" class="body blue">crop_listings · local_orders · ratings</text>
+
+    <rect x="1688" y="464" width="624" height="62" rx="11" fill="#FFFFFF" stroke="#D4E0E9"/>
+    <text x="1710" y="502" class="body blue">export_hub_lots · contributions · payout fields</text>
+
+    <rect x="1688" y="539" width="624" height="62" rx="11" fill="#FFFFFF" stroke="#D4E0E9"/>
+    <text x="1710" y="577" class="body blue">agri_resources · resource_bookings</text>
+
+    <rect x="1688" y="614" width="624" height="62" rx="11" fill="#FFFFFF" stroke="#D4E0E9"/>
+    <text x="1710" y="652" class="body blue">market_prices · gov_agri_news</text>
+
+    <text x="1688" y="711" class="small">Database state is persistent; payment transfer is not implemented.</text>
+  </g>
+
+  <!-- Directional user and API flow -->
+  <path d="M390 449H432" class="flow"/>
+  <text x="411" y="429" text-anchor="middle" class="tiny green">USE</text>
+  <path d="M860 449H902" class="flow"/>
+  <text x="881" y="429" text-anchor="middle" class="tiny green">REST</text>
+  <path d="M1610 449H1652" class="db-flow"/>
+  <text x="1631" y="429" text-anchor="middle" class="tiny blue">SQL</text>
+
+  <!-- Gemini government-news pipeline -->
+  <g aria-label="Gemini AI government news pipeline">
+    <rect x="60" y="820" width="1530" height="270" rx="22" fill="#FBF9FE" stroke="#CDBBE2" stroke-width="2"/>
+    <rect x="60" y="820" width="12" height="270" rx="6" fill="#8055B2"/>
+    <text x="92" y="865" class="eyebrow violet">AI NEWS PIPELINE · EVENTS JOB</text>
+    <rect x="1245" y="836" width="315" height="38" rx="19" fill="#F0E8FA"/>
+    <text x="1402" y="862" text-anchor="middle" class="small violet">Manual run · no scheduled news workflow</text>
+
+    <rect x="92" y="901" width="230" height="137" rx="14" class="soft-violet"/>
+    <text x="112" y="936" class="card-title violet">Government sources</text>
+    <text x="112" y="970" class="small">Configured HTTPS</text>
+    <text x="112" y="996" class="small">.gov.lk pages</text>
+    <text x="112" y="1022" class="tiny">Official announcements</text>
+
+    <path d="M322 970H350" class="ai-flow"/>
+    <rect x="355" y="901" width="230" height="137" rx="14" class="soft-violet"/>
+    <text x="375" y="936" class="card-title violet">Extract content</text>
+    <text x="375" y="970" class="small">HTML text · links</text>
+    <text x="375" y="996" class="small">Same-site images</text>
+    <text x="375" y="1022" class="tiny">Cheerio + URL checks</text>
+
+    <path d="M585 970H613" class="ai-flow"/>
+    <rect x="618" y="901" width="230" height="137" rx="14" class="soft-violet"/>
+    <text x="638" y="936" class="card-title violet">Build prompt</text>
+    <text x="638" y="970" class="small">Agriculture relevance</text>
+    <text x="638" y="996" class="small">Date + source rules</text>
+    <text x="638" y="1022" class="tiny">Structured JSON requested</text>
+
+    <path d="M848 970H876" class="ai-flow"/>
+    <rect x="881" y="891" width="254" height="157" rx="17" fill="#7345A4" stroke="#573A7D" stroke-width="3"/>
+    <text x="1008" y="927" text-anchor="middle" class="eyebrow white">GENERATIVE AI</text>
+    <text x="1008" y="965" text-anchor="middle" class="card-title white">Google Gemini API</text>
+    <text x="1008" y="997" text-anchor="middle" font-size="20" font-weight="700" fill="#F1E9FA">gemini-3.5-flash-lite</text>
+    <text x="1008" y="1027" text-anchor="middle" font-size="16" fill="#F1E9FA">Prompted summaries · EN / SI / TA</text>
+
+    <path d="M1135 970H1163" class="ai-flow"/>
+    <rect x="1168" y="901" width="230" height="137" rx="14" class="soft-violet"/>
+    <text x="1188" y="936" class="card-title violet">Validate + persist</text>
+    <text x="1188" y="970" class="small">JSON · dates · source URLs</text>
+    <text x="1188" y="996" class="small">Translations · deduplication</text>
+    <text x="1188" y="1022" class="tiny">PostgreSQL gov_agri_news</text>
+
+    <text x="92" y="1070" class="tiny">Live Gemini synchronization is not verified; a previous attempt failed due to an invalid API key.</text>
+  </g>
+
+  <!-- HARTI scheduled market-price pipeline -->
+  <g aria-label="Scheduled HARTI market price pipeline">
+    <rect x="60" y="1120" width="1530" height="270" rx="22" fill="#FFFCF6" stroke="#E6CC9D" stroke-width="2"/>
+    <rect x="60" y="1120" width="12" height="270" rx="6" fill="#B97A2C"/>
+    <text x="92" y="1165" class="eyebrow amber">MARKET PRICE PIPELINE · HARTI</text>
+    <rect x="1233" y="1136" width="327" height="38" rx="19" fill="#FFF1D8"/>
+    <text x="1396" y="1162" text-anchor="middle" class="small amber">Scheduled + manual workflow trigger</text>
+
+    <rect x="92" y="1201" width="250" height="137" rx="14" class="soft-amber"/>
+    <text x="112" y="1236" class="card-title amber">HARTI source</text>
+    <text x="112" y="1270" class="small">Daily price listing</text>
+    <text x="112" y="1296" class="small">English market PDF</text>
+    <text x="112" y="1322" class="tiny">Peliyagoda · Dambulla</text>
+
+    <path d="M342 1270H373" class="price-flow"/>
+    <rect x="378" y="1201" width="250" height="137" rx="14" class="soft-amber"/>
+    <text x="398" y="1236" class="card-title amber">GitHub Actions</text>
+    <text x="398" y="1270" class="small">Daily at 15:00 UTC</text>
+    <text x="398" y="1296" class="small">20:30 Sri Lanka time</text>
+    <text x="398" y="1322" class="tiny">Requires Actions DATABASE_URL</text>
+
+    <path d="M628 1270H659" class="price-flow"/>
+    <rect x="664" y="1201" width="285" height="137" rx="14" class="soft-amber"/>
+    <text x="684" y="1236" class="card-title amber">Fetch + parse</text>
+    <text x="684" y="1270" class="small">Select latest English PDF</text>
+    <text x="684" y="1296" class="small">Extract crop price ranges</text>
+    <text x="684" y="1322" class="tiny">Cheerio + PDF.js</text>
+
+    <path d="M949 1270H980" class="price-flow"/>
+    <rect x="985" y="1201" width="413" height="137" rx="14" class="soft-amber"/>
+    <text x="1005" y="1236" class="card-title amber">Validate + import</text>
+    <text x="1005" y="1270" class="small">Reject malformed or incomplete reports</text>
+    <text x="1005" y="1296" class="small">Skip stale / already-current dates</text>
+    <text x="1005" y="1322" class="tiny">Transactional write → market_prices</text>
+
+    <text x="92" y="1370" class="tiny">Workflow configured in .github/workflows/sync-market-prices.yml; successful ongoing production runs are not asserted.</text>
+  </g>
+
+  <!-- Data ingestion writes into the same persistent database -->
+  <path d="M1398 970H1632V681H1652" class="ai-flow"/>
+  <text x="1515" y="952" text-anchor="middle" class="tiny violet">validated news</text>
+  <path d="M1398 1270H1642V701H1652" class="price-flow"/>
+  <text x="1517" y="1252" text-anchor="middle" class="tiny amber">validated prices</text>
+
+  <text x="60" y="1450" class="small">Solid green: user/API flow</text>
+  <line x1="284" y1="1444" x2="340" y2="1444" stroke="#39734A" stroke-width="4" marker-end="url(#arrow-green)"/>
+  <text x="372" y="1450" class="small">Blue: database reads / writes</text>
+  <line x1="662" y1="1444" x2="718" y2="1444" stroke="#46739C" stroke-width="4" marker-start="url(#arrow-blue-start)" marker-end="url(#arrow-blue)"/>
+  <text x="752" y="1450" class="small">Violet: government-news AI pipeline</text>
+  <line x1="1115" y1="1444" x2="1171" y2="1444" stroke="#8055B2" stroke-width="4" marker-end="url(#arrow-violet)"/>
+  <text x="1205" y="1450" class="small">Amber: scheduled HARTI data pipeline</text>
+  <line x1="1640" y1="1444" x2="1696" y2="1444" stroke="#B97A2C" stroke-width="4" marker-end="url(#arrow-amber)"/>
+  <text x="1730" y="1450" class="tiny">Code architecture · external integrations require valid configuration and live verification.</text>
+</svg>

@@ -1,0 +1,81 @@
+---
+title: GoviRoute LK — System Architecture
+---
+flowchart LR
+  subgraph USERS["USER ROLES"]
+    direction TB
+    FARMER["Farmer"]
+    QA["Quality Assurance Officer"]
+    AGENT["Local Agent"]
+    BUYER["Exporter / Foreign Buyer"]
+  end
+
+  subgraph CLIENT["WEB CLIENT · React + Vite"]
+    direction TB
+    PORTALS["Role-based portals<br/>Farmer · QA · Agent · Exporter"]
+    I18N["English · Sinhala · Tamil"]
+    MAP["Leaflet maps<br/>farm and hub locations"]
+    QR["QR traceability UI<br/>certificate passport"]
+    PORTALS --- I18N
+    PORTALS --- MAP
+    PORTALS --- QR
+  end
+
+  subgraph API["APPLICATION · Node.js + Express"]
+    direction TB
+    REST["REST API · /api"]
+    AUTH["JWT authentication<br/>role-based authorization"]
+    subgraph DOMAIN["Transactional domain workflows"]
+      direction LR
+      HARVEST["Harvest registration<br/>QA grading"]
+      MARKET["Local listings<br/>agent orders"]
+      EXPORT["Grade A pooling<br/>buyer acquisition<br/>payout calculations"]
+      RESOURCES["Resource sharing<br/>booking management"]
+    end
+    REST --> AUTH
+    AUTH --> DOMAIN
+  end
+
+  DB[("PostgreSQL + PostGIS<br/>users · listings · orders<br/>lots · contributions (payout fields)<br/>resources · bookings<br/>market_prices · gov_agri_news")]
+
+  FARMER --> CLIENT
+  QA --> CLIENT
+  AGENT --> CLIENT
+  BUYER --> CLIENT
+  CLIENT -->|"User requests · JSON REST"| REST
+  DOMAIN <-->|"SQL · transactions"| DB
+
+  subgraph NEWS["AI NEWS PIPELINE · manually invoked Events job"]
+    direction LR
+    GOV["Configured HTTPS<br/>.gov.lk sources"]
+    EXTRACT["Fetch and extract<br/>page text · links · images"]
+    PROMPT["Prompt construction<br/>agriculture/date rules"]
+    GEMINI["Google Gemini API<br/>gemini-3.5-flash-lite<br/>JSON summaries + EN / SI / TA"]
+    VALIDATE["Validate output<br/>source · dates · translations<br/>deduplicate and store"]
+    GOV --> EXTRACT --> PROMPT --> GEMINI --> VALIDATE
+  end
+  VALIDATE -->|"Validated news records"| DB
+
+  subgraph PRICES["MARKET PRICE PIPELINE · scheduled and manual"]
+    direction LR
+    HARTI["HARTI official daily<br/>price listing + English PDF"]
+    ACTION["GitHub Actions<br/>daily 15:00 UTC<br/>manual trigger available"]
+    PARSE["Fetch PDF · parse prices<br/>validate and import transactionally"]
+    HARTI --> ACTION --> PARSE
+  end
+  PARSE -->|"Market price records"| DB
+
+  classDef role fill:#F1F8F2,stroke:#5C9468,color:#1E4628,stroke-width:2px;
+  classDef client fill:#EAF4EC,stroke:#39734A,color:#173D24,stroke-width:2px;
+  classDef app fill:#EDF5EF,stroke:#2D6941,color:#173D24,stroke-width:2px;
+  classDef data fill:#EAF1F8,stroke:#46739C,color:#17344C,stroke-width:2px;
+  classDef ai fill:#F2EAFE,stroke:#8055B2,color:#39245A,stroke-width:3px;
+  classDef sync fill:#FFF5E7,stroke:#B97A2C,color:#603C12,stroke-width:2px;
+
+  class FARMER,QA,AGENT,BUYER role;
+  class PORTALS,I18N,MAP,QR client;
+  class REST,AUTH,HARVEST,MARKET,EXPORT,RESOURCES app;
+  class DB data;
+  class GOV,EXTRACT,PROMPT,VALIDATE ai;
+  class GEMINI ai;
+  class HARTI,ACTION,PARSE sync;
