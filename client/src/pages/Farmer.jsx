@@ -11,11 +11,18 @@ import {
   Clock,
   CircleCheck,
   Package,
-  Wheat, PackageCheck, Scale, Globe2,
+  Wheat,
+  PackageCheck,
+  Scale,
+  Globe2,
   ArrowUpRight,
   Store,
   Layers,
- CalendarCheck
+  CalendarCheck,
+  Sprout,
+  Ship,
+  ShieldCheck,
+  ArrowRight
 } from "lucide-react";
 import {
   Heading,
@@ -68,86 +75,172 @@ function Register({ run, onSaved }) {
   return (
     <section className={local ? "harvest-register-layout" : "harvest-register-layout hub-split"}>
   <div className="panel form-panel harvest-register-form">
+
+  {/* Harvest registration header */}
+  <div className="harvest-form-header">
+    <div className="harvest-form-icon">
+      <Sprout size={28} />
+    </div>
+
+    <div>
       <h2>{t("farmer.register.title")}</h2>
       <p>{t("farmer.register.subtitle")}</p>
-      <Tabs
-        items={channelItems}
-        value={channel}
-        onChange={(v) => {
-          setChannel(v);
-          setDistrict(v === "Export Hub" ? nearestHub(district) : homeDistrict);
+    </div>
+  </div>
+
+  {/* Market selection cards */}
+  <div className="harvest-channel-grid">
+    {channelItems.map((item) => (
+      <button
+        key={item.value}
+        type="button"
+        aria-pressed={channel === item.value}
+        className={`harvest-channel-card ${
+          channel === item.value ? "selected" : ""
+        }`}
+        onClick={() => {
+          setChannel(item.value);
+          setDistrict(
+            item.value === "Export Hub"
+              ? nearestHub(district)
+              : homeDistrict
+          );
         }}
+      >
+        <div className="harvest-channel-icon">
+          {item.value === "Local Marketplace" ? (
+            <Store size={24} />
+          ) : (
+            <Ship size={24} />
+          )}
+        </div>
+
+        <span>{item.label}</span>
+
+        <div className="harvest-channel-check">
+          {channel === item.value && (
+            <CircleCheck size={20} />
+          )}
+        </div>
+      </button>
+    ))}
+  </div>
+
+  {/* Harvest information form */}
+  <form
+    onSubmit={submit}
+    className="form-grid harvest-details-grid"
+    key={channel}
+  >
+    <Field label={t("farmer.register.crop")}>
+      <select name="crop">
+        {(local ? crops : crops.slice(4)).map((c) => (
+          <option key={c} value={c}>
+            {translateCrop(c)}
+          </option>
+        ))}
+      </select>
+    </Field>
+
+    <Field label={t("farmer.register.weight")}>
+      <input
+        required
+        type="number"
+        min=".01"
+        max="100000"
+        step=".01"
+        name="kg"
+        placeholder="0.00"
       />
-      <form onSubmit={submit} className="form-grid" key={channel}>
-        <Field label={t("farmer.register.crop")}>
-          <select name="crop">
-            {(local ? crops : crops.slice(4)).map((c) => (
-              <option key={c} value={c}>
-                {translateCrop(c)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t("farmer.register.weight")}>
+    </Field>
+
+    <Field
+      label={
+        local
+          ? t("farmer.register.district")
+          : t("farmer.register.exportHub")
+      }
+    >
+      <select
+        name="district"
+        value={district}
+        onChange={(e) => setDistrict(e.target.value)}
+      >
+        {Object.keys(local ? positions : hubs).map((d) => (
+          <option key={d} value={d}>
+            {local
+              ? translateDistrict(d)
+              : translateHub(hubs[d])}
+          </option>
+        ))}
+      </select>
+    </Field>
+
+    {local && (
+      <>
+        <Field label={t("farmer.register.price")}>
           <input
+            name="price"
             required
             type="number"
             min=".01"
-            max="100000"
             step=".01"
-            name="kg"
+            placeholder="0.00"
           />
         </Field>
-        <Field label={local ? t("farmer.register.district") : t("farmer.register.exportHub")}>
-          <select
-            name="district"
-            value={district}
-            onChange={(e) => setDistrict(e.target.value)}
-          >
-            {Object.keys(local ? positions : hubs).map((d) => (
-              <option key={d} value={d}>
-                {local ? translateDistrict(d) : translateHub(hubs[d])}
-              </option>
-            ))}
-          </select>
-        </Field>
-        {local && (
-          <>
-            <Field label={t("farmer.register.price")}>
-              <input name="price" required type="number" min=".01" step=".01" />
-            </Field>
-            {[
-              ["Latitude", t("farmer.register.latitude")],
-              ["Longitude", t("farmer.register.longitude")],
-            ].map(([nameKey, label], i) => (
-              <Field label={label} key={nameKey + district}>
-                <input
-                  name={nameKey.toLowerCase()}
-                  required
-                  type="number"
-                  step="any"
-                  min={i ? -180 : -90}
-                  max={i ? 180 : 90}
-                  defaultValue={positions[district][i]}
-                />
-              </Field>
-            ))}
-          </>
-        )}
-        {local && <div className="full form-hint">
-          <MapPin size={16} />
+
+        {[
+          ["Latitude", t("farmer.register.latitude")],
+          ["Longitude", t("farmer.register.longitude")],
+        ].map(([nameKey, label], i) => (
+          <Field label={label} key={nameKey + district}>
+            <input
+              name={nameKey.toLowerCase()}
+              required
+              type="number"
+              step="any"
+              min={i ? -180 : -90}
+              max={i ? 180 : 90}
+              defaultValue={positions[district][i]}
+            />
+          </Field>
+        ))}
+      </>
+    )}
+
+    {/* Nearest consolidation hub */}
+    {local && (
+      <div className="full harvest-hub-hint">
+        <div className="harvest-hub-icon">
+          <MapPin size={22} />
+        </div>
+
+        <span>
           {t("farmer.register.nearestHubHint", {
             hub: translateHub(hubs[nearestHub(district)]),
           })}
-        </div>}
-        <div className="full">
-          <button className="btn" disabled={!actor}>
-            {t("farmer.register.submitForQa")}
-          </button>
-        </div>
-           </form>
-    </div>
+        </span>
+      </div>
+    )}
 
+    {/* Submit harvest for quality verification */}
+    <div className="full">
+      <button
+        type="submit"
+        className="btn harvest-submit-btn"
+        disabled={!actor}
+      >
+        <ShieldCheck size={21} />
+
+        <span>
+          {t("farmer.register.submitForQa")}
+        </span>
+
+        <ArrowRight size={20} />
+      </button>
+    </div>
+  </form>
+</div>
     {/* Visual introduction to the harvest journey */}
     {local ? <aside className="harvest-journey">
       <div className="harvest-journey-content">

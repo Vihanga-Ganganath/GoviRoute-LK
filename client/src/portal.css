@@ -4393,3 +4393,269 @@
     min-height: 220px;
   }
 }
+/* ========================================
+   Harvest Registration Form Redesign
+======================================== */
+
+.harvest-register-form {
+  padding: 30px;
+  border: 1px solid #dce7dd;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(25, 107, 69, 0.05);
+  box-sizing: border-box;
+}
+
+/* Registration header */
+
+.harvest-form-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #e8eee8;
+}
+
+.harvest-form-icon {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e7f3e9;
+  color: #196b45;
+  border: 1px solid #d2e7d7;
+  border-radius: 16px;
+}
+
+.harvest-form-header h2 {
+  margin: 0 0 5px;
+  font-size: 26px;
+  font-weight: 750;
+  color: #173c2a;
+}
+
+.harvest-form-header p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #728075;
+}
+
+/* Market selection cards */
+
+.harvest-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.harvest-channel-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 78px;
+  padding: 14px;
+  border: 1px solid #dce4dc;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #46564c;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.harvest-channel-card:hover {
+  border-color: #72a487;
+  background: #f7faf7;
+}
+
+.harvest-channel-card.selected {
+  background: #edf7ef;
+  border-color: #196b45;
+  color: #196b45;
+  box-shadow: 0 0 0 1px #196b45;
+}
+
+.harvest-channel-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #f0f3ef;
+  color: #657b6a;
+}
+
+.harvest-channel-card.selected .harvest-channel-icon {
+  background: #d8eddf;
+  color: #196b45;
+}
+
+.harvest-channel-card span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.harvest-channel-check {
+  width: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: #196b45;
+}
+
+/* Harvest information fields */
+
+.harvest-register-form .harvest-details-grid {
+  gap: 22px 18px;
+}
+
+.harvest-details-grid label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #344c3d;
+}
+
+.harvest-details-grid input,
+.harvest-details-grid select {
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 15px;
+  border: 1px solid #dce4dc;
+  border-radius: 10px;
+  background: #fcfdfb;
+  box-sizing: border-box;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.harvest-details-grid input:hover,
+.harvest-details-grid select:hover {
+  border-color: #9bb9a4;
+}
+
+.harvest-details-grid input:focus,
+.harvest-details-grid select:focus {
+  outline: none;
+  border-color: #196b45;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(25, 107, 69, 0.1);
+}
+
+.harvest-details-grid input::placeholder {
+  color: #a0aba3;
+}
+
+/* Nearest consolidation hub information */
+
+.harvest-hub-hint {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  border: 1px solid #dce9da;
+  border-radius: 12px;
+  background: #f3f8ef;
+  color: #386448;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.harvest-hub-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2efdf;
+  border-radius: 10px;
+  color: #196b45;
+}
+
+/* Harvest submission button */
+
+.harvest-register-form .harvest-submit-btn {
+  width: 100%;
+  min-height: 53px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #196b45, #237e50);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 650;
+  box-shadow: 0 4px 12px rgba(25, 107, 69, 0.15);
+  transition: all 0.2s ease;
+}
+
+.harvest-submit-btn span {
+  flex: 1;
+  text-align: center;
+}
+
+.harvest-register-form .harvest-submit-btn:hover:not(:disabled) {
+  background: #145c39;
+  box-shadow: 0 6px 16px rgba(25, 107, 69, 0.22);
+  transform: translateY(-1px);
+}
+
+.harvest-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Keyboard accessibility */
+
+.harvest-channel-card:focus-visible,
+.harvest-submit-btn:focus-visible {
+  outline: 2px solid #196b45;
+  outline-offset: 3px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+  .harvest-register-form {
+    padding: 20px;
+  }
+
+  .harvest-form-header h2 {
+    font-size: 22px;
+  }
+
+  .harvest-channel-card {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .harvest-channel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .harvest-register-form .harvest-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .harvest-form-icon {
+    width: 48px;
+    height: 48px;
+  }
+}
