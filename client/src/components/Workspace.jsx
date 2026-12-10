@@ -46,6 +46,14 @@ export function Tabs({ items, value, onChange }) {
     </div>
   );
 }
+export function WorkspaceShell({ className = "", header, children }) {
+  return (
+    <section className={"workspace-shell-card " + className}>
+      <div className="workspace-shell-header">{header}</div>
+      <div className="workspace-shell-content">{children}</div>
+    </section>
+  );
+}
 export function Field({ label, children }) {
   const id = useId();
   return (

@@ -32,6 +32,7 @@ import {
   Modal,
   Badge,
   Notice,
+  WorkspaceShell,
 } from "../components/Workspace";
 import {
   usePlatform,
@@ -2069,25 +2070,32 @@ export default function Farmer() {
   subtitle={t("farmer.subtitle")}
   className="farmer-hero"
 />
-     {/* Farmer portal navigation */}
-<nav className="farmer-navigation" aria-label={t("farmer.navAriaLabel")}>
-  {tabKeys.map((item, index) => {
-    const Icon = [Wheat, Package, Tractor][index];
+       <WorkspaceShell
+         className="farmer-workspace-shell"
+         header={
+           <nav
+             className="workspace-shell-tabs farmer-navigation"
+             aria-label={t("farmer.navAriaLabel")}
+           >
+             {tabKeys.map((item, index) => {
+               const Icon = [Wheat, Package, Tractor][index];
 
-    return (
-      <button
-        key={item}
-        type="button"
-        className={`farmer-nav-btn ${tab === item ? "active" : ""}`}
-        aria-pressed={tab === item}
-        onClick={() => setTab(item)}
-      >
-        <Icon size={21} />
-        <span>{t(`farmer.tabs.${item}`)}</span>
-      </button>
-    );
-  })}
-</nav>
+               return (
+                 <button
+                   key={item}
+                   type="button"
+                   className={`farmer-nav-btn ${tab === item ? "active" : ""}`}
+                   aria-pressed={tab === item}
+                   onClick={() => setTab(item)}
+                 >
+                   <Icon size={21} />
+                   <span>{t(`farmer.tabs.${item}`)}</span>
+                 </button>
+               );
+             })}
+           </nav>
+         }
+       >
       <Notice>{msg}</Notice>
       {tab === tabKeys[0] ? (
         <Register run={run} onSaved={() => setTab(tabKeys[1])} />
@@ -2096,6 +2104,7 @@ export default function Farmer() {
       ) : (
         <Resources state={state} run={run} />
       )}
+      </WorkspaceShell>
     </>
   );
 }

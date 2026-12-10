@@ -2,7 +2,13 @@ import HubMap from "../components/HubMap";
 import { useAction } from "../services/useAction";
 import { useState } from "react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
-import { Heading, Field, Badge, Notice } from "../components/Workspace";
+import {
+  Heading,
+  Field,
+  Badge,
+  Notice,
+  WorkspaceShell,
+} from "../components/Workspace";
 import { usePlatform, platform } from "../services/platform";
 import { useLanguage } from "../translations/LanguageContext";
 
@@ -106,6 +112,7 @@ function Inspection({ row, run }) {
 export default function Quality() {
   const { harvests, pending: queue } = usePlatform(),
     [id, setId] = useState(""),
+    [activeTab, setActiveTab] = useState("queue"),
     [msg, run] = useAction();
   const {
     t,
@@ -124,8 +131,39 @@ export default function Quality() {
   title={t("portals.qa")}
   subtitle={t("qa.subtitle")}
 />
+      <WorkspaceShell
+        className="qa-workspace-shell"
+        header={
+          <nav className="workspace-shell-tabs" aria-label="QA sections">
+            <button
+              type="button"
+              className={`workspace-shell-tab ${
+                activeTab === "queue" ? "selected" : ""
+              }`}
+              aria-pressed={activeTab === "queue"}
+              onClick={() => setActiveTab("queue")}
+            >
+              {t("qa.pendingQueueTitle")}
+            </button>
+            <button
+              type="button"
+              className={`workspace-shell-tab ${
+                activeTab === "log" ? "selected" : ""
+              }`}
+              aria-pressed={activeTab === "log"}
+              onClick={() => setActiveTab("log")}
+            >
+              {t("qa.verifiedLogTitle")}
+            </button>
+          </nav>
+        }
+      >
       <Notice>{msg}</Notice>
-      <div className={row?.channel === "Export Hub" ? "qa-mapped-submission" : "split"}>
+      {activeTab === "queue" ? (
+        <div
+          id="qa-pending-verification"
+          className={row?.channel === "Export Hub" ? "qa-mapped-submission" : "split"}
+        >
         <section className="panel">
           <h2>{t("qa.pendingQueueTitle")}</h2>
           <p>{t("qa.awaitingInspectionCount", { count: queue.length })}</p>
@@ -148,8 +186,9 @@ export default function Quality() {
           {!queue.length && <p>{t("qa.allVerified")}</p>}
         </section>
         {row && <Inspection key={row.id} row={row} run={run} />}
-      </div>
-      <section className="panel qa-log">
+        </div>
+      ) : (
+        <section id="qa-verification-history" className="panel qa-log">
   {/* Verified log section header */}
   <div className="qa-log-header">
     <div className="qa-log-icon">
@@ -234,7 +273,9 @@ export default function Quality() {
             <p>{t("qa.noInspectionsYet")}</p>
           )}
         </div>
-      </section>
+        </section>
+      )}
+      </WorkspaceShell>
     </>
   );
 }

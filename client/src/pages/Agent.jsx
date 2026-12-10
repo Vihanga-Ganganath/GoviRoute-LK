@@ -2,7 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import LocationMap from "../components/DistrictMap";
 import { useAction } from "../services/useAction";
 import { MapPin, Leaf, Star } from "lucide-react";
-import { Heading, Tabs, Badge, Modal, Notice } from "../components/Workspace";
+import {
+  Heading,
+  Tabs,
+  Badge,
+  Modal,
+  Notice,
+  WorkspaceShell,
+} from "../components/Workspace";
 import {
   getLocalMarketplaceListings,
   getMyLocalOrders,
@@ -177,8 +184,15 @@ export default function Agent() {
         title={t("portals.agent")}
         subtitle={t("agent.subtitle")}
       />
-      <Tabs items={tabItems} value={tab} onChange={setTab} />
-      <Notice>{dataError || msg}</Notice>
+      <WorkspaceShell
+        className="agent-workspace-shell"
+        header={
+          <div className="workspace-shell-tabs">
+            <Tabs items={tabItems} value={tab} onChange={setTab} />
+          </div>
+        }
+      >
+        <Notice>{dataError || msg}</Notice>
 
       {myOrdersTab ? (
         <section className="panel agent-orders-panel">
@@ -210,61 +224,71 @@ export default function Agent() {
                   {order.ordered_weight_kg} {t("common.kg")} ·{" "}
                   {money(order.total_price_lkr)}
                 </strong>
-                <p>
-                  Farmer: {order.farmer_name || "—"}
-                  <br />
-                  Phone:{" "}
-                  {order.farmer_phone ? (
-                    <a href={`tel:${order.farmer_phone}`}>
-                      {order.farmer_phone}
-                    </a>
-                  ) : (
-                    "—"
-                  )}
-                  <br />
-                  Farm: {order.farm_address || "—"}
-                </p>
+                <dl className="order-farmer-details">
+                  <div>
+                    <dt>Farmer</dt>
+                    <dd>{order.farmer_name || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>
+                      {order.farmer_phone ? (
+                        <a href={`tel:${order.farmer_phone}`}>
+                          {order.farmer_phone}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Farm</dt>
+                    <dd>{order.farm_address || "—"}</dd>
+                  </div>
+                </dl>
                 <small>
                   {order.created_at
                     ? new Date(order.created_at).toLocaleString(locale)
                     : ""}
                 </small>
-                <div className="actions order-card-actions">
-                  <button
-                    className="btn secondary"
-                    disabled={order.lat == null || order.lng == null}
-                    onClick={() => setFocusedOrder(order)}
-                  >
-                    <MapPin size={16} />
-                    View on Map
-                  </button>
-                  {order.lat != null && order.lng != null && (
-                    <a
+                <div className="order-card-actions">
+                  <div className="order-card-utility-actions">
+                    <button
                       className="btn secondary"
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${order.lat},${order.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      disabled={order.lat == null || order.lng == null}
+                      onClick={() => setFocusedOrder(order)}
                     >
-                      Google Maps Directions
-                    </a>
+                      <MapPin size={16} />
+                      View on Map
+                    </button>
+                    {order.lat != null && order.lng != null && (
+                      <a
+                        className="btn secondary"
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${order.lat},${order.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Google Maps Directions
+                      </a>
+                    )}
+                  </div>
+                  {order.status === "CONFIRMED" && (
+                    <div className="order-card-status-actions">
+                      <button
+                        className="btn order-complete-action"
+                        onClick={() => changeOrderStatus(order, "COMPLETED")}
+                      >
+                        Mark Completed
+                      </button>
+                      <button
+                        className="btn secondary order-cancel-action"
+                        onClick={() => changeOrderStatus(order, "CANCELLED")}
+                      >
+                        Cancel Order
+                      </button>
+                    </div>
                   )}
                 </div>
-                {order.status === "CONFIRMED" && (
-                  <div className="actions order-card-actions">
-                    <button
-                      className="btn"
-                      onClick={() => changeOrderStatus(order, "COMPLETED")}
-                    >
-                      Mark Completed
-                    </button>
-                    <button
-                      className="btn secondary"
-                      onClick={() => changeOrderStatus(order, "CANCELLED")}
-                    >
-                      Cancel Order
-                    </button>
-                  </div>
-                )}
               </article>
             ))}
           </div>
@@ -480,6 +504,7 @@ export default function Agent() {
           </button>
         </Modal>
       )}
+      </WorkspaceShell>
     </>
   );
 }
