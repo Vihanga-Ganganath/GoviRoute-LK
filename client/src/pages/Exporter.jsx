@@ -4,7 +4,14 @@ import { ExportSettlement } from "../components/ExportSettlement";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Ship, MapPin, ScanLine } from "lucide-react";
-import { Heading, Badge, Modal, Field, Notice } from "../components/Workspace";
+import {
+  Heading,
+  Badge,
+  Modal,
+  Field,
+  Notice,
+  WorkspaceShell,
+} from "../components/Workspace";
 import { usePlatform, platform, weight, payout } from "../services/platform";
 import { useLanguage } from "../translations/LanguageContext";
 
@@ -116,9 +123,16 @@ export default function Exporter() {
   title={t("portals.exporter")}
   subtitle={t("exporter.subtitle")}
 />
+      <WorkspaceShell
+        className="exporter-workspace-shell"
+        header={
+          <div className="workspace-shell-header-title">
+            {t("exporter.lotsTitle")}
+          </div>
+        }
+      >
       <Notice>{msg}</Notice>
       <section className="panel">
-        <h2>{t("exporter.lotsTitle")}</h2>
         <div className="pool-board">
           {!lots.length && <p>{t("exporter.noLots")}</p>}
           {orderedLots.map((l) => {
@@ -218,6 +232,7 @@ export default function Exporter() {
           }}
         />
       )}
+      </WorkspaceShell>
     </>
   );
 }
