@@ -523,6 +523,11 @@ const en = {
   agent: {
     subtitle:
       "Find verified local harvests and reserve stock directly from farmers.",
+    orderQuantity: "Quantity",
+    orderTotal: "Total price",
+    orderFarmer: "Farmer",
+    orderPhone: "Phone",
+    orderFarm: "Farm",
     tabs: {
       available: "Available stock",
       booked: "My Booked Orders",
