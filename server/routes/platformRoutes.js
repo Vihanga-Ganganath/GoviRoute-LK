@@ -73,6 +73,39 @@ get(
       )
     ).rows,
 );
+get("/local-marketplace/listings", ["AGENT"], async (req) =>
+  (
+    await pool.query(
+      `SELECT l.listing_id,l.status,ST_Y(l.location) AS lat,ST_X(l.location) AS lng,l.farm_address,u.full_name AS farmer_name,u.phone_number AS farmer_phone,q.full_name AS qa_officer_name,l.grade,l.moisture_pct,l.quantity_kg,COALESCE(l.remaining_weight_kg,l.quantity_kg) AS remaining_weight_kg,l.unit_price_lkr,COALESCE(l.district,u.district) AS district,l.crop_type,l.verified_at
+       FROM crop_listings l
+       JOIN users u ON u.user_id=l.farmer_id
+       LEFT JOIN users q ON q.user_id=l.qa_officer_id
+       WHERE l.status='AVAILABLE'
+         AND l.source_channel='LOCAL_MARKETPLACE'
+         AND COALESCE(l.remaining_weight_kg,l.quantity_kg)>0
+         AND ($1::text IS NULL OR COALESCE(l.district,u.district)=$1)
+         AND ($2::text IS NULL OR l.crop_type=$2)
+       ORDER BY l.created_at DESC`,
+      [req.query.district || null, req.query.crop_type || null],
+    )
+  ).rows,
+);
+get("/local-marketplace/orders/my", ["AGENT"], async (req) =>
+  (
+    await pool.query(
+      `SELECT o.order_id,o.listing_id,o.ordered_weight_kg,o.unit_price_lkr,o.total_price_lkr,o.status,o.created_at,
+              l.crop_type,l.grade,COALESCE(l.district,u.district) AS district,l.farm_address,
+              ST_Y(l.location) AS lat,ST_X(l.location) AS lng,
+              u.full_name AS farmer_name,u.phone_number AS farmer_phone
+       FROM local_orders o
+       JOIN crop_listings l ON l.listing_id=o.listing_id
+       JOIN users u ON u.user_id=l.farmer_id
+       WHERE o.agent_id=$1
+       ORDER BY o.created_at DESC`,
+      [req.user.id],
+    )
+  ).rows,
+);
 get("/qa/pending", ["QA_OFFICER"], async () => ({
   listings: (
     await pool.query(
@@ -106,6 +139,10 @@ publicGet("/exports/trace/:qrCode", async (req) => {
   return lot;
 });
 post("/listings", ["FARMER"], async (db, b, params, user) => {
+  const farmAddress =
+    b.farm_address == null || b.farm_address === ""
+      ? null
+      : required(b.farm_address, "farm address", 500);
   const values = [
     user.id,
     required(b.crop_type, "crop", 80),
@@ -114,10 +151,11 @@ post("/listings", ["FARMER"], async (db, b, params, user) => {
     number(b.lng, "longitude", -180, 180, 8),
     number(b.lat, "latitude", -90, 90, 8),
     required(b.district, "district", 80),
+    farmAddress,
   ];
   return (
     await db.query(
-      "INSERT INTO crop_listings(farmer_id,crop_type,quantity_kg,unit_price_lkr,location,district) VALUES($1,$2,$3,$4,ST_SetSRID(ST_MakePoint($5,$6),4326),$7) RETURNING listing_id,status",
+      "INSERT INTO crop_listings(farmer_id,crop_type,quantity_kg,unit_price_lkr,location,district,farm_address,source_channel,remaining_weight_kg) VALUES($1,$2,$3,$4,ST_SetSRID(ST_MakePoint($5,$6),4326),$7,$8,'LOCAL_MARKETPLACE',$3) RETURNING listing_id,status",
       values,
     )
   ).rows[0];
@@ -159,7 +197,7 @@ post("/qa/verify-listing/:id", ["QA_OFFICER"], async (db, b, { id }, user) => {
   const {
     rows: [row],
   } = await db.query(
-    "UPDATE crop_listings SET qa_officer_id=$2,grade=$3,quantity_kg=$4,moisture_pct=$5,verified_at=NOW(),status='AVAILABLE' WHERE listing_id=$1 AND status='PENDING_QA' RETURNING listing_id,status",
+    "UPDATE crop_listings SET qa_officer_id=$2,grade=$3,quantity_kg=$4,remaining_weight_kg=$4,moisture_pct=$5,verified_at=NOW(),status='AVAILABLE' WHERE listing_id=$1 AND status='PENDING_QA' RETURNING listing_id,status,remaining_weight_kg",
     [id, ...fields],
   );
   if (!row) fail(409, "This harvest is no longer pending.");
@@ -210,7 +248,7 @@ post("/qa/verify-export/:id", ["QA_OFFICER"], async (db, b, { id }, user) => {
     );
     return (
       await db.query(
-        "INSERT INTO crop_listings(farmer_id,qa_officer_id,crop_type,quantity_kg,unit_price_lkr,grade,status,location,district,moisture_pct,verified_at) VALUES($1,$2,$3,$4,0,'B','AVAILABLE',ST_SetSRID(ST_MakePoint($5,$6),4326),$7,$8,NOW()) RETURNING listing_id,status",
+        "INSERT INTO crop_listings(farmer_id,qa_officer_id,crop_type,quantity_kg,unit_price_lkr,grade,status,location,district,moisture_pct,verified_at,source_channel,remaining_weight_kg) VALUES($1,$2,$3,$4,0,'B','AVAILABLE',ST_SetSRID(ST_MakePoint($5,$6),4326),$7,$8,NOW(),'EXPORT_HUB_FALLBACK',$4) RETURNING listing_id,status",
         [c.farmer_id, qa, c.crop_type, kg, lng, lat, c.district, moisture],
       )
     ).rows[0];
@@ -245,6 +283,97 @@ post("/qa/verify-export/:id", ["QA_OFFICER"], async (db, b, { id }, user) => {
   }
   return { contribution_id: id, verification_status: "POOLED" };
 });
+router.post(
+  "/local-marketplace/orders",
+  requireAuth,
+  requireRole("AGENT"),
+  async (req, res) => {
+    const listingId = required(req.body?.listing_id, "listing ID", 64);
+    const result = await transaction(async (db) => {
+      const {
+        rows: [listing],
+      } = await db.query(
+        `SELECT listing_id,source_channel,status,unit_price_lkr,
+                COALESCE(remaining_weight_kg,quantity_kg) AS remaining_weight_kg
+         FROM crop_listings WHERE listing_id=$1 FOR UPDATE`,
+        [listingId],
+      );
+      if (!listing) fail(404, "This listing does not exist.");
+      if (listing.source_channel !== "LOCAL_MARKETPLACE")
+        fail(400, "This listing is not available for Local Marketplace orders.");
+      if (listing.status !== "AVAILABLE")
+        fail(409, "This listing is not available for ordering.");
+      const weight = number(
+        req.body?.ordered_weight_kg,
+        "ordered weight",
+        0.01,
+        99999999.99,
+      );
+      if (weight > Number(listing.remaining_weight_kg))
+        fail(400, "Insufficient stock for the requested order weight.");
+      const {
+        rows: [order],
+      } = await db.query(
+        `INSERT INTO local_orders(listing_id,agent_id,ordered_weight_kg,unit_price_lkr,total_price_lkr,status)
+         VALUES($1,$2,$3,$4,round($3::numeric*$4::numeric,2),'CONFIRMED')
+         RETURNING order_id,listing_id,agent_id,ordered_weight_kg,unit_price_lkr,total_price_lkr,status,created_at`,
+        [listingId, req.user.id, weight, listing.unit_price_lkr],
+      );
+      const {
+        rows: [updatedListing],
+      } = await db.query(
+        `UPDATE crop_listings
+         SET remaining_weight_kg=GREATEST(COALESCE(remaining_weight_kg,quantity_kg)-$2::numeric,0),
+             status=CASE WHEN COALESCE(remaining_weight_kg,quantity_kg)-$2::numeric<=0 THEN 'SOLD' ELSE status END,
+             sold_at=CASE WHEN COALESCE(remaining_weight_kg,quantity_kg)-$2::numeric<=0 THEN NOW() ELSE sold_at END
+         WHERE listing_id=$1
+         RETURNING remaining_weight_kg,status`,
+        [listingId, weight],
+      );
+      return { ...order, remaining_weight_kg: updatedListing.remaining_weight_kg };
+    });
+    res.status(201).json(result);
+  },
+);
+router.patch(
+  "/local-marketplace/orders/:orderId/status",
+  requireAuth,
+  requireRole("AGENT"),
+  async (req, res) => {
+    const result = await transaction(async (db) => {
+      const status = req.body?.status;
+      if (!["COMPLETED", "CANCELLED"].includes(status))
+        fail(400, "Choose COMPLETED or CANCELLED as the order status.");
+      const {
+        rows: [order],
+      } = await db.query(
+        `SELECT order_id,listing_id,ordered_weight_kg,status
+         FROM local_orders WHERE order_id=$1 AND agent_id=$2 FOR UPDATE`,
+        [req.params.orderId, req.user.id],
+      );
+      if (!order) fail(404, "This order does not exist for your account.");
+      if (order.status !== "CONFIRMED")
+        fail(409, "Only confirmed orders can be updated.");
+      if (status === "CANCELLED") {
+        await db.query(
+          `UPDATE crop_listings
+           SET remaining_weight_kg=COALESCE(remaining_weight_kg,quantity_kg)+$2::numeric,
+               status='AVAILABLE',sold_at=NULL
+           WHERE listing_id=$1`,
+          [order.listing_id, order.ordered_weight_kg],
+        );
+      }
+      const {
+        rows: [updatedOrder],
+      } = await db.query(
+        "UPDATE local_orders SET status=$2,updated_at=NOW() WHERE order_id=$1 RETURNING order_id,listing_id,ordered_weight_kg,unit_price_lkr,total_price_lkr,status,created_at,updated_at",
+        [order.order_id, status],
+      );
+      return updatedOrder;
+    });
+    res.json(result);
+  },
+);
 post(
   "/exports/lots/:id/acquire",
   ["EXPORTER", "FOREIGN_BUYER"],

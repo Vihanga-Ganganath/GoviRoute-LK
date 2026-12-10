@@ -7,13 +7,14 @@ pool
       "auth-fields.sql",
       "local-payout.sql",
       "market-price-source.sql",
+      "local-marketplace-orders.sql",
     ]
       .map((f) => fs.readFileSync(require.resolve("./" + f), "utf8"))
       .join("\n"),
   )
   .then(() => console.log("Database migrations ready."))
   .catch((e) => {
-    console.error("Migration failed:", e.code || e.name);
+    console.error("Migration failed:", e.code || e.name, e.message);
     process.exitCode = 1;
   })
   .finally(() => pool.end());

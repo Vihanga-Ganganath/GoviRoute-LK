@@ -1,6 +1,6 @@
 import { storedSession, saveSession } from "./session";
 const base = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
-export async function api(path, body) {
+export async function api(path, body, method = body ? "POST" : "GET") {
   const token = path === "/auth/login" ? null : storedSession()?.token;
   const headers = {};
   if (token) headers.Authorization = "Bearer " + token;
@@ -8,7 +8,7 @@ export async function api(path, body) {
   let res;
   try {
     res = await fetch(base + path, {
-      method: body ? "POST" : "GET",
+      method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",

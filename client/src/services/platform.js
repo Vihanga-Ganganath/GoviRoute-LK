@@ -67,6 +67,26 @@ export const normalizeLot = (r) => ({
 });
 export const trace = async (code) =>
   normalizeLot(await api("/exports/trace/" + encodeURIComponent(code)));
+export function getLocalMarketplaceListings(filters = {}) {
+  const query = new URLSearchParams();
+  if (filters.district) query.set("district", filters.district);
+  if (filters.crop_type) query.set("crop_type", filters.crop_type);
+  const suffix = query.toString();
+  return api("/local-marketplace/listings" + (suffix ? "?" + suffix : ""));
+}
+export function placeLocalOrder({ listing_id, ordered_weight_kg }) {
+  return api("/local-marketplace/orders", { listing_id, ordered_weight_kg });
+}
+export function getMyLocalOrders() {
+  return api("/local-marketplace/orders/my");
+}
+export function updateLocalOrderStatus(orderId, status) {
+  return api(
+    "/local-marketplace/orders/" + encodeURIComponent(orderId) + "/status",
+    { status },
+    "PATCH",
+  );
+}
 const roles = {
   "/farmer": ["FARMER"],
   "/qa": ["QA_OFFICER"],
@@ -261,6 +281,7 @@ export const platform = {
             unit_price_lkr: f.price,
             lat: f.coordinates[0],
             lng: f.coordinates[1],
+            farm_address: f.farm_address,
           },
           "Harvest submitted for QA.",
         );

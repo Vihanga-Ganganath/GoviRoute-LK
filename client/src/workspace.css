@@ -997,3 +997,76 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+.location-picker {
+  display: grid;
+  gap: 8px;
+}
+.location-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.location-picker-heading > div {
+  display: grid;
+  gap: 4px;
+}
+.farm-location-map {
+  height: 280px;
+  margin: 0;
+}
+.location-picker-error {
+  color: #a33a32;
+}
+.marketplace-map-popup {
+  display: grid;
+  gap: 5px;
+  min-width: 190px;
+  font-family: var(--sans);
+}
+.marketplace-map-popup p {
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.marketplace-map-popup a {
+  color: var(--forest);
+  text-decoration: underline;
+}
+.marketplace-map-popup .btn {
+  margin-top: 5px;
+}
+.agent-orders-heading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.local-order-card .actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.local-order-card .actions .btn {
+  align-self: flex-start;
+}
+.badge.completed {
+  background: var(--mint);
+  color: var(--forest);
+}
+.badge.cancelled {
+  background: #fae7e5;
+  color: #963b35;
+}
+.order-total {
+  color: var(--text);
+}
+.location-picker-heading .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 560px) {
+  .location-picker-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

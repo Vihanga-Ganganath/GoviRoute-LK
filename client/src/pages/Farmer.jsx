@@ -1,4 +1,5 @@
 import HubMap from "../components/HubMap";
+import LocationPicker from "../components/LocationPicker";
 import { useAction } from "../services/useAction";
 import { useState } from "react";
 import {
@@ -40,7 +41,8 @@ function Register({ run, onSaved }) {
   const { t, translateCrop, translateDistrict, translateHub } = useLanguage();
   const homeDistrict = positions[actor?.district] ? actor.district : "Matale";
   const [channel, setChannel] = useState("Local Marketplace"),
-    [district, setDistrict] = useState(homeDistrict);
+    [district, setDistrict] = useState(homeDistrict),
+    [coordinates, setCoordinates] = useState(positions[homeDistrict]);
   const local = channel === "Local Marketplace";
   const channelItems = [
     { value: "Local Marketplace", label: t("channels.Local Marketplace") },
@@ -56,9 +58,8 @@ function Register({ run, onSaved }) {
           kg: Number(d.kg),
           price: Number(d.price || 0),
           district: d.district,
-          coordinates: local
-            ? [Number(d.latitude), Number(d.longitude)]
-            : positions[d.district],
+          coordinates: local ? coordinates : positions[d.district],
+          farm_address: d.farm_address,
           channel,
         }),
       t("farmer.register.submittedMessage"),
@@ -75,7 +76,11 @@ function Register({ run, onSaved }) {
         value={channel}
         onChange={(v) => {
           setChannel(v);
-          setDistrict(v === "Export Hub" ? nearestHub(district) : homeDistrict);
+          const nextDistrict =
+            v === "Export Hub" ? nearestHub(district) : homeDistrict;
+          setDistrict(nextDistrict);
+          if (v === "Local Marketplace")
+            setCoordinates(positions[nextDistrict]);
         }}
       />
       <form onSubmit={submit} className="form-grid" key={channel}>
@@ -102,7 +107,11 @@ function Register({ run, onSaved }) {
           <select
             name="district"
             value={district}
-            onChange={(e) => setDistrict(e.target.value)}
+            onChange={(e) => {
+              const nextDistrict = e.target.value;
+              setDistrict(nextDistrict);
+              if (local) setCoordinates(positions[nextDistrict]);
+            }}
           >
             {Object.keys(local ? positions : hubs).map((d) => (
               <option key={d} value={d}>
@@ -113,6 +122,9 @@ function Register({ run, onSaved }) {
         </Field>
         {local && (
           <>
+            <Field label="Farm Address">
+              <input name="farm_address" maxLength="500" />
+            </Field>
             <Field label={t("farmer.register.price")}>
               <input name="price" required type="number" min=".01" step=".01" />
             </Field>
@@ -128,10 +140,22 @@ function Register({ run, onSaved }) {
                   step="any"
                   min={i ? -180 : -90}
                   max={i ? 180 : 90}
-                  defaultValue={positions[district][i]}
+                  value={coordinates[i]}
+                  onChange={(e) =>
+                    setCoordinates((current) =>
+                      current.map((value, index) =>
+                        index === i ? Number(e.target.value) : value,
+                      ),
+                    )
+                  }
                 />
               </Field>
             ))}
+            <LocationPicker
+              district={district}
+              coordinates={coordinates}
+              onChange={setCoordinates}
+            />
           </>
         )}
         {local && <div className="full form-hint">
