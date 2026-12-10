@@ -1,12 +1,127 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
+  getNewsCutoff: getFreshnessCutoff,
+  isNewsCurrent,
+} = require("../server/services/newsFreshness");
+const {
+  extractHartiVideos,
   extractPageData,
   getNewsCutoff,
   isAllowedGovUrl,
+  isUnavailableProductPage,
   isRecentNews,
   parseAnalysisResponse,
 } = require("./syncGovNews");
+
+test("detects explicit stock status on course detail pages", () => {
+  assert.equal(
+    isUnavailableProductPage(
+      '<p class="stock out-of-stock">Out of stock</p><p class="stock out-of-stock">Out of stock</p>',
+    ),
+    true,
+  );
+  assert.equal(
+    isUnavailableProductPage(
+      '<p class="stock in-stock">In stock</p><p>Workshop overview</p>',
+    ),
+    false,
+  );
+  assert.equal(isUnavailableProductPage("<p>Course information</p>"), false);
+});
+
+test("news feed hides test, expired, unavailable, and out-of-window notices", () => {
+  const article = {
+    title: "Current agriculture training",
+    source_url: "https://agency.gov.lk/training",
+    published_date: "2026-12-01",
+    ai_summaries: {
+      EN: "Register for training.",
+      highlights: [
+        {
+          type: "deadline",
+          EN: { value: "2026-12-15" },
+        },
+      ],
+    },
+  };
+  assert.equal(getFreshnessCutoff("2026-12-10"), "2026-09-10");
+  assert.equal(getFreshnessCutoff("2026-05-31"), "2026-02-28");
+  assert.equal(isNewsCurrent(article, "2026-12-10"), true);
+  assert.equal(
+    isNewsCurrent(
+      { ...article, source_url: "https://fixtures.goviroute.example/news" },
+      "2026-12-10",
+    ),
+    false,
+  );
+  assert.equal(
+    isNewsCurrent(
+      {
+        ...article,
+        ai_summaries: {
+          ...article.ai_summaries,
+          highlights: [{ type: "event_date", EN: { value: "2026/12/09" } }],
+        },
+      },
+      "2026-12-10",
+    ),
+    false,
+  );
+  assert.equal(
+    isNewsCurrent(
+      {
+        ...article,
+        ai_summaries: { ...article.ai_summaries, EN: "This course is sold out." },
+      },
+      "2026-12-10",
+    ),
+    false,
+  );
+  assert.equal(
+    isNewsCurrent(
+      {
+        ...article,
+        ai_summaries: { ...article.ai_summaries, unavailable: true },
+      },
+      "2026-12-10",
+    ),
+    false,
+  );
+  assert.equal(
+    isNewsCurrent(
+      { ...article, title: "Food preservation of cooked foods" },
+      "2026-12-10",
+    ),
+    false,
+  );
+  assert.equal(
+    isNewsCurrent({ ...article, published_date: "2026-09-09" }, "2026-12-10"),
+    false,
+  );
+  assert.equal(
+    isNewsCurrent(
+      {
+        ...article,
+        ai_summaries: { ...article.ai_summaries, evergreen: true },
+        checked_date: "2026-12-09",
+      },
+      "2026-12-10",
+    ),
+    true,
+  );
+  assert.equal(
+    isNewsCurrent(
+      {
+        ...article,
+        ai_summaries: { ...article.ai_summaries, evergreen: true },
+        checked_date: "2026-09-09",
+      },
+      "2026-12-10",
+    ),
+    false,
+  );
+});
 
 test("allows only HTTPS government pages on the configured site's domain", () => {
   const source = "https://cda.gov.lk/news";
@@ -36,6 +151,27 @@ test("extracts page content and same-site links without custom selectors", () =>
   assert.match(page.text, /Registration closes/);
   assert.equal(page.links[0].url, "https://cda.gov.lk/news/1");
   assert.doesNotMatch(page.text, /Menu/);
+});
+
+test("extracts the latest three HARTI YouTube event cards", () => {
+  const html =
+    '<a class="event-card" href="https://www.youtube.com/watch?v=one"><div>Microgreens</div></a>' +
+    '<a class="event-card" href="https://www.youtube.com/watch?v=two"><div>Mushrooms</div></a>' +
+    '<a class="event-card" href="https://www.youtube.com/watch?v=three"><div>Seeds</div></a>' +
+    '<a class="event-card" href="https://www.youtube.com/watch?v=four"><div>Older video</div></a>';
+  const videos = extractHartiVideos(
+    html,
+    "https://www.harti.gov.lk/events.php",
+  );
+  assert.equal(videos.length, 3);
+  assert.deepEqual(
+    videos.map((video) => video.sourceUrl),
+    [
+      "https://www.youtube.com/watch?v=one",
+      "https://www.youtube.com/watch?v=two",
+      "https://www.youtube.com/watch?v=three",
+    ],
+  );
 });
 
 test("uses the department name from the document title when metadata is a domain", () => {

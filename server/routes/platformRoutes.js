@@ -14,6 +14,7 @@ const {
 } = require("../services/portalDb");
 const router = express.Router();
 const { requireAuth, requireRole } = require("../auth");
+const { isNewsCurrent } = require("../services/newsFreshness");
 const publicGet = (path, handler) =>
   router.get(path, async (req, res) => res.json(await handler(req)));
 const get = (path, roles, handler) =>
@@ -54,12 +55,12 @@ publicGet(
 );
 publicGet(
   "/news",
-  async () =>
-    (
-      await pool.query(
-        "SELECT news_id,title,source_url,ai_summaries,published_date::text,scraped_at::date::text AS checked_date FROM gov_agri_news WHERE published_date >= CURRENT_DATE - INTERVAL '3 months' OR ai_summaries ->> 'evergreen' = 'true' ORDER BY published_date DESC",
-      )
-    ).rows,
+  async () => {
+    const { rows } = await pool.query(
+      "SELECT news_id,title,source_url,ai_summaries,published_date::text,scraped_at::date::text AS checked_date FROM gov_agri_news WHERE published_date >= CURRENT_DATE - INTERVAL '3 months' OR ai_summaries ->> 'evergreen' = 'true' ORDER BY published_date DESC",
+    );
+    return rows.filter((article) => isNewsCurrent(article));
+  },
 );
 get(
   "/listings",

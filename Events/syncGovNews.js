@@ -217,6 +217,105 @@ function isRecentNews(publishedDate, today) {
   );
 }
 
+function extractHartiVideos(html, pageUrl) {
+  const $ = cheerio.load(html);
+  const videos = [];
+  $('a.event-card[href*="youtube.com/watch"]').each((_, element) => {
+    if (videos.length >= 3) return;
+    const href = $(element).attr("href");
+    const title = $(element).text().replace(/\s+/g, " ").trim();
+    let sourceUrl;
+    try {
+      sourceUrl = new URL(href, pageUrl).href;
+    } catch {
+      return;
+    }
+    if (!title) return;
+    const image = $(element).find("img").attr("src");
+    videos.push({
+      title,
+      sourceUrl,
+      imageUrl: image ? new URL(image, pageUrl).href : null,
+      rawText: "Official HARTI YouTube video: " + title,
+    });
+  });
+  return videos;
+}
+
+async function fetchYouTubeMetadata(sourceUrl) {
+  const response = await fetch(sourceUrl, {
+    headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!response.ok)
+    throw Error("YouTube video request failed with HTTP " + response.status + ".");
+  const html = await response.text();
+  const jsonLdDates = [...html.matchAll(/"(?:uploadDate|publishDate|datePublished)"\s*:\s*"(\d{4}-\d{2}-\d{2})"/gi)]
+    .map((match) => match[1]);
+  const metaDate = html.match(/(?:itemprop=["'](?:uploadDate|datePublished)["'][^>]*content=["']|<meta[^>]+(?:property|itemprop)=["'](?:uploadDate|datePublished)["'][^>]+content=["'])(\d{4}-\d{2}-\d{2})/i);
+  const publishedDate = jsonLdDates[0] || metaDate?.[1] || null;
+  if (!validDateIfPossible(publishedDate)) return null;
+  return publishedDate;
+}
+
+function validDateIfPossible(value) {
+  if (!value) return null;
+  try {
+    return validDate(value);
+  } catch {
+    return null;
+  }
+}
+
+function isUnavailableProductPage(html) {
+  const $ = cheerio.load(html);
+  const stockText = $(".stock, .availability, .woocommerce-info")
+    .map((_, element) => $(element).text())
+    .get()
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (
+    /\b(?:out of stock|sold out|no longer available|unavailable|fully booked)\b/i.test(
+      stockText,
+    ) ||
+    /"availability"\s*:\s*"https?:\/\/schema\.org\/OutOfStock"/i.test(html)
+  );
+}
+
+async function refreshIdbCourseAvailability() {
+  const { rows } = await pool.query(
+    `SELECT news_id, source_url, ai_summaries ->> 'unavailable' AS unavailable
+       FROM gov_agri_news
+      WHERE source_url LIKE 'https://idb.gov.lk/training/courses/%'`,
+  );
+  let unavailableCount = 0;
+  for (const article of rows) {
+    const { response } = await fetchOfficialUrl(
+      article.source_url,
+      {
+        Accept: "text/html",
+        "User-Agent": USER_AGENT,
+      },
+      "https://idb.gov.lk/",
+    );
+    const unavailable = isUnavailableProductPage(await response.text());
+    if (String(unavailable) === article.unavailable) continue;
+    await pool.query(
+      `UPDATE gov_agri_news
+          SET ai_summaries = ai_summaries || $2::jsonb,
+              scraped_at = CURRENT_TIMESTAMP
+        WHERE news_id = $1`,
+      [article.news_id, JSON.stringify({ unavailable })],
+    );
+    if (unavailable) {
+      unavailableCount += 1;
+      console.log("Marked unavailable IDB course:", article.source_url);
+    }
+  }
+  return unavailableCount;
+}
+
 function parseHighlights(highlights) {
   if (highlights == null) return [];
   if (!Array.isArray(highlights))
@@ -311,10 +410,10 @@ async function analyzePage(ai, page, images) {
       " through " +
       today +
       ". Use the source publication date, not the event date or deadline, to determine age.",
-    "Do not omit a recent relevant announcement just because its event date or registration deadline has passed.",
+    "Exclude any item whose event date or registration/application deadline has already passed, and exclude items explicitly marked sold out, out of stock, unavailable, fully booked, or closed.",
     "Use a publication date only when the source explicitly states when the item was published. Never infer it from a course/event start date, registration deadline, SKU, or listing position. A course listing without an explicit publication date is not evergreen unless the source confirms it is an ongoing program with current enrollment.",
-    "Return an empty items array only when there is no relevant dated announcement in the publication window and no useful ongoing program.",
-    "Do not invent dates, fees, locations, eligibility, or contacts. Use null for unknown publication dates; undated items are allowed only when evergreen.",
+    "Return an empty items array only when there is a relevant dated announcement with a future event/deadline or a currently available ongoing program.",
+    "Do not invent dates, fees, locations, eligibility, or contacts. Use null for unknown publication dates; undated items are allowed only when the source explicitly confirms the program is currently available.",
     "Use only source_url values from the provided official page or links. Use source_image_url only when an image contains that item's announcement; otherwise use null.",
     "Summaries must be concise and available in English, Sinhala, and Tamil.",
     "Include only essential highlights that are explicitly stated: event date, deadline, venue, cost, duration, eligibility, or contact.",
@@ -371,7 +470,6 @@ async function updateExistingMetadata(existing, item, sourceName) {
       existingSourceName.toLowerCase() === itemHost.toLowerCase())
   )
     metadata.source_name = sourceName;
-  if (!Object.keys(metadata).length) return false;
   await pool.query(
     `UPDATE gov_agri_news
         SET ai_summaries = ai_summaries || $2::jsonb,
@@ -382,7 +480,7 @@ async function updateExistingMetadata(existing, item, sourceName) {
       JSON.stringify(metadata),
     ],
   );
-  return true;
+  return Object.keys(metadata).length > 0;
 }
 
 async function saveNews(item, sourceName) {
@@ -408,6 +506,108 @@ async function saveNews(item, sourceName) {
     ],
   );
   return result.rows[0];
+}
+
+async function analyzeHartiVideos(ai, videos, today) {
+  if (!videos.length) return [];
+  const prompt = [
+    "Translate and summarize these official HARTI YouTube videos for an agriculture news feed.",
+    "Keep each summary concise, factual, and directly useful to Sri Lankan farmers or agriculture stakeholders.",
+    "Do not invent information that is not stated by the video title.",
+    "The three videos are:\n" +
+      videos
+        .map((video, index) => `${index + 1}. ${video.title}`)
+        .join("\n"),
+    "Return only JSON:\n" +
+      '{"items":[{"index":1,"EN":"...","SI":"...","TA":"..."}]}',
+  ].join("\n\n");
+  const response = await ai.models.generateContent({
+    model: "gemini-3.5-flash-lite",
+    contents: [{ text: prompt }],
+    config: { responseMimeType: "application/json" },
+  });
+  if (!response.text) throw Error("Gemini returned an empty response.");
+  let result;
+  try {
+    result = JSON.parse(
+      response.text
+        .trim()
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/, ""),
+    );
+  } catch {
+    throw Error("Gemini returned invalid HARTI video summaries.");
+  }
+  if (!result || !Array.isArray(result.items))
+    throw Error("Gemini did not return HARTI video summaries.");
+
+  return videos
+    .map((video, index) => {
+      const summary = result.items.find((item) => item.index === index + 1);
+      return {
+        title: video.title,
+        rawText: video.rawText,
+        sourceUrl: video.sourceUrl,
+        imageUrl: video.imageUrl,
+        publishedDate: video.publishedDate,
+        hideDate: false,
+        evergreen: false,
+        summaries: {
+          EN: requiredText(summary?.EN || video.title, "English summary", 2000),
+          SI: requiredText(summary?.SI || video.title, "Sinhala summary", 2000),
+          TA: requiredText(summary?.TA || video.title, "Tamil summary", 2000),
+        },
+        highlights: [],
+      };
+    })
+    .filter((item) => isRecentNews(item.publishedDate, today));
+}
+
+async function syncHartiVideos(ai, sourceUrl) {
+  const { response, url } = await fetchOfficialUrl(
+    sourceUrl,
+    {
+      Accept: "text/html",
+      "User-Agent": USER_AGENT,
+    },
+    sourceUrl,
+  );
+  const html = await response.text();
+  const videos = extractHartiVideos(html, url).slice(0, 3);
+  const today = new Date().toISOString().slice(0, 10);
+  for (const video of videos) {
+    try {
+      video.publishedDate = await fetchYouTubeMetadata(video.sourceUrl);
+    } catch (error) {
+      console.error("Could not read HARTI video publication date:", video.sourceUrl, error.message);
+      video.publishedDate = null;
+    }
+  }
+
+  const recentVideos = videos.filter((video) =>
+    isRecentNews(video.publishedDate, today),
+  );
+  if (!recentVideos.length) {
+    console.log("No HARTI videos found within the three-month window:", sourceUrl);
+    return { imported: 0, skipped: 0 };
+  }
+
+  const items = await analyzeHartiVideos(ai, recentVideos, today);
+  let imported = 0;
+  let skipped = 0;
+  for (const item of items) {
+    const existing = await findExisting(item);
+    if (existing) {
+      if (await updateExistingMetadata(existing, item, "HARTI"))
+        console.log("Updated HARTI video details:", item.title);
+      else console.log("Already imported:", item.title);
+      skipped += 1;
+      continue;
+    }
+    console.log("Saved HARTI video:", await saveNews(item, "HARTI"));
+    imported += 1;
+  }
+  return { imported, skipped };
 }
 
 async function syncSource(ai, sourceUrl) {
@@ -469,7 +669,11 @@ async function syncGovernmentNews() {
     try {
       if (!isAllowedGovUrl(sourceUrl, sourceUrl))
         throw Error("Source must be an HTTPS Sri Lankan government URL.");
-      const result = await syncSource(ai, sourceUrl);
+      const result =
+        new URL(sourceUrl).hostname === "www.harti.gov.lk" &&
+        new URL(sourceUrl).pathname.endsWith("/events.php")
+          ? await syncHartiVideos(ai, sourceUrl)
+          : await syncSource(ai, sourceUrl);
       imported += result.imported;
       skipped += result.skipped;
     } catch (error) {
@@ -477,8 +681,9 @@ async function syncGovernmentNews() {
       failures.push(sourceUrl);
     }
   }
+  const unavailableCourses = await refreshIdbCourseAvailability();
   console.log(
-    `Government sync complete: ${imported} imported, ${skipped} already present, ${failures.length} failed.`,
+    `Government sync complete: ${imported} imported, ${skipped} already present, ${unavailableCourses} unavailable IDB courses hidden, ${failures.length} failed.`,
   );
   if (failures.length)
     throw Error("One or more government pages could not be synced.");
@@ -494,11 +699,16 @@ if (require.main === module) {
 }
 
 module.exports = {
+  extractHartiVideos,
   extractPageData,
+  fetchYouTubeMetadata,
   getNewsCutoff,
   isAllowedGovUrl,
+  isUnavailableProductPage,
   isRecentNews,
   parseAnalysisResponse,
   parseHighlights,
+  refreshIdbCourseAvailability,
+  syncHartiVideos,
   syncGovernmentNews,
 };

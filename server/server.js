@@ -17,8 +17,15 @@ app.use("/api", (req, res) =>
 app.use((err, req, res, next) => {
   const invalid = /^(22|23)/.test(err.code || "");
   const status = err.statusCode || (invalid ? 400 : 503);
-  if (status >= 500)
-    console.error("Database/API failure:", err.code || err.name);
+  if (status >= 500) {
+    console.error("Database/API failure:", {
+      method: req.method,
+      path: req.originalUrl,
+      code: err.code || null,
+      name: err.name,
+      message: err.message,
+    });
+  }
   res
     .status(status)
     .json({
