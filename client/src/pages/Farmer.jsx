@@ -1,4 +1,5 @@
 import HubMap from "../components/HubMap";
+import LocationPicker from "../components/LocationPicker";
 import { useAction } from "../services/useAction";
 import { useState } from "react";
 import {
@@ -47,12 +48,25 @@ function Register({ run, onSaved }) {
   const { t, translateCrop, translateDistrict, translateHub } = useLanguage();
   const homeDistrict = positions[actor?.district] ? actor.district : "Matale";
   const [channel, setChannel] = useState("Local Marketplace"),
-    [district, setDistrict] = useState(homeDistrict);
+    [district, setDistrict] = useState(homeDistrict),
+    [coordinates, setCoordinates] = useState(positions[homeDistrict]);
   const local = channel === "Local Marketplace";
   const channelItems = [
     { value: "Local Marketplace", label: t("channels.Local Marketplace") },
     { value: "Export Hub", label: t("channels.Export Hub") },
   ];
+  function chooseChannel(value) {
+    const nextDistrict =
+      value === "Export Hub" ? nearestHub(district) : homeDistrict;
+    setChannel(value);
+    setDistrict(nextDistrict);
+    if (value === "Local Marketplace")
+      setCoordinates(positions[nextDistrict]);
+  }
+  function chooseDistrict(value) {
+    setDistrict(value);
+    if (local) setCoordinates(positions[value]);
+  }
   function submit(e) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget));
@@ -63,9 +77,8 @@ function Register({ run, onSaved }) {
           kg: Number(d.kg),
           price: Number(d.price || 0),
           district: d.district,
-          coordinates: local
-            ? [Number(d.latitude), Number(d.longitude)]
-            : positions[d.district],
+          coordinates: local ? coordinates : positions[d.district],
+          farm_address: d.farm_address,
           channel,
         }),
       t("farmer.register.submittedMessage"),
@@ -88,7 +101,6 @@ function Register({ run, onSaved }) {
     </div>
   </div>
 
-  {/* Market selection cards */}
   <div className="harvest-channel-grid">
     {channelItems.map((item) => (
       <button
@@ -98,14 +110,7 @@ function Register({ run, onSaved }) {
         className={`harvest-channel-card ${
           channel === item.value ? "selected" : ""
         }`}
-        onClick={() => {
-          setChannel(item.value);
-          setDistrict(
-            item.value === "Export Hub"
-              ? nearestHub(district)
-              : homeDistrict
-          );
-        }}
+        onClick={() => chooseChannel(item.value)}
       >
         <div className="harvest-channel-icon">
           {item.value === "Local Marketplace" ? (
@@ -164,7 +169,7 @@ function Register({ run, onSaved }) {
       <select
         name="district"
         value={district}
-        onChange={(e) => setDistrict(e.target.value)}
+        onChange={(e) => chooseDistrict(e.target.value)}
       >
         {Object.keys(local ? positions : hubs).map((d) => (
           <option key={d} value={d}>
@@ -188,7 +193,6 @@ function Register({ run, onSaved }) {
             placeholder="0.00"
           />
         </Field>
-
         {[
           ["Latitude", t("farmer.register.latitude")],
           ["Longitude", t("farmer.register.longitude")],
@@ -201,10 +205,25 @@ function Register({ run, onSaved }) {
               step="any"
               min={i ? -180 : -90}
               max={i ? 180 : 90}
-              defaultValue={positions[district][i]}
+              value={coordinates[i]}
+              onChange={(event) =>
+                setCoordinates((current) =>
+                  current.map((value, index) =>
+                    index === i ? Number(event.target.value) : value,
+                  ),
+                )
+              }
             />
           </Field>
         ))}
+        <Field label="Farm Address">
+          <input name="farm_address" maxLength="500" />
+        </Field>
+        <LocationPicker
+          district={district}
+          coordinates={coordinates}
+          onChange={setCoordinates}
+        />
       </>
     )}
 

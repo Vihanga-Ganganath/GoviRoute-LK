@@ -32,7 +32,7 @@ async function actor(db, id, roles) {
     fail(400, "Select an actor with the required role.");
   return user;
 }
-const listingsSql = `SELECT l.*,round(l.quantity_kg * l.unit_price_lkr, 2) AS booking_total_lkr,COALESCE(l.district,u.district) AS district,u.full_name AS farmer,q.full_name AS officer,
+const listingsSql = `SELECT l.*,round(l.quantity_kg * l.unit_price_lkr, 2) AS booking_total_lkr,COALESCE(l.district,u.district) AS district,u.full_name AS farmer,u.full_name AS farmer_name,u.phone_number AS farmer_phone,q.full_name AS officer,q.full_name AS qa_officer_name,l.farm_address,l.source_channel,COALESCE(l.remaining_weight_kg,l.quantity_kg) AS remaining_weight_kg,
  ST_Y(location) lat,ST_X(location) lng,(SELECT stars FROM user_ratings r WHERE r.reference_id=l.listing_id AND r.reviewer_id=l.booked_by_agent_id ORDER BY r.created_at DESC LIMIT 1) rating
  FROM crop_listings l JOIN users u ON u.user_id=l.farmer_id LEFT JOIN users q ON q.user_id=l.qa_officer_id`;
 const contributionsSql = `SELECT c.*,u.full_name farmer,q.full_name officer,l.district FROM export_lot_contributions c JOIN users u ON u.user_id=c.farmer_id LEFT JOIN users q ON q.user_id=c.qa_officer_id JOIN export_hub_lots l USING(lot_id)`;
