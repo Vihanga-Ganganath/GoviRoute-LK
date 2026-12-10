@@ -525,6 +525,11 @@ const si = {
   agent: {
     subtitle:
       "තහවුරු කළ දේශීය අස්වනු සොයා ගොවීන්ගෙන් සෘජුවම තොග වෙන් කර ගන්න.",
+    orderQuantity: "ප්‍රමාණය",
+    orderTotal: "මුළු මිල",
+    orderFarmer: "ගොවියා",
+    orderPhone: "දුරකථනය",
+    orderFarm: "ගොවිපළ",
     tabs: {
       available: "ලබා ගත හැකි තොග",
       booked: "මගේ වෙන් කළ ඇණවුම්",

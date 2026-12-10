@@ -197,7 +197,7 @@ export default function Agent() {
       {myOrdersTab ? (
         <section className="panel agent-orders-panel">
           <div className="row agent-orders-heading">
-            <h2>My Orders</h2>
+            <h2>{t("agent.tabs.booked")}</h2>
             {dataLoading && <small>Refreshing orders…</small>}
           </div>
           {focusedOrder && (
@@ -211,26 +211,38 @@ export default function Agent() {
               mapSubtitle={`${focusedOrder.farmer_name || "Farmer"} · ${focusedOrder.farm_address || focusedOrder.district || ""}`}
             />
           )}
-          <div className="card-grid">
+          <div className="card-grid agent-orders-grid">
             {orders.map((order) => (
               <article className="item local-order-card" key={order.order_id}>
-                <div className="row">
-                  <Leaf />
-                  <Badge status={order.status}>{order.status}</Badge>
+                <header className="local-order-card-header">
+                  <div className="local-order-title">
+                    <Leaf size={18} />
+                    <div>
+                      <h3>{translateCrop(order.crop_type)}</h3>
+                      <span>{t("common.gradeLabel", { grade: order.grade })}</span>
+                    </div>
+                  </div>
+                  <Badge status={order.status}>{translateStatus(order.status)}</Badge>
+                </header>
+                <div className="local-order-summary">
+                  <div>
+                    <span>{t("agent.orderQuantity")}</span>
+                    <strong>
+                      {order.ordered_weight_kg} {t("common.kg")}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>{t("agent.orderTotal")}</span>
+                    <strong>{money(order.total_price_lkr)}</strong>
+                  </div>
                 </div>
-                <h3>{translateCrop(order.crop_type)}</h3>
-                <p>{t("common.gradeLabel", { grade: order.grade })}</p>
-                <strong>
-                  {order.ordered_weight_kg} {t("common.kg")} ·{" "}
-                  {money(order.total_price_lkr)}
-                </strong>
                 <dl className="order-farmer-details">
                   <div>
-                    <dt>Farmer</dt>
+                    <dt>{t("agent.orderFarmer")}</dt>
                     <dd>{order.farmer_name || "—"}</dd>
                   </div>
                   <div>
-                    <dt>Phone</dt>
+                    <dt>{t("agent.orderPhone")}</dt>
                     <dd>
                       {order.farmer_phone ? (
                         <a href={`tel:${order.farmer_phone}`}>
@@ -242,15 +254,15 @@ export default function Agent() {
                     </dd>
                   </div>
                   <div>
-                    <dt>Farm</dt>
+                    <dt>{t("agent.orderFarm")}</dt>
                     <dd>{order.farm_address || "—"}</dd>
                   </div>
                 </dl>
-                <small>
+                <time className="local-order-date" dateTime={order.created_at || undefined}>
                   {order.created_at
                     ? new Date(order.created_at).toLocaleString(locale)
                     : ""}
-                </small>
+                </time>
                 <div className="order-card-actions">
                   <div className="order-card-utility-actions">
                     <button

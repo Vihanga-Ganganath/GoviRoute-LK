@@ -1041,13 +1041,6 @@ dialog::backdrop {
   justify-content: space-between;
   margin-bottom: 12px;
 }
-.local-order-card .actions {
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.local-order-card .actions .btn {
-  align-self: flex-start;
-}
 .badge.completed {
   background: var(--mint);
   color: var(--forest);
@@ -1241,90 +1234,214 @@ dialog::backdrop {
   border-color: rgba(15, 23, 42, 0.14);
   box-shadow: 0 5px 12px rgba(15, 23, 42, 0.08);
 }
-.order-farmer-details {
-  display: grid;
+.agent-orders-panel .agent-orders-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.agent-orders-panel .local-order-card {
+  min-width: 0;
+  height: 100%;
+  gap: 12px;
+  padding: 16px;
+}
+.agent-orders-panel .local-order-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.agent-orders-panel .local-order-title {
+  display: flex;
+  align-items: flex-start;
   gap: 9px;
+  min-width: 0;
+}
+.agent-orders-panel .local-order-title > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--forest);
+}
+.agent-orders-panel .local-order-title h3 {
   margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.25;
 }
-.order-farmer-details > div {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  align-items: start;
-  gap: 10px;
-}
-.order-farmer-details dt {
+.agent-orders-panel .local-order-title span {
+  display: block;
+  margin-top: 4px;
   color: var(--muted);
   font-size: 12px;
+}
+.agent-orders-panel .local-order-card .badge {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+}
+.agent-orders-panel .local-order-card .badge.confirmed {
+  background: #e8f4eb;
+  color: #176238;
+}
+.agent-orders-panel .local-order-card .badge.completed {
+  background: #e8f4eb;
+  color: #176238;
+}
+.agent-orders-panel .local-order-card .badge.cancelled {
+  background: #fae7e5;
+  color: #963b35;
+}
+.agent-orders-panel .local-order-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.agent-orders-panel .local-order-summary > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #e8eee9;
+  border-radius: 9px;
+  background: #f7faf7;
+}
+.agent-orders-panel .local-order-summary span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.agent-orders-panel .local-order-summary strong {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.agent-orders-panel .order-farmer-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 14px;
+  margin: 0;
+}
+.agent-orders-panel .order-farmer-details > div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+.agent-orders-panel .order-farmer-details > div:last-child {
+  grid-column: 1 / -1;
+}
+.agent-orders-panel .order-farmer-details dt {
+  color: var(--muted);
+  font-size: 11px;
   font-weight: 600;
 }
-.order-farmer-details dd {
+.agent-orders-panel .order-farmer-details dd {
   min-width: 0;
   margin: 0;
   color: var(--text);
   font-size: 13px;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.order-farmer-details a {
+.agent-orders-panel .order-farmer-details a {
   color: var(--forest);
   font-weight: 600;
 }
-.order-card-actions,
-.order-card-utility-actions,
-.order-card-status-actions {
+.agent-orders-panel .local-order-date {
+  padding-top: 8px;
+  border-top: 1px solid #edf1ed;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.agent-orders-panel .order-card-actions {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-}
-.order-card-actions {
   flex-direction: column;
-  align-items: flex-start;
   margin-top: auto;
-  padding-top: 4px;
+  gap: 8px;
 }
-.local-order-card .order-card-utility-actions .btn,
-.local-order-card .order-card-utility-actions a.btn {
-  min-height: 36px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
+.agent-orders-panel .order-card-utility-actions,
+.agent-orders-panel .order-card-status-actions {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  gap: 8px;
+}
+.agent-orders-panel .order-card-utility-actions > *,
+.agent-orders-panel .order-card-status-actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.agent-orders-panel .order-card-actions .btn {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  padding: 8px 10px;
+  border: 1px solid #dce8de;
+  border-radius: 9px;
   background: #f1f5f2;
   color: #166534;
   font-size: 12px;
   font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
   box-shadow: none;
 }
-.local-order-card .order-card-utility-actions .btn:hover,
-.local-order-card .order-card-utility-actions a.btn:hover {
-  border-color: transparent;
+.agent-orders-panel .order-card-actions .btn:hover {
+  border-color: #c9dccd;
   background: #e6efe8;
   color: #14532d;
 }
-.local-order-card .order-card-utility-actions .btn:disabled {
+.agent-orders-panel .order-card-actions .btn:disabled {
   background: #f1f5f2;
   color: #8a9b8e;
   opacity: 0.8;
 }
-.local-order-card .order-complete-action {
+.agent-orders-panel .order-card-actions .order-complete-action {
   border: 1px solid #166534;
   background: #166534;
   color: #ffffff;
 }
-.local-order-card .order-complete-action:hover {
+.agent-orders-panel .order-card-actions .order-complete-action:hover {
   border-color: #14532d;
   background: #14532d;
   color: #ffffff;
 }
-.local-order-card .order-cancel-action {
-  border: 1px solid transparent;
-  background: transparent;
+.agent-orders-panel .order-card-actions .order-cancel-action {
+  border-color: #f0dfdd;
+  background: #fffafa;
   color: #b91c1c;
   box-shadow: none;
 }
-.local-order-card .order-cancel-action:hover {
-  border-color: transparent;
+.agent-orders-panel .order-card-actions .order-cancel-action:hover {
+  border-color: #f1c9c5;
   background: #fef2f2;
   color: #b91c1c;
+}
+@media (max-width: 700px) {
+  .agent-orders-panel .agent-orders-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .agent-orders-panel .local-order-card {
+    padding: 13px;
+  }
+  .agent-orders-panel .order-card-utility-actions,
+  .agent-orders-panel .order-card-status-actions {
+    flex-direction: column;
+  }
+  .agent-orders-panel .order-card-utility-actions > *,
+  .agent-orders-panel .order-card-status-actions > * {
+    flex: auto;
+  }
 }
 .legacy-booked-section {
   margin-top: 32px;
